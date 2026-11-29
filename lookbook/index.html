@@ -292,6 +292,12 @@ a.ab-n:hover{opacity:.78}
 .big .num{font-family:var(--sf);font-stretch:75%;font-weight:800;font-size:24px;line-height:1;margin-top:12px;font-variant-numeric:tabular-nums}
 .big .lb{margin-top:5px;font-size:10px}
 .big .go{position:absolute;bottom:10px;right:10px}
+.big>.pp{position:absolute;top:10px;right:10px}
+/* a placement is a line you can play: the whole line starts its Spotify preview */
+[data-sp]{cursor:pointer}
+.row>.pp,.pp-0{flex:none}
+.row.cur,.big.cur{background:rgba(243,241,236,.11)}
+.pp-0{width:36px}
 
 /* ---------- a beat is one object: it plays and it sells in the same place ---------- */
 .pcs{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -484,12 +490,43 @@ a.ab-n:hover{opacity:.78}
 #dk{position:absolute;z-index:5;left:14px;right:14px;bottom:calc(var(--sab) + 14px);height:68px;border-radius:34px;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;background:rgba(22,22,21,.88);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 rgba(243,241,236,.1),0 24px 60px rgba(0,0,0,.55)}
 #pl{width:52px;min-width:52px;height:52px;padding:0}
 #pl svg{width:21px;height:21px}
-#np{flex:none;width:clamp(120px,15vw,210px);display:flex;flex-direction:column;justify-content:center;gap:4px;height:52px;min-width:0;padding:0 12px;margin-left:4px;border-radius:18px;transition:background-color .3s}
+#np{flex:none;width:clamp(120px,15vw,210px);display:flex;align-items:center;gap:10px;height:52px;min-width:0;padding:0 12px;margin-left:4px;border-radius:18px;transition:background-color .3s}
 #np:hover{background:var(--glass)}
 #np b{font-family:var(--sf);font-stretch:68%;font-weight:900;font-size:21px;line-height:1;text-transform:uppercase;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #np b::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);opacity:0;transform:scale(.4);transition:opacity .3s,transform .5s var(--out)}
 #aw.live #np b::after{opacity:1;transform:none}
-#np span{font-size:12px;line-height:1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-x{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+#np-b{font-size:12px;line-height:1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np-c{display:none;width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
+/* while a Spotify preview is on, the dock is its remote: the placement instead of the beat, a plain thin bar where the
+   dotted waveform was (we do not have the signal), volume left to Spotify, no price */
+#aw.spm #np{width:clamp(180px,22vw,300px)}
+#aw.spm #np-c{display:block}
+#aw.spm #np b{font-stretch:75%;font-weight:800;font-size:17px;text-transform:none;overflow:hidden;text-overflow:ellipsis;display:block}
+#aw.spm #np b::after{display:none}
+#aw.spm #dw,#aw.spm #get{display:none}
+#spb{display:none;position:relative;flex:1;min-width:0;height:44px;margin:0 6px;cursor:pointer;border-radius:8px}
+#aw.spm #spb{display:block}
+#spb::before,#spb i{content:"";position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;border-radius:3px}
+#spb::before{right:0;background:rgba(255,255,255,.26)}
+#spb i{width:calc(var(--p,0) * 100%);background:rgba(255,255,255,.92)}
+#spb i::after{content:"";position:absolute;right:-5px;top:-3.5px;width:10px;height:10px;border-radius:50%;background:#fff}
+#aw.spm #vol{opacity:.35}
+#aw.spm #vr,#aw.spm #mu{pointer-events:none}
+/* Spotify's own player, as it is, in a small opaque panel above the dock (right on a desktop, across on a phone).
+   Not clipped, not recoloured, no blur behind it. While it is open the lists keep enough room at their end for the line
+   that plays to scroll clear of it. */
+#spp{position:absolute;z-index:7;right:14px;bottom:calc(var(--sab) + 92px);width:380px;max-width:calc(100% - 28px);padding:6px 10px 10px;border-radius:22px;background:#161615;box-shadow:inset 0 0 0 1px var(--line);opacity:0;visibility:hidden;transform:translate3d(0,10px,0);transition:opacity .4s,transform .5s var(--out),visibility 0s .5s}
+#aw.spm #spp{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .5s var(--out),visibility 0s}
+.sp-h{display:flex;align-items:center;gap:10px;height:36px;padding-left:6px}
+#sph{flex:1;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-h .ic{margin-left:auto}
+#spf{height:80px}
+#spf iframe{display:block;width:100%;height:80px;border:0}
+#spp.fb{animation:spfb 1.4s ease 1}
+@keyframes spfb{0%,100%{opacity:1}35%,65%{opacity:.55}}
+#spp.fb .sp-h{color:var(--fg)}
+#aw.spm .p-cat .sc,#aw.spm .p-look .col>.sc{padding-bottom:190px}
 #dw{height:44px;align-self:center;min-height:0;margin:0 6px}
 #tmw{flex:none;display:flex;align-items:baseline;gap:6px;min-width:104px;justify-content:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tm{font-family:var(--sf);font-stretch:68%;font-weight:900;font-size:30px;line-height:1}
@@ -581,6 +618,7 @@ a.ab-n:hover{opacity:.78}
 #aw.nat .px{transform:none;transition:none}
 #aw.nat .arr{display:none}
 #aw.nat #fzw{left:16px;right:16px}
+#aw.nat .rl{transition:color .12s}
 /* Unreleased on a phone: no stack to scroll down. Each artist is a full screen of the strip, banner edge to edge, the name
    and the entries at the bottom. The Unreleased plate itself has no box there: its ten artists are children of the strip. */
 #aw.nat .p-unr{display:contents}
@@ -619,6 +657,15 @@ a.ab-n:hover{opacity:.78}
   #pl{grid-column:1;grid-row:2;width:48px;min-width:48px;height:48px}
   #np{grid-column:2;grid-row:2;width:auto;height:48px;margin:0;padding:0 6px}
   #np b{font-size:19px}
+  #aw.spm #np{width:auto}
+  #aw.spm #np b{font-size:15px}
+  #np-c{width:36px;height:36px}
+  #spb{grid-column:1/-1;grid-row:1;height:26px;margin:0 4px;align-self:stretch}
+  #spp{left:8px;right:8px;width:auto;max-width:none;bottom:calc(var(--sab) + 108px)}
+  /* on the cover, and during the tour, the tour button is there: the panel sits above it */
+  #aw.cov #spp,#aw.show #spp{bottom:calc(var(--sab) + 180px)}
+  #aw.spm .pl{padding-bottom:190px}
+  #aw.spm .p-cat .sc,#aw.spm .p-look .col>.sc{padding-bottom:0}
   #tmw{grid-column:3;grid-row:2;min-width:0;flex-direction:column;align-items:flex-end;gap:2px}
   #tm{font-size:22px}
   #tt{font-size:11.5px}
@@ -758,8 +805,9 @@ a.ab-n:hover{opacity:.78}
     <button type="button" class="ic gh" id="bp" data-act="bprev" aria-label="Previous beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.2v11.6a.9.9 0 0 1-1.4.75L9 12.75a.9.9 0 0 1 0-1.5l8.6-5.8A.9.9 0 0 1 19 6.2z"/><rect x="5" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button>
     <button type="button" class="pp" id="pl" data-act="toggle" aria-label="Play"><svg class="i-pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8a1 1 0 0 0 1.5.86l11-6.9a1 1 0 0 0 0-1.7l-11-6.9A1 1 0 0 0 8 5.1z"/></svg><svg class="i-pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.6" height="14" rx="1.5"/><rect x="13.4" y="5" width="4.6" height="14" rx="1.5"/></svg></button>
     <button type="button" class="ic gh" id="bn" data-act="bnext" aria-label="Next beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.6-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z"/><rect x="16.6" y="5.5" width="2.4" height="13" rx="1.2"/></svg></button>
-    <button type="button" id="np" data-act="np"><b id="np-t"></b><span id="np-b"></span></button>
+    <button type="button" id="np" data-act="np"><img id="np-c" alt="" width="40" height="40"><span class="np-x"><b id="np-t"></b><span id="np-b"></span></span></button>
     <div class="wv" id="dw" data-act="seek" data-b="-1" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="wv-a" aria-hidden="true"><path/></svg><svg class="wv-b" aria-hidden="true"><path/></svg><i class="wv-h"></i></div>
+    <div id="spb" data-act="spseek" role="slider" tabindex="0" aria-label="Seek in the Spotify preview" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     <div id="tmw"><span id="tm" role="timer" aria-label="Elapsed time">0:00</span><span id="tt"></span></div>
     <div id="vol">
       <button type="button" class="ic sm gh" id="mu" data-act="mute" aria-label="Mute"><svg class="i-vo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3l4.4-3.5a.5.5 0 0 1 .8.4v11a.5.5 0 0 1-.8.4L7 14.4H4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6z"/><path class="st" d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><svg class="i-mu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3l4.4-3.5a.5.5 0 0 1 .8.4v11a.5.5 0 0 1-.8.4L7 14.4H4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6z"/><path class="st" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg></button>
@@ -767,6 +815,10 @@ a.ab-n:hover{opacity:.78}
     </div>
     <button type="button" class="btn sm" id="get" data-act="np"><span id="get-t"></span></button>
   </footer>
+  <aside id="spp" aria-label="Spotify preview" aria-hidden="true" inert>
+    <div class="sp-h"><span class="lb">Spotify preview</span><span id="sph" role="status"></span><button type="button" class="ic sm gh" data-act="spclose" aria-label="Close the Spotify player"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+    <div id="spf"></div>
+  </aside>
   <div id="pk" aria-hidden="true"><b><i></i><img alt="" width="220" height="220"></b></div>
   <div id="scrim" data-act="close"></div>
   <aside id="bag" role="dialog" aria-label="Bag">
@@ -976,23 +1028,29 @@ function beatRow(b, top) {
     <button type="button" class="ic sm br-a" data-act="add" data-b="${b.i}"></button></li>`;
 }
 
+/* a placement's Spotify id (the list has it; a producer's own list carries it in the track's link) */
+const tid = t => t.id || ((/track\/([A-Za-z0-9]+)/.exec(t.url || '') || [])[1]) || '';
+const SPT = {};                                     /* id -> what the dock shows while the preview plays */
+const spNote = t => { const id = tid(t); if (id) SPT[id] = { id, title: t.title, artists: t.artists, cover: t.cover }; return id; };
+const spBtn = t => (tid(t) ? `<button type="button" class="pp sm" data-act="sp" data-id="${tid(t)}" aria-label="Play ${esc(t.title)}, Spotify preview">${I.play}${I.pause}</button>` : '<span class="pp-0"></span>');
+const spAttr = t => { const id = spNote(t); return id ? ` data-sp="${id}" data-act="sp" data-id="${id}"` : ''; };
 function trackRow(t, o = {}) {
   const cr = (o.tags || []).map(whoTag).join('');
   const crt = (o.tags || []).length ? `<i class="crt"> · ${o.look ? 'with ' : ''}${o.tags.map(dn).join(', ')}</i>` : '';
-  return `<li class="row${o.a != null ? ' a' : ''}" data-c="${t.cover}"${o.a != null ? ` style="--d:${o.a};--b:${o.b}"` : ''}${o.cred != null ? ` data-cr="${esc(o.cred)}"` : ''}>
-    ${o.rank ? `<span class="rk">${String(t.rank).padStart(3, '0')}</span>` : ''}<img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="44" height="44">
+  return `<li class="row${o.a != null ? ' a' : ''}" data-c="${t.cover}"${spAttr(t)}${o.a != null ? ` style="--d:${o.a};--b:${o.b}"` : ''}${o.cred != null ? ` data-cr="${esc(o.cred)}"` : ''}>
+    ${spBtn(t)}${o.rank ? `<span class="rk">${String(t.rank).padStart(3, '0')}</span>` : ''}<img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="44" height="44">
     <div class="tt"><b>${esc(t.title)}</b><span>${esc(t.artists)}${crt}</span></div>
     ${o.look ? '' : `<div class="cr">${cr}</div>`}<span class="sn">${nf(t.streams)}</span>${ext(t.url, 'go', I.ext, 'Open ' + t.title + ' on Spotify')}</li>`;
 }
-const bigRow = t => `<li class="big" data-c="${t.cover}" style="--n:${longest(t.title)}"><img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="190" height="190">
+const bigRow = t => `<li class="big" data-c="${t.cover}"${spAttr(t)} style="--n:${longest(t.title)}">${spBtn(t)}<img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="190" height="190">
     <div><h4>${esc(t.title)}</h4><p class="ar">${esc(t.artists)}${(t.with || []).length ? ' · with ' + t.with.map(dn).join(', ') : ''}</p><p class="num">${nf(t.streams)}</p><p class="lb">Streams</p></div>${ext(t.url, 'go', I.ext, 'Open ' + t.title + ' on Spotify')}</li>`;
 function hero(t, label, d, b) {
   const main = t.title.split(' (')[0];
-  return `<article class="hero a" style="--d:${d};--b:${b}">
+  return `<article class="hero a"${spAttr(t)} style="--d:${d};--b:${b}">
     <div class="hero-c" style="--im:url(${cov(t.cover)})"><img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="200" height="200"></div>
     <div><p class="lb">${label}</p><h2>${esc(main)}</h2><p class="ar">${esc(t.artists)}</p>
       <p class="num" data-cu="${t.streams}">${nf(t.streams)}</p><p class="lb">Streams</p>
-      <div class="hero-f">${(t.credits || []).map(whoTag).join('')}${ext(t.url, 'tag', 'Listen' + I.ext)}</div></div>
+      <div class="hero-f">${spBtn(t)}${(t.credits || []).map(whoTag).join('')}${ext(t.url, 'tag', 'Listen' + I.ext)}</div></div>
   </article>`;
 }
 const art = n => AR[n] || { name: n };
@@ -1286,6 +1344,7 @@ function place() {
    begins at 0 (the tour reads the clock from the file, so it stays on the bar lines); a real seek waits for the metadata.
    The gain is at 0 when play() is called and rises in 120 ms once sound is really coming out. */
 function start() {
+  if (SP.open) spClose(true);          /* never two sounds: a beat takes the dock back from the preview */
   ctx(); applyVol();
   if (S.vplay) { S.vplay = false; renderContent(true); }
   PLAYING = true; const tok = ++wantTok;
@@ -1321,6 +1380,7 @@ function switchTo(i, at = 0, play = true) {
 }
 function playBeat(i) { if (P.b === i && A._b === i) { if (PLAYING) halt(); else start(); } else switchTo(i, 0, true); }
 function toggle() {
+  if (SP.open) return spToggle();
   const sh = S.show;
   if (sh) { sh.hold = !sh.hold; sh.last = now(); sh.stall = 0; if (sh.hold) halt(); else start(); sync(); return; }
   if (A._b !== P.b) return switchTo(P.b, 0, true);
@@ -1357,11 +1417,13 @@ function volUI() {
 /* ---------- beats: state shared by every copy of a beat (line, open card, bag, dock) ---------- */
 function sync() {
   const on = PLAYING && A._b === P.b, b = BEATS[P.b];
-  aw.classList.toggle('live', S.show ? !S.show.hold : on);
-  $('#pl').setAttribute('aria-label', on ? 'Pause' : 'Play');
-  $('#np-t').textContent = b.t; $('#np-b').textContent = b.by.map(dn).join(' × ') + ' · ' + b.bpm + ' BPM';
-  $('#np').setAttribute('aria-label', `${b.t}: open this beat`);
-  $('#tt').textContent = '/ ' + fmt(b.d);
+  if (!SP.open) {
+    aw.classList.toggle('live', S.show ? !S.show.hold : on);
+    $('#pl').setAttribute('aria-label', on ? 'Pause' : 'Play');
+    $('#np-t').textContent = b.t; $('#np-b').textContent = b.by.map(dn).join(' × ') + ' · ' + b.bpm + ' BPM';
+    $('#np').setAttribute('aria-label', `${b.t}: open this beat`);
+    $('#tt').textContent = '/ ' + fmt(b.d);
+  }
   $('#get-t').textContent = S.bag[b.id] != null ? 'In the bag' : `From $${LIC[0].p}`;
   const dw = $('#dw'); if (+dw.dataset.b !== P.b) { dw.dataset.b = P.b; drawWave(dw); }
   $$('[data-pc]').forEach(el => {
@@ -1385,6 +1447,7 @@ function sync() {
 }
 let lastEl = -1;
 function frame() {
+  if (SP.open) return;                 /* the dock is the preview's: its clock comes from Spotify */
   const p = clamp(pos() / dur(), 0, 1), el = Math.floor(pos());
   if (el !== lastEl) {
     lastEl = el; const s = fmt(el);
@@ -1399,6 +1462,108 @@ function loop() {
   const run = () => { if (S.show) showTick(); frame(); if (!A.paused || PLAYING || S.show) raf(run); else looping = false; };
   raf(run);
 }
+
+/* ---------- placements play here: Spotify's own embedded player, ours as its remote ----------
+   Spotify's iFrame API is loaded at the first click only. There is one controller, shown as it is (compact, 80px) in a
+   small panel above the dock; another title is loadUri() on that same controller. While a preview is on, the dock shows
+   the placement and drives the embed (togglePlay, seek, previous / next in the list on screen); its clock and bar are fed
+   by playback_update. A beat and a preview never sound together. play() is asked once, in the click: if Spotify does not
+   start within 1.5 s, we say so ("Press play on Spotify") and wait for the visitor; we never call play() in a loop. */
+const SP = { open: false, id: null, ctl: null, api: null, loading: false, playing: false, pos: 0, dur: 0, list: [], want: false, asked: false, fb: false, fbT: 0, made: 0 };
+const spUri = id => 'spotify:track:' + id;
+function spPlay(id, from) {
+  if (!id || !SPT[id]) return;
+  if (S.show) stopShow();
+  if (S.vplay) { S.vplay = false; renderContent(true); }
+  halt();                                             /* the beat fades out (150 ms) and pauses */
+  /* previous / next walk the list this title was started from, as it is shown */
+  const box = from && from.closest ? from.closest('.sc,.heroes') : null;
+  const ids = box ? $$('[data-sp]', box).filter(el => !el.hidden).map(el => el.dataset.sp) : [];
+  SP.list = ids.length ? ids.filter((x, k) => ids.indexOf(x) === k) : [id];
+  const same = SP.id === id && SP.ctl;
+  SP.open = true; SP.id = id; SP.want = true; SP.fb = false; SP.asked = false;
+  if (!same) { SP.playing = false; SP.pos = 0; SP.dur = 0; }
+  clearTimeout(SP.fbT);
+  if (SP.ctl) { try { if (!same) SP.ctl.loadUri(spUri(id)); SP.ctl.play(); } catch (e) {} SP.asked = true; spArm(); }
+  else if (SP.api) spCreate();
+  else if (!SP.loading) {
+    SP.loading = true;
+    W.onSpotifyIframeApiReady = api => { SP.api = api; if (SP.open && !SP.ctl) spCreate(); };
+    const s = D.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.id = 'sp-api'; aw.appendChild(s);
+  }
+  spUI(); raf(spReveal);
+}
+function spReveal() {
+  if (!SP.open) return;
+  const el = $$('[data-sp]', plates[S.i]).find(x => x.dataset.sp === SP.id), p = $('#spp'); if (!el) return;
+  const pr = p.getBoundingClientRect(), r = el.getBoundingClientRect(); if (!pr.width || !r.width) return;
+  if (r.bottom <= pr.top - 8 || r.right <= pr.left || r.left >= pr.right) return;
+  let sc = el.parentElement; while (sc && sc !== st && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(W.getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+  if (sc && sc !== st) sc.scrollTop += r.bottom - pr.top + 8;
+}
+function spCreate() {
+  if (SP.ctl || SP.made || !SP.api || !SP.id) return;
+  SP.made = 1;
+  const host = $('#spf'); host.innerHTML = '<div></div>';
+  SP.api.createController(host.firstChild, { uri: spUri(SP.id), width: '100%', height: 80, theme: 'dark' }, ctl => {
+    SP.ctl = ctl;
+    ctl.addListener('playback_update', e => spUpdate((e && e.data) || {}));
+    ctl.addListener('ready', () => { if (!SP.open || !SP.want || SP.playing) return; if (!SP.asked) { SP.asked = true; try { ctl.play(); } catch (e) {} } spArm(); });
+    if (!SP.open) spClose(true);
+  });
+}
+/* 1.5 s without sound: the embed wants its own button pressed */
+function spArm() { clearTimeout(SP.fbT); SP.fbT = setTimeout(() => { if (SP.open && SP.want && !SP.playing) { SP.fb = true; SP.want = false; const p = $('#spp'); p.classList.remove('fb'); void p.offsetWidth; p.classList.add('fb'); spUI(); } }, 1500); }
+function spUpdate(d) {
+  if (!SP.open) return;
+  if (typeof d.position === 'number') SP.pos = d.position / 1000;
+  if (typeof d.duration === 'number' && d.duration > 0) SP.dur = d.duration / 1000;
+  SP.playing = d.isPaused === false;
+  if (SP.playing) { clearTimeout(SP.fbT); SP.fb = false; SP.want = false; }
+  spUI();
+}
+function spToggle() {
+  if (!SP.open || !SP.ctl) return;
+  const starting = !SP.playing;
+  try { SP.ctl.togglePlay(); } catch (e) {}
+  if (starting) { SP.want = true; SP.asked = true; spArm(); } else { SP.want = false; clearTimeout(SP.fbT); }
+}
+function spSeek(f) { if (!SP.open || !SP.ctl || !SP.dur) return; const t = clamp(f, 0, 1) * SP.dur; try { SP.ctl.seek(t); } catch (e) {} SP.pos = t; spUI(); }
+function spStep(d) { const list = SP.list, k = list.indexOf(SP.id); if (list.length < 2 || k < 0) return; spPlay(list[(k + d + list.length) % list.length]); SP.list = list; }
+/* close: the embed is destroyed and the dock goes back to the beat, paused */
+function spClose(quiet) {
+  clearTimeout(SP.fbT);
+  if (SP.ctl) { try { SP.ctl.pause(); } catch (e) {} try { SP.ctl.destroy(); } catch (e) {} }
+  SP.ctl = null; SP.made = 0; SP.open = false; SP.id = null; SP.playing = false; SP.want = false; SP.fb = false; SP.pos = 0; SP.dur = 0;
+  $('#spf').innerHTML = '';
+  spUI(); lastEl = -1; sync(); frame();
+}
+function spUI() {
+  const on = SP.open, t = on ? SPT[SP.id] : null, p = $('#spp');
+  aw.classList.toggle('spm', on);
+  p.toggleAttribute('inert', !on); p.setAttribute('aria-hidden', String(!on)); if (!on) p.classList.remove('fb');
+  $('#sph').textContent = on && SP.fb ? 'Press play on Spotify' : '';
+  $$('[data-sp]').forEach(el => { const cur = on && el.dataset.sp === SP.id; el.classList.toggle('cur', cur); el.classList.toggle('playing', cur && SP.playing); });
+  $('#vol').title = on ? 'Volume is set in Spotify' : ''; $('#vr').disabled = on; $('#mu').disabled = on;
+  if (!on) return;
+  aw.classList.toggle('live', SP.playing);
+  $('#pl').setAttribute('aria-label', SP.playing ? 'Pause' : 'Play');
+  $('#np-c').src = cov(t.cover);
+  $('#np-t').textContent = t.title; $('#np-b').textContent = t.artists + ' · Spotify preview';
+  $('#np').setAttribute('aria-label', `${t.title}, Spotify preview: go to Placements`);
+  $('#tm').textContent = fmt(SP.pos); $('#tt').textContent = SP.dur ? '/ ' + fmt(SP.dur) : '';
+  const f = SP.dur ? clamp(SP.pos / SP.dur, 0, 1) : 0, bar = $('#spb');
+  bar.style.setProperty('--p', f.toFixed(4)); bar.setAttribute('aria-valuenow', Math.round(f * 100)); bar.setAttribute('aria-valuetext', fmt(SP.pos) + (SP.dur ? ' of ' + fmt(SP.dur) : ''));
+}
+/* dragging on the dock's bar seeks in the preview */
+(() => {
+  const bar = $('#spb'); let down = false;
+  const at = e => { const r = bar.getBoundingClientRect(); return r.width ? (e.clientX - r.left) / r.width : 0; };
+  bar.addEventListener('pointerdown', e => { if (!SP.open) return; down = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} });
+  bar.addEventListener('pointermove', e => { if (down && SP.open && SP.dur) { SP.pos = clamp(at(e), 0, 1) * SP.dur; spUI(); } });
+  const up = e => { if (!down) return; down = false; spSeek(at(e)); eatClick = now() + 300; };
+  bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', () => { down = false; });
+})();
 
 /* ---------- beats navigator: search, producer, sort; only the visible lines exist in the page ---------- */
 const RH = 50;
@@ -1547,6 +1712,7 @@ function renderContent(keepImage) {
 /* a thumbnail goes up on the stage, in place; nothing loads from YouTube until Play */
 function showVideo(k) { if (!CT.videos[k]) return; S.vid = k; S.vplay = false; renderContent(); const f = $('#vfilm'); f.scrollLeft = 0; filmUI(); const pl = plates[CONTI]; if (pl.scrollTop) pl.scrollTop = 0; }
 function playVideo() {
+  if (SP.open) spClose(true);
   if (S.show) stopShow();
   halt();
   S.vplay = true; renderContent(true);
@@ -1597,6 +1763,7 @@ function tourUI() {
   b.toggleAttribute('inert', !here || aw.classList.contains('bag')); b.setAttribute('aria-hidden', String(!here));
 }
 function startShow() {
+  if (SP.open) spClose(true);          /* the tour's beat takes over */
   const b = BEATS[SHOW_BEAT];
   S.show = { k: -1, t: 0, last: now(), aLast: -1, stall: 0, synced: false, hold: false, loops: 0 };
   A.loop = true;
@@ -1691,7 +1858,6 @@ aw.addEventListener('load', e => { const t = e.target; if (t && t.classList && t
 
 /* ---------- the cover that follows the pointer ---------- */
 const pk = $('#pk'); let pkT = null, pkX = 0, pkY = 0, pkTX = 0, pkTY = 0, pkR = 0, pkRun = false;
-let peekBox = null, pkSide = 0;
 function peekOff() { pkT = null; pk.classList.remove('on'); }
 function peekLoop() {
   if (pkRun) return; pkRun = true;
@@ -1707,13 +1873,9 @@ st.addEventListener('pointermove', e => {
   if (e.pointerType && e.pointerType !== 'mouse') return;
   const r = e.target.closest ? e.target.closest('.row[data-c]') : null;
   if (!r) return peekOff();
-  const box = peekBox || (peekBox = aw.getBoundingClientRect());
-  const y = e.clientY - box.top;
-  if (pkT !== r) {                                              /* measured once per line, not per move */
-    const L = r.parentElement.getBoundingClientRect(), right = L.right - box.left + 16, left = L.left - box.left - 236;
-    pkSide = right + 220 <= box.width - 12 ? right : Math.max(12, left);
-  }
-  pkTX = pkSide; pkTY = clamp(y - 110, 12, box.height - 232);
+  const box = aw.getBoundingClientRect();
+  const x = e.clientX - box.left, y = e.clientY - box.top, right = x + 262 <= box.width;
+  pkTX = clamp(right ? x + 30 : x - 250, 12, box.width - 232); pkTY = clamp(y - 110, 12, box.height - 232);
   if (pkT !== r) { if (!pkT) { pkX = pkTX; pkY = pkTY + 14; } pkT = r; const c = r.dataset.c; $('img', pk).src = cov(c); $('i', pk).style.backgroundImage = `url(${cov(c)})`; pk.classList.add('on'); }
   peekLoop();
 });
@@ -1987,10 +2149,13 @@ aw.addEventListener('click', e => {
   else if (a === 'show') { if (S.show) endShow(); else startShow(); }
   else if (a === 'play') { if (S.show) stopShow(); playBeat(b); if (inBeats && S.det !== b) openBeat(b, true); }
   else if (a === 'toggle') toggle();
-  else if (a === 'bprev') stepBeat(-1);
-  else if (a === 'bnext') stepBeat(1);
+  else if (a === 'bprev') { if (SP.open) spStep(-1); else stepBeat(-1); }
+  else if (a === 'bnext') { if (SP.open) spStep(1); else stepBeat(1); }
   else if (a === 'dprev' || a === 'dnext') { const v = S.view.length ? S.view : BEATS.map(x => x.i), at = v.indexOf(S.det), n = v[(Math.max(at, 0) + (a === 'dnext' ? 1 : -1) + v.length) % v.length]; if (P.b === S.det) switchTo(n, 0, PLAYING); else openBeat(n); }
-  else if (a === 'np') { if (aw.classList.contains('bag')) openBag(false); go(BEATSI); openBeat(P.b); }
+  else if (a === 'np') { if (aw.classList.contains('bag')) openBag(false); if (SP.open) go(CATI); else { go(BEATSI); openBeat(P.b); } }
+  else if (a === 'sp') { if (e.target.closest('a')) return; spPlay(t.dataset.id, t); }      /* the ↗ link opens Spotify itself, not the preview */
+  else if (a === 'spclose') spClose();
+  else if (a === 'spseek') { const r = t.getBoundingClientRect(); spSeek(r.width ? (e.clientX - r.left) / r.width : 0); }
   else if (a === 'detail') { if (!inBeats) go(BEATSI); openBeat(b, inBeats); sync(); if (inBeats && W.innerWidth < 1080) { const pl = plates[BEATSI], d = $('#bd'); pl.scrollTop = Math.max(0, d.offsetTop - 8); } }
   else if (a === 'allby') { S.bf = t.dataset.m; S.bq = ''; $('#bq').value = ''; applyView(); go(BEATSI); }
   else if (a === 'sort') { const s = t.dataset.s; if (S.bs === s) S.bdir = -S.bdir; else { S.bs = s; S.bdir = 1; } applyView(); }
@@ -2003,7 +2168,7 @@ aw.addEventListener('click', e => {
   else if (a === 'rm') { const id = BEATS[b].id; delete S.bag[id]; delete S.offer[id]; saveBag(); bagUI(); const f = $('#bgl .pp') || $('#bgx'); try { f.focus({ preventScroll: true }); } catch (x) {} }
   else if (a === 'beats') { openBag(false); go(BEATSI); }
   else if (a === 'checkout') { $('#con').textContent = 'Checkout is not open yet.'; }
-  else if (a === 'mute') { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = VOL0; applyVol(); volUI(); }
+  else if (a === 'mute') { if (SP.open) return; S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = VOL0; applyVol(); volUI(); }
   else if (a === 'kit') { const n = +t.dataset.k; openKit(n); if (!t.closest('.p-kits')) go(KITSI); else if (W.innerWidth < 1080) { const d = $('#kd'); plates[KITSI].scrollTop = Math.max(0, d.offsetTop - 8); } }
   else if (a === 'video') showVideo(+t.dataset.v);
   else if (a === 'vplay') playVideo();
@@ -2017,7 +2182,7 @@ aw.addEventListener('click', e => {
     $('#catl').scrollTop = 0;
   }
 });
-$('#vr').addEventListener('input', e => setVol(+e.target.value / 100));
+$('#vr').addEventListener('input', e => { if (!SP.open) setVol(+e.target.value / 100); });
 $('#bq').addEventListener('input', e => { S.bq = e.target.value; applyView(); });
 $('#bl').addEventListener('scroll', () => listRender());
 $('#vfilm').addEventListener('scroll', filmUI);
@@ -2052,7 +2217,7 @@ D.addEventListener('keydown', e => {
   else if (k === 'b' || k === 'B') openBag(true);
   else if (k === '/' && S.i === BEATSI) { e.preventDefault(); $('#bq').focus(); }
 });
-W.addEventListener('resize', () => { NS.w = 0; peekBox = null; logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); idle(() => fillUnr()); });
+W.addEventListener('resize', () => { NS.w = 0; logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); idle(() => fillUnr()); });
 if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); idle(() => fillUnr()); });
 
 /* ---------- start ---------- */
@@ -2070,6 +2235,7 @@ W.__aw = {
   S, P, SEQ, SHOW_TD, showBar, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
   /* tests only: give the two lockups boxes (jsdom has no layout) */
   setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.nat = { x: small.x, y: small.y, w: big.w, h: big.h }; FL.fixed = true; logoPlace(); }, flyForm, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
+  SP, SPT, spPlay, spClose, spToggle, spSeek, spStep, spUpdate,
   get A() { return A; }, get NAT() { return NAT; }, setNat, natScroll, natSettle, NS, get playing() { return PLAYING; }, get KITS() { return KITS; },
   setKits(k) { KITS = k; renderKits(); fit(); },
   /* tests only: grow the catalogue to check the navigator at scale */
