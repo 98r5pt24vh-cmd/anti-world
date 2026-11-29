@@ -37,7 +37,9 @@
 .awl{font-family:"Archivo Black","Arial Black",Impact,sans-serif;font-weight:400;font-stretch:100%;line-height:1;letter-spacing:-.02em;display:inline-flex;align-items:baseline;height:1.615em;white-space:nowrap;text-transform:uppercase;transition:opacity .5s}
 .awl span{display:block;transform:translateY(calc((1.615em - var(--cap,.69) * 1em) / -2))}
 /* never shown in a fallback face: the lockup waits for its font (or a short timeout) */
-#aw:not(.fr) .awl{opacity:0}
+#aw:not(.fr) .awl,#aw:not(.fr) #tour{opacity:0}
+/* the cover comes in at once: half a second, no stagger to speak of */
+.p-cover.on .a{animation-duration:.5s;animation-delay:calc(var(--d,0) * 20ms)}
 #aw .awl svg{height:1.615em;width:.66em;flex:none;margin:0;fill:currentColor}
 
 /* type roles */
@@ -81,13 +83,12 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 /* ---------- header: logo, frieze, show, bag ---------- */
 #hd{position:absolute;z-index:6;top:var(--sat);left:0;right:0;height:var(--hh);display:flex;align-items:center;gap:16px;padding:0 28px}
 #logo{flex:none;font-size:21px;height:48px;padding:0 8px;margin-left:-8px;border-radius:14px;display:inline-grid;place-items:center;transition:opacity .3s}
-#logo:hover{opacity:.7}
-/* one lockup to the eye. On the cover there is only the big one (lg0); elsewhere only the header's (lg1); between the two,
-   and only then, #fly is shown: the same lockup, set at the big size and moved and scaled from one box to the other. */
-#aw:not(.lg1) #logo{opacity:0;pointer-events:none}
-#aw:not(.lg0) .cv-logo{visibility:hidden}
-#fly{position:absolute;z-index:7;left:0;top:0;transform-origin:0 0;pointer-events:none;visibility:hidden}
-#aw:not(.lg0):not(.lg1) #fly{visibility:visible;will-change:transform}
+#aw.lg1 #logo:hover{opacity:.7}
+/* one lockup, one node: the header's, at its real size. On the cover the script enlarges it from its top-left corner onto
+   the box kept for it in the plate; in the corner it has no transform at all. Its text is never rasterised to be scaled
+   (no will-change), and nothing about it changes on arrival but the transform reaching none. */
+#logo .awl{transform-origin:0 0}
+#aw:not(.lg1) #logo{pointer-events:none}
 #fzw{margin:0 auto;min-width:0}
 #hr{flex:none;display:flex;align-items:center;gap:8px}
 #bagn{min-width:22px;height:22px;padding:0 6px;margin-right:-6px;border-radius:999px;background:var(--fg);color:var(--bg);font-size:11.5px;font-weight:800;line-height:1;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
@@ -133,8 +134,9 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .cv-tr img{width:min(240px,27vh);height:min(240px,27vh);margin-right:16px;border-radius:24px;object-fit:cover;filter:brightness(.4) saturate(1.1)}
 @keyframes run{to{transform:translate3d(-50%,0,0)}}
 .cv-in{position:relative;flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.cv-logo{font-size:1em;line-height:1;width:max-content;max-width:none;display:block}
-.cv-logo .awl{display:flex}
+/* the place of the big lockup: an empty box of exactly its size (--lw is its measured width in em) */
+.cv-logo{font-size:1em;width:calc(var(--lw,6.53) * 1em);height:1.615em;visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* everything under the lockup is as wide as the lockup: PRODUCER on its left edge, COLLECTIVE on its right edge */
 /* the lockup's size is pure CSS, so it follows every resize: as wide as the plate (--lw = its measured width in em), unless the height of the plate asks for less.
    The block is centred on the plate, then nudged by --lx (em) so the ink of the A and the ink of the D are at the same distance from the edges. */
@@ -203,6 +205,7 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .ab::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.12) 0,rgba(6,6,6,.2) 38%,rgba(6,6,6,.94) 100%);pointer-events:none}
 .ab-k{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;line-height:1;flex:none;background:rgba(6,6,6,.55);box-shadow:inset 0 0 0 1px rgba(243,241,236,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ab-k svg{width:14px;height:14px}
+.ab-k0{display:none}
 .ab-t{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 20px;transition:background-color .3s}
 .ab-t:hover{background:rgba(243,241,236,.08)}
 .ab.open .ab-t{display:none}
@@ -223,18 +226,18 @@ a.ab-n:hover{opacity:.78}
 /* producers: one plate each, reached by name */
 .p-look{display:flex;flex-direction:column}
 /* the rail of names is one fixed row above the strip: plates slide under it, its light capsule slides from name to name */
-#rail{position:absolute;z-index:4;top:calc(var(--sat) + var(--hh) + var(--fh) + 6px);left:var(--px);display:flex;gap:3px;height:44px;align-items:center;opacity:0;visibility:hidden;transition:opacity .5s var(--out),visibility 0s .5s}
-#aw.prod #rail{opacity:1;visibility:visible;transition:opacity .6s .15s var(--out),visibility 0s}
-#rlp{position:absolute;left:0;top:0;height:38px;width:0;border-radius:999px;background:var(--fg);pointer-events:none;transition:transform var(--td) var(--io),width var(--td) var(--io)}
+#rail,#arail{position:absolute;z-index:4;top:calc(var(--sat) + var(--hh) + var(--fh) + 6px);left:var(--px);display:flex;gap:3px;height:44px;align-items:center;opacity:0;visibility:hidden;transition:opacity .5s var(--out),visibility 0s .5s}
+#aw.prod #rail,#aw.unrx #arail{opacity:1;visibility:visible;transition:opacity .6s .15s var(--out),visibility 0s}
+#rlp,#arp{position:absolute;left:0;top:0;height:38px;width:0;border-radius:999px;background:var(--fg);pointer-events:none;transition:transform var(--td) var(--io),width var(--td) var(--io)}
 .rl{position:relative;height:38px;padding:0 13px;box-shadow:none;cursor:pointer;background:none;transition:color var(--td) var(--io)}
 .rl[aria-current]{background:none;box-shadow:none;color:var(--bg)}
-#rail.nopill #rlp{display:none}
-#rail.nopill .rl[aria-current]{background:var(--fg)}
+#rail.nopill #rlp,#arail.nopill #arp{display:none}
+#rail.nopill .rl[aria-current],#arail.nopill .rl[aria-current]{background:var(--fg)}
 .lk-top{height:44px;flex:none}
 .lk-links{display:flex;gap:8px}
 /* tight line-heights: the glyph box of a giant name is taller than its line, so it takes no pointer and stays under the controls */
 .lk-name{position:relative;z-index:0;flex:none;margin:8px 0 22px;pointer-events:none}
-.pc-hd h3,.kd h3,.kt-0 h2,.cv-logo,.vs-o h2,.bg-h h2,.hero h2,.big h4{pointer-events:none}
+.pc-hd h3,.kd h3,.kt-0 h2,.vs-o h2,.bg-h h2,.hero h2,.big h4{pointer-events:none}
 .pc-h1,.kd-k{position:relative;z-index:1}
 .lk-name{--fs:max(72px,min(44vh,calc((100vh - 622px - var(--k,0px) - var(--tk,0px)) / .8),calc((100vw - 2 * var(--px) - var(--mw,270px)) / (var(--n) * .6))))}
 .lk-name .px{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
@@ -541,7 +544,7 @@ a.ab-n:hover{opacity:.78}
    On the cover it is the big clear "Quick tour", centred on the lockup's axis, half as far from the player as the old row.
    Pressed, it becomes "End tour" where it stands and stays there over the plates for the whole tour, in a quieter dress
    (dark glass, thin clear edge) with a line under its text that fills as the tour goes. Outside the tour it only exists on the cover. */
-#tour{position:absolute;z-index:7;left:50%;bottom:calc(var(--sab) + 99px);transform:translateX(-50%);height:56px;padding:0 38px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;white-space:nowrap;background:var(--fg);color:var(--bg);box-shadow:inset 0 0 0 1px transparent;transition:background-color .45s var(--out),color .45s var(--out),box-shadow .45s var(--out),opacity .4s,visibility 0s}
+#tour{position:absolute;z-index:7;left:50%;bottom:calc(var(--sab) + 99px);transform:translateX(-50%);height:56px;padding:0 38px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;white-space:nowrap;background:var(--fg);color:var(--bg);box-shadow:inset 0 0 0 1px transparent;transition:background-color .45s var(--out),color .45s var(--out),box-shadow .45s var(--out),opacity .5s,visibility 0s}
 #tour:hover{background:#fff}
 #tour:active{transform:translateX(-50%) scale(.97)}
 .tb-in{display:inline-flex;align-items:center;gap:10px;animation:tb .35s var(--out)}
@@ -572,8 +575,19 @@ a.ab-n:hover{opacity:.78}
 #aw.nat .px{transform:none;transition:none}
 #aw.nat .arr{display:none}
 #aw.nat #fzw{left:16px;right:16px}
+/* Unreleased on a phone: no stack to scroll down. Each artist is a full screen of the strip, banner edge to edge, the name
+   and the entries at the bottom. The Unreleased plate itself has no box there: its ten artists are children of the strip. */
+#aw.nat .p-unr{display:contents}
+#aw.nat .ab,#aw.nat .ab.open{flex:0 0 100%;min-width:0;height:100%;margin:0;border-radius:0;scroll-snap-align:start;scroll-snap-stop:normal}
+#aw.nat .ab::after{background:linear-gradient(180deg,rgba(6,6,6,.62) 0,rgba(6,6,6,.12) 20%,rgba(6,6,6,.22) 46%,rgba(6,6,6,.96) 100%)}
+#aw.nat .ab-b{position:absolute;left:0;right:0;bottom:0;width:auto;padding:0}
+#aw.nat .ab-in{padding:20px 18px 26px}
+#aw.nat .ab-k0{display:grid;margin-bottom:14px}
+#aw.nat .ab-n{font-size:min(15vh,calc((100vw - 36px) / (var(--n) * .6)))}
+#aw.nat .ab-l{margin-top:14px}
+#aw.nat .ab-l li{min-height:44px;padding:6px 0;font-size:13.5px}
 /* what scrolls sideways inside a plate keeps its own scroll and does not drag the strip along */
-#rail,.vfilm{overscroll-behavior-x:contain}
+#rail,#arail,.vfilm{overscroll-behavior-x:contain}
 
 /* ---------- compact: one column, the plate scrolls, the frieze becomes ticks between the two arrows ---------- */
 @media (max-width:1079px){
@@ -644,8 +658,8 @@ a.ab-n:hover{opacity:.78}
   .ab-n{font-size:min(120px,calc((100vw - 68px) / (var(--n) * .6)))}
   .ab-m{font-size:14px;margin-top:10px}
   .p-look{display:block}
-  #rail{left:0;right:0;top:calc(var(--sat) + var(--hh) + var(--fh));height:54px;padding:0 16px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(var(--bg) 78%,rgba(6,6,6,0))}
-  #rail::-webkit-scrollbar{display:none}
+  #rail,#arail{left:0;right:0;top:calc(var(--sat) + var(--hh) + var(--fh));height:54px;padding:0 16px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(var(--bg) 78%,rgba(6,6,6,0))}
+  #rail::-webkit-scrollbar,#arail::-webkit-scrollbar{display:none}
   .rl{flex:none}
   .lk-top{height:46px}
   .lk-links .btn{width:44px;padding:0}
@@ -716,7 +730,6 @@ a.ab-n:hover{opacity:.78}
 @media (prefers-reduced-motion:reduce){
   #aw *,#aw *::before,#aw *::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
   .pl .a{opacity:1}
-  #logo,.cv-logo,#fly{transition:opacity .15s!important}
 }
 
 </style>
@@ -730,8 +743,8 @@ a.ab-n:hover{opacity:.78}
     </div>
   </header>
   <main id="st"><div id="sp"></div></main>
-  <span class="awl" id="fly" aria-hidden="true"><span>AN</span><svg viewBox="0 0 956 2340"><rect x="320" y="0" width="316" height="2340"/><rect x="0" y="250" width="956" height="340"/><rect x="0" y="1750" width="956" height="340"/></svg><span>IWORLD</span></span>
   <nav id="rail" aria-label="Producers" aria-hidden="true" inert><i id="rlp" aria-hidden="true"></i></nav>
+  <nav id="arail" aria-label="Unreleased artists" aria-hidden="true" inert><i id="arp" aria-hidden="true"></i></nav>
   <button type="button" class="arr" id="pv" data-act="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <button type="button" class="arr" id="nx" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button type="button" id="tour" data-act="show"></button>
@@ -793,7 +806,7 @@ let KITS = [{"id":"aw001","code":"AW001","series":"ANTIWORLD","title":"AW001 STA
 /* Spotify artist pages of the unreleased artists (banner, monthly listeners as read that day) */
 const AR = {"Playboi Carti":{"name":"Playboi Carti","listeners":41587359,"label":"41.6M","header":"artists/playboi-carti.jpg","url":"https://open.spotify.com/artist/699OTQXzgjhIYAHMy9RyPD"},"Young Thug":{"name":"Young Thug","listeners":29268358,"label":"29.3M","header":"artists/young-thug.jpg","url":"https://open.spotify.com/artist/50co4Is1HCEo8bhOyUWKpn"},"NAV":{"name":"NAV","listeners":9893326,"label":"9.9M","header":"artists/nav.jpg","url":"https://open.spotify.com/artist/7rkW85dBwwrJtlHRDkJDAC"},"Ken Carson":{"name":"Ken Carson","listeners":6807819,"label":"6.8M","header":"artists/ken-carson.jpg","url":"https://open.spotify.com/artist/3gBZUcNeVumkeeJ19CY2sX"},"Nettspend":{"name":"Nettspend","listeners":1745199,"label":"1.7M","header":"artists/nettspend.jpg","url":"https://open.spotify.com/artist/2jl4qd6UbzeCmImT4nWbtA"},"Tana":{"name":"tana","listeners":1243905,"label":"1.2M","header":"artists/tana.jpg","url":"https://open.spotify.com/artist/1xgl9yxqIVq8PEEMai38uV"},"HXG":{"name":"HXG","formerly":"Homixide Gang","listeners":1141559,"label":"1.1M","header":"artists/hxg.jpg","url":"https://open.spotify.com/artist/6N2Q9haXoRiIiSQTRv9MSb"},"ApolloRed1":{"name":"ApolloRed1","listeners":762543,"label":"762.5K","header":"artists/apollored1.jpg","url":"https://open.spotify.com/artist/6woKompAdi85uFZpAcqPhP"},"diamond*":{"name":"diamond*","listeners":760879,"label":"760.9K","header":"artists/diamond.jpg","url":"https://open.spotify.com/artist/2U3bFzN7xGOhqdATusepqC"},"1300SAINT":{"name":"1300SAINT","listeners":248434,"label":"248.4K","header":"artists/1300saint.jpg","url":"https://open.spotify.com/artist/40VzC4fLTuY4YWFwKXK4Cv"}};
 /* 480 loudness values per beat, measured on the real file: base 36, one character each */
-const PK = {"ayo":"aa99a9abaa9a98baa9aa9abb99b99baa9aa9abb99a9aba99ba9baa9aa9bnttstqvvhrvsusrsspttrvrlttsstrtusutrvlqsttststrquurvhttstrtvxyxxyzzlyzyxyxvxxxxyzwoxyxxxwxxyyxyzpuyzxyywxyxxyyzmyxxxyxwxyxxyzzlxzyxyxvxxyyxzxnxxxyxwxyxxxyzruyzxyywwxxxyxzmxxxxyxj998a99aa98998a9a89a89aa98a98aaa9aa9abb99b99baa9aa9aaa99989jtusutsvhrutussttpsurvvhtususrstsutrvrmrvsststspuurvlrtstqtrtusutrvhrvttssstqsurvvhtusursrusutqvskrvsssstspuurwmptstrtuxyxyxyzmyzyxyxvwxxxyzzlyxxxywwxxxyyzxnyzxyxwwxxxxyzqtxxxyxl0000000","coke":"wxyeyxwxyhxwzeyxtuttxxyfyxwxxhwxyfyxtwtgvxzfyxwwyhwxwevuwvtuwwyfyxwwyhxwvdvuuwtvxxzezxwxyhyxzezxuutswxzfzxwxyhxyzfzxtxtg2222222222xxzeywtutsxxyfyxwxygxxyfywtxvgwwzfzxwwxgxwvdvvwvtuxxyfyxwwygxwvdvtuwtvxxzfzxxxygyxzfzxtutsxxyfzxwxygyxzfzxty82xwyeyxwwygywzeywtutsxwyeyxwxxgywyezwtwtexwzfzxwxygywwdvuwvtuxxzezxwwyfyxvdvuuwtvyxzezxwxyfzxyezxuutsyxzezywxygzxzfzxtxte2222222222zwzeywtutsywzfyxwxyfzwyezwtxveywzezxwwyfzwwdvvwvttywzeyywxyezwvdvtuwtuywzezywxyezxzezxtutryxzezywxyfzxzezxty72","lucid":"23333233334333323222332233322232223323333322223323323mugyuuyngyrvwpxmswrzrewuqypxsmxqyvjmxozttwhyuuyngyrvvpxmtwrzrdwurzpwqmyqyvjnxnztstfzuuymgyrvwpxktwrzrdwuryoxqnyqyvjoxnztuvhzuvxmhyrwwpymuvszqcxvrypxroyqzp322221nuhyuvxmhyqwvqwkuvszrcxuryowonyqzvioxnzstthyuvxmhyqwvh3322222333333yqnypzuipwoysuvjytvxmhyqwvqxlvvryqcyusxoxpnypzuhpxozstthztwxlhypwvpvivurzqcyusynyonxpzuhqwoysvtjytwxliyqwvrylvvszqczusyozqpxqzugqxozsuujytwx222222gwivvszpcytsyowopxqztgrwoyrusiytwxljypxvqwjwvszpdyttxn","nether":"10121wzxzyyyzzyyzyyxwyyxwyyyzyyyyyyyzxxwvxvgfyzxwyxyxxxyyxxzsxtovyyyxyxxxxxyyyxytwrta11212111111111211112111121111112111111ayzyzyyyyzxyyyxxwzxxwyzyyyyzyyyyxywxvxu9nyyyxywxyxxzyxzxuwrpwyyxyyxxyywyyxzwvwpvyt2gyyyyn9yyyyxwxywwyn2nxyyyggyzyxxwzxvxyyyyyyyzyyzyzxxwyyvxzyzyyyyzyxzyxwvxws3vyyxxywxxxxyyxzvvxoqyzxxxzvxxwyzxxzuwuqn112112111111211211111121121111112111111rzxzyyyxyyxzxzxwxyxwxzyzyyyyzyyzyxwvwwl9zyyxxyxwxwzzxxztxuotyzxxyxxxxxyzxxzswtrxzc2vxzyz4qzxzxxxyxwxz47yyyyu2wzyzwwxzxu","pragmatic":"333333333343444443322333344444433333434444455343323444435444vxuxvuxwvxwxxtwyyvyxvzwvwwxxuwyxuyxvywvwwxwswyxuzywyxvwxvxe8uvtzywyxvxywurwxwtzyxzxvxywxuwxwszxvxwvyyyxswyxtyxvywvyyxxuwxwtywvwvvzyyxuxywtxvuxuwzyyzvxzyvxvuwwvyyyyuxzyvxwvywwxxyyuxywtxvuwvvyyzyvxzxuxvuxvwzxyyuxyxtwvtvuvzyzyvxzxvywvxwwxxxytwyxuxvuwwvxxxxtxzyvyxwzxvwwwxuwyxvyxwxwvwxxwtwyxvyyxyxwwxvwb8wvtzxxyxvyywvqwxvuzyxzxvzywxuwxvuzxwxwvyyxwsxywtzxwywwyyxxtwxwtxwvwuwzyyxtxywtxwvxuwzyzytxzyvxwvwvwyxyyuxzxvxwvywwxxyyuv","rush":"33434433333333323332324333234344333334323233332233333oxrnhda7eytywuxsxutxslyutwqyvqlgc97nxtzuxwrztwwqpyrwusytojec86xwvyszuvxryvptwryswxsnhdb7fyuywvyrxvtxslyuuwqzvqlfc96pwtzuxwrxswvppyrxvsztojeb75yvxxtzuvwrzunuvrzsb3434433333433423332224333233444333333333333332233333gytoieb75zwvysztvwqzunuwryswxrngda7hxuywvxryvuxslytuwpzvplfc97rxuzuywsytxwqqxryusysojdb76zuxxsztvwrzunvwsyswxrmhca7hytzvvxryuuxrlztvwpzvpkfc86rxuztywtytxvprwqyvg22222221112112121211121111123222122112212212211121211","sausage":"343333344444454333222334322343333333234333454434333334433454uxxxywyxxwyxyxyyyxyxwyyxxywxxxxzxyzyzzxwyyyyywxyxyxyxxxyxyyyxxxyywyxxxyxxxyxyxyzxzyxxyxyyywxxyyxyyxxxwxywxyyxyxzyxxyxxyy622222222222221222311113113132wyyyyyzzyxyyyyxxzyxxxxyxxyyxyy522222223222343vyzxyyzyyxxxxyxxyyxyxyyyxxyzyyyzzwxxyzyyyxxyzxxxxywyxxxyxxyzyyxxywyxxxyxxxxyyyyzyzyywyxyyywxyxyxyxxxxyyyyxxxyxwzxxxyxxxyxyxxzyzyxxyxzyywxyxyxzxxxxwyxxxyyxyxzyxxyyyyy322222222222221222311113113132xyyyyyzzyxyxyyxxzyxxxxxxyyxxxx","smoke2":"222211212222221111122222211212222312121234ryyyzyxyyzyzyyzzyyxzyyzzyzzyyyyyzzyzzyyxzyzzzyzyyyyzyzzyyzzyyyyyzzyzzyyyyyzzyzzzyzygdtttttsssssttssstsssssttsstssssssttsststststttttssststttssssssttttstusssssttussttssss322211222222221111222222211222222321122223tzyzzzyzyzyzyyzzyzxzyyzyyzzxyxzyzyyzzyyyzyzyzyyzxyyyyzzyzzyyyzyzzzyzzyzyzyzzyzzzyyydfuutttsstttttstststststtsstsssstttstststststttttssstttutsststststtsstsssttsttsssttstr2222112222222211122222222112222223111222331000000000000000","smontis":"gegjjkicggkiiigghdgihccijfheehihhjgihffisrsuvvvzyuxxxwxvkxxmsrrvvuwyvwxwxxxsmzyxwrtyxuxxvxxwxxyxxxtwwqtywuxwuxvxwyxyyxqsqstwvuyyuxvxwywjvznsrsuwuvyxuwvxwxtkyzurrtvxuxxwvvwywxqnyuprrtvvuxxwvuwxyxoptcxwruyxuywvyvxwyyyxyiytsvyvuxxvxwxwyxzwzrxutwyvwxxwxwxxywyxxsxssxytxxwxxwxxxxsa6fceffidadeiihfdhdcfgg8defhccbghhhfeicdiisrtuxvvxyuwuxxyvkwyosrtvxuwywwvvywyslzdoxstyxuxwvxwuxxyyxxtwxquzwuxwvwuwxyxxyxrzvsvzwvzywyvxxzxzxzqztswzvvyywywxxzxzyeftrswxvxzwxyxzyyslzuosrswwvyzwxywyyypozz50000"};
+const PK = {"ayo":"fgffgffggffgffgggffffgggffgffggffgffgggffgffggffgffgggffffgnttstqvvjrvsusrsspttrvrlttsstrtusutrvlqsttststrquurvjttstrtvxyxxyzzlyzyxyxvxxxxyzwoxyxxxwxxyyxyzpuyzxyywxyxxyyzmyxxxyxwxyxxyzzlxzyxyxvxxyyxzxnxxxyxwxyxxxyzruyzxyywwxxxyxzmxxxxyxkfffgffgfffffeffffffffffffffegggffgfgggffgffggffgffgfffffffktusutsvjrutussttpsurvvjtususrstsutrvrmrvsststspuurvlrtstqtrtusutrvjrvttssstqsurvvjtusursrusutqvskrvsssstspuurwmptstrtuxyxyxyzmyzyxyxvwxxxyzzlyxxxywwxxxyyzxnyzxyxwwxxxxyzqtxxxyxl0000000","coke":"wxyiyxwxyjxwziyxtuttxxyiyxwxxjwxyiyxtwtivxziyxwwyjwxwhvuwvtuwwyiyxwwyjxwvhvuuwtvxxzizxwxyjyxzizxuutswxzizxwxyjxyzizxtxticbbbccbbcbxxziywtutsxxyiyxwxyjxxyiywtxvjwwzizxwwxjxwvhvvwvtuxxyiyxwwyixwvhvtuwtvxxzizxxxyiyxzizxtutsxxyizxwxyiyxzizxtyfcxwyhyxwwyjywziywtutsxwyiyxwxxiywyizwtwtixwzizxwxyiywwhvuwvtuxxzizxwwyiyxvhvuuwtvyxzizxwxyizxyizxuutsyxzizywxyizxzizxtxticbbbccbbcbzwziywtutsywziyxwxyizwyizwtxviywzizxwwyizwwhvvwvttywziyywxyizwvhvtuwtuywzizywxyizxzizxtutryxzizywxyizxzizxtyec","lucid":"ccccccccccccccccccbccccccccbccccbccccccccccccccccccccmujyuuyniyrvwpxmswrzrhwuqypxsmxqyvkmxozttwjyuuyniyrvvpxmtwrzrhwurzpwqmyqyvknxnztstizuuymjyrvwpxktwrzrhwuryoxqnyqyvkoxnztuvjzuvxmjyrwwpymuvszqhxvrypxroyqzpcbbbbbnujyuvxmjyqwvqwluvszrhxuryowonyqzvkoxnzsttjyuvxmjyqwvjcccccccccccccyqnypzujpwoysuvkytvxmjyqwvqxlvvryqgyusxoxpnypzujpxozsttjztwxljypwvpvkvurzqgyusynyonxpzujqwoysvtkytwxlkyqwvrylvvszqgzusyozqpxqzujqxozsuukytwxcbbbbbiwkvvszphytsyowopxqztjrwoyruskytwxlkypxvqwkwvszphyttxn","nether":"bbbbbwzxzyyyzzyyzyyxwyyxwyyyzyyyyyyyzxxwvxvjiyzxwyxyxxxyyxxzsxtovyyyxyxxxxxyyyxytwrtgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgyzyzyyyyzxyyyxxwzxxwyzyyyyzyyyyxywxvxufnyyyxywxyxxzyxzxuwrpwyyxyyxxyywyyxzwvwpvytcjyyyynfyyyyxwxywwyncnxyyyjjyzyxxwzxvxyyyyyyyzyyzyzxxwyyvxzyzyyyyzyxzyxwvxwscvyyxxywxxxxyyxzvvxoqyzxxxzvxxwyzxxzuwuqnbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbrzxzyyyxyyxzxzxwxyxwxzyzyyyyzyyzyxwvwwlfzyyxxyxwxwzzxxztxuotyzxxyxxxxxyzxxzswtrxzgbvxzyzcqzxzxxxyxwxzceyyyyubwzyzwwxzxu","pragmatic":"cccccccccccccdddcccccccccddcdccccccccccccccddcccccccccccdccdvxuxvuxwvxwxxtwyyvyxvzwvwwxxuwyxuyxvywvwwxwswyxuzywyxvwxvxheuvtzywyxvxywurwxwtzyxzxvxywxuwxwszxvxwvyyyxswyxtyxvywvyyxxuwxwtywvwvvzyyxuxywtxvuxuwzyyzvxzyvxvuwwvyyyyuxzyvxwvywwxxyyuxywtxvuwvvyyzyvxzxuxvuxvwzxyyuxyxtwvtvuvzyzyvxzxvywvxwwxxxytwyxuxvuwwvxxxxtxzyvyxwzxvwwwxuwyxvyxwxwvwxxwtwyxvyyxyxwwxvwgfwvtzxxyxvyywvqwxvuzyxzxvzywxuwxvuzxwxwvyyxwsxywtzxwywwyyxxtwxwtxwvwuwzyyxtxywtxwvxuwzyzytxzyvxwvwvwyxyyuxzxvxwvywwxxyyuv","rush":"ccdcdccccccccccccccccccccccccccccccccccccccccccccccccoxrnjhgehytywuxsxutxslyutwqyvqljhfenxtzuxwrztwwqpyrwusytokhgedxwvyszuvxryvptwryswxsnjhgeiyuywvyrxvtxslyuuwqzvqligfepwtzuxwrxswvppyrxvsztokhgedyvxxtzuvwrzunuvrzsgcdcdccccccccccccccccccccccccccccccccccccccccccccccccjytokhgedzwvysztvwqzunuwryswxrnjhgejxuywvxryvuxslytuwpzvplihferxuzuywsytxwqqxryusysokhgedzuxxsztvwrzunvwsyswxrmjgfejytzvvxryuuxrlztvwpzvpligeerxuztywtytxvprwqyvjbcbcbbbbbbbbbcbbbbbbbbbbbbbbcbcbbbbbbbbbbbbbbbbbcbbbb","sausage":"ccccccccdccccddccccccccccccccccccccccccccccddccccccccdccccdcuxxxywyxxwyxyxyyyxyxwyyxxywxxxxzxyzyzzxwyyyyywxyxyxyxxxyxyyyxxxyywyxxxyxxxyxyxyzxzyxxyxyyywxxyyxyyxxxwxywxyyxyxzyxxyxxyyebcbbbbbbbbbbbbbcbcbbbbcbbcbcbwyyyyyzzyxyyyyxxzyxxxxyxxyyxyydcccbbbccccbcccvyzxyyzyyxxxxyxxyyxyxyyyxxyzyyyzzwxxyzyyyxxyzxxxxywyxxxyxxyzyyxxywyxxxyxxxxyyyyzyzyywyxyyywxyxyxyxxxxyyyyxxxyxwzxxxyxxxyxyxxzyzyxxyxzyywxyxyxzxxxxwyxxxyyxyxzyxxyyyyycbcbbbbbbbbbbbbbcbcbbbbcbbcbcbxyyyyyzzyxyxyyxxzyxxxxxxyyxxxx","smoke2":"cbcbbbbbbbcccbbbbbbbcccccbbbbbbcccbbbbbcccryyyzyxyyzyzyyzzyyxzyyzzyzzyyyyyzzyzzyyxzyzzzyzyyyyzyzzyyzzyyyyyzzyzzyyyyyzzyzzzyzyihtttttsssssttssstsssssttsstssssssttsststststttttssststttssssssttttstusssssttussttsssscbcbbbbbbbccbcbbbbbbbcbccbbbbcbcbcbbbbbbbctzyzzzyzyzyzyyzzyzxzyyzyyzzxyxzyzyyzzyyyzyzyzyyzxyyyyzzyzzyyyzyzzzyzzyzyzyzzyzzzyyyhiuutttsstttttstststststtsstsssstttstststststttttssstttutsststststtsstsssttsttsssttstrbbbbbbbbbcccbcbbbbbbbcbcbbbbbcccccbbbcbcccbbbbb00000000000","smontis":"jijkkkjhijkjjjjijhijjghjkijiijjjjkijjiijsrsuvvvzyuxxxwxvkxxmsrrvvuwyvwxwxxxsmzyxwrtyxuxxvxxwxxyxxxtwwqtywuxwuxvxwyxyyxqsqstwvuyyuxvxwywkvznsrsuwuvyxuwvxwxtkyzurrtvxuxxwvvwywxqnyuprrtvvuxxwvuwxyxopthxwruyxuywvyvxwyyyxyjytsvyvuxxvxwxwyxzwzrxutwyvwxxwxwxxywyxxsxssxytxxwxxwxxxxsgdigiiikhfhikkjihjhhiiifhiijgggjjjjihjhhkjsrtuxvvxyuwuxxyvlwyosrtvxuwywwvvywyslzhoxstyxuxwvxwuxxyyxxtwxquzwuxwvwuwxyxxyxrzvsvzwvzywyvxxzxzxzqztswzvvyywywxxzxzyiitrswxvxzwxyxzyyslzuosrswwvyzwxywyyypozzd0000"};
 const TR = PL.tracks, TID = Object.fromEntries(TR.map(t => [t.id, t]));
 const TOP = TID[PL.highlights.mostStreamed], LATEST = TID[PL.highlights.latest];
 const ORDER = MB.order, MEM = ORDER.map(id => Object.assign({ id }, MB.members[id]));
@@ -1003,8 +1016,8 @@ const html = {
     const bio = esc(MB.collective.bio).replace(new RegExp('\\+?\\b(' + names + ')\\b([.,;:!?]*)', 'g'), (m, n, p) => `<span class="nw">${who(n)}${p}</span>`);
     const L = MB.collective.links;
     return `<div class="cv-run" aria-hidden="true"><div class="cv-tr">${run}</div></div>
-    <div class="cv-in"><div class="cv-lk">
-      <div class="px"><h1 class="cv-logo" aria-label="ANTIWORLD">${LOGO}</h1></div>
+    <div class="cv-in"><h1 class="sr">ANTIWORLD</h1><div class="cv-lk">
+      <div class="px"><div class="cv-logo" aria-hidden="true"></div></div>
       <p class="cv-tag a" style="--d:2;--b:2"><span>Producer</span><span>collective</span></p>
       <div class="cv-bio a" style="--d:3;--b:3">
         <p class="bio">${bio}</p>
@@ -1030,6 +1043,7 @@ const html = {
       ${a.header ? `<img src="${esc(a.header)}" alt="" loading="lazy" width="1600" height="900">` : ''}
       <button type="button" class="ab-t" data-act="ab" data-k="${k}" aria-expanded="false" aria-label="${nm}"><span class="ab-k">${I.lock}</span><b>${nm}</b><span>${listeners(a)}</span></button>
       <div class="ab-b"><div class="ab-in">
+        <span class="ab-k ab-k0">${I.lock}</span>
         <h2>${a.url ? ext(a.url, 'ab-n', nm, nm + ' on Spotify') : `<span class="ab-n">${nm}</span>`}</h2>
         <p class="ab-m">${listeners(a)}</p>
         <ul class="ab-l">${g.l.map(u => `<li><span class="ab-k">${I.lock}</span>${unrEntry(u, null)}</li>`).join('')}</ul>
@@ -1095,20 +1109,36 @@ const fzs = $$('.fz');
 const rail = $('#rail');
 rail.insertAdjacentHTML('beforeend', MEM.map(x => `<button type="button" class="chip rl" data-act="look" data-m="${x.id}">${dnh(x.id)}</button>`).join(''));
 const rls = $$('.rl', rail);
-function railUI(jump) {
-  const p = PLATES[S.i], on = p.k === 'look', k = on ? S.i - LOOK0 : S.look;
-  aw.classList.toggle('prod', on);
-  rail.toggleAttribute('inert', !on || aw.classList.contains('bag')); rail.setAttribute('aria-hidden', String(!on));
-  rls.forEach((b, n) => { if (n === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-  const b = rls[k], pill = $('#rlp'), w = b ? b.offsetWidth : 0;
-  rail.classList.toggle('nopill', !w); /* nothing measured (no layout): the active name carries the capsule itself */
+/* unreleased artists, most listened to first: the bands of the accordion, and on a phone one plate each with its own rail */
+const UG = byArtist(MB.unreleased), NBANDS = UG.length;
+const arail = $('#arail');
+arail.insertAdjacentHTML('beforeend', UG.map((g, k) => `<button type="button" class="chip rl" data-act="band" data-k="${k}"><span class="keep">${esc(art(g.a).name)}</span></button>`).join(''));
+const ars = $$('.rl', arail);
+let NAT = false;
+/* a fixed row of names with a capsule on the current one; the capsule's box is the button's box in the row's own scrolling content */
+function railSet(nav, pill, btns, k, on, jump) {
+  nav.toggleAttribute('inert', !on || aw.classList.contains('bag')); nav.setAttribute('aria-hidden', String(!on));
+  btns.forEach((b, n) => { if (n === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  const b = btns[k], w = b ? b.offsetWidth : 0;
+  nav.classList.toggle('nopill', !w); /* nothing measured (no layout): the active name carries the capsule itself */
   if (!w) return;
   if (jump) pill.style.transition = 'none';
   pill.style.width = w + 'px'; pill.style.height = b.offsetHeight + 'px'; pill.style.transform = `translate3d(${b.offsetLeft}px,${b.offsetTop}px,0)`;
   if (jump) { void pill.offsetWidth; pill.style.transition = ''; }
-  /* on a phone the rail scrolls sideways: keep the active name in view */
-  const max = rail.scrollWidth - rail.clientWidth;
-  if (max > 0) { const x = clamp(b.offsetLeft - (rail.clientWidth - w) / 2, 0, max); if (rail.scrollTo && !jump) rail.scrollTo({ left: x, behavior: 'smooth' }); else rail.scrollLeft = x; }
+  /* on a phone the row scrolls sideways: keep the active name in view */
+  const max = nav.scrollWidth - nav.clientWidth;
+  if (max > 0) { const x = clamp(b.offsetLeft - (nav.clientWidth - w) / 2, 0, max); if (nav.scrollTo && !jump) nav.scrollTo({ left: x, behavior: 'smooth' }); else nav.scrollLeft = x; }
+}
+function railUI(jump) {
+  const p = PLATES[S.i], on = p.k === 'look', onU = NAT && p.k === 'unr';
+  aw.classList.toggle('prod', on); aw.classList.toggle('unrx', onU);
+  railSet(rail, $('#rlp'), rls, on ? S.i - LOOK0 : S.look, on, jump);
+  railSet(arail, $('#arp'), ars, S.band, onU, jump);
+}
+/* the title of the phone header: the section, and who we are on inside it */
+function titleUI() {
+  const p = PLATES[S.i], g = UG[S.band];
+  $('#fzc').innerHTML = p.k === 'look' ? `Producers — ${dnh(p.m.id)}` : (NAT && p.k === 'unr' && g) ? `Unreleased — <span class="keep">${esc(art(g.a).name)}</span>` : SECS[p.sec];
 }
 
 /* ---------- waveforms: his dotted matrix, redrawn whenever a box changes size ---------- */
@@ -1146,13 +1176,13 @@ function go(i, o = {}) {
     raf(() => raf(() => { if (S.i === i) { np.classList.add('on'); if (PLATES[i].k === 'cat' && !o.show) countUp(np); } }));
   }
   const p = PLATES[i];
-  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || FLY_MS, o.ms || (o.fast ? SHOW_TD : 950));   /* on a phone the lockup follows the scroll itself */
+  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || FLY_MS);   /* on a phone the lockup follows the scroll itself */
   tourUI();
   const wasProd = aw.classList.contains('prod');
   if (p.k === 'look') S.look = i - LOOK0;
   railUI(!wasProd);
   fzs.forEach((b, s) => { if (s === p.sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.style.removeProperty('--sp'); });
-  $('#fzc').innerHTML = p.k === 'look' ? `Producers — ${dnh(p.m.id)}` : SECS[p.sec];
+  titleUI();
   $('#pv').disabled = i === 0; $('#nx').disabled = i === N - 1;
   $('#pv').setAttribute('aria-label', i > 0 ? 'Previous: ' + plateName(PLATES[i - 1]) : 'Previous');
   $('#nx').setAttribute('aria-label', i < N - 1 ? 'Next: ' + plateName(PLATES[i + 1]) : 'Next');
@@ -1510,7 +1540,7 @@ const SEQ = (() => {
   const L = [];
   MEM.forEach((m, k) => L.push({ pl: LOOK0 + k }));
   L.push({ pl: CATI }, { pl: CATI });
-  byArtist(MB.unreleased).forEach((g, k) => L.push({ pl: UNRI, band: k }));
+  UG.forEach((g, k) => L.push({ pl: UNRI, band: k }));
   L.push({ pl: CONTI }, { pl: KITSI }, { pl: BEATSI });
   return L;
 })();
@@ -1555,8 +1585,9 @@ function showStep(k) {
   const sh = S.show, s = SEQ[k]; if (!sh) return;
   if (!s) { stopShow(); return go(0, { fast: true }); }
   sh.k = k;
+  if (NAT && s.band != null) S.band = s.band;      /* on a phone each artist is a plate of the strip */
   if (S.i !== s.pl) go(s.pl, { show: true, fast: true });
-  if (s.band != null) openBand(s.band);
+  if (s.band != null) { if (NAT) { natScrollTo(UNRI, s.band); setBand(s.band); } else openBand(s.band); }
 }
 /* the tour's time in seconds since the first downbeat */
 function showClock(sh, t) {
@@ -1687,111 +1718,105 @@ function logoFix() {
   if (!m) return;
   aw.style.setProperty('--cap', m.cap.toFixed(4)); aw.style.setProperty('--lw', m.lw.toFixed(4)); aw.style.setProperty('--lx', ((m.rb - m.lb) / 2).toFixed(4)); aw.style.setProperty('--lb', m.lb.toFixed(4)); aw.style.setProperty('--rb', m.rb.toFixed(4));
 }
-function logoReady() { logoFix(); aw.classList.add('fr'); logoBoxes(); }
+function logoReady() { logoFix(); aw.classList.add('fr'); logoBoxes(); setFly(FL.p); }
 (() => {
   let done = false; const go1 = () => { if (!done) { done = true; logoReady(); } };
   try { if (D.fonts && D.fonts.load) D.fonts.load('400 1em "Archivo Black"').then(go1, go1); else go1(); } catch (e) { go1(); }
-  setTimeout(go1, 2500);
+  setTimeout(go1, 1200);
 })();
 
-/* ---------- the lockup flies between the cover and the header ----------
-   Two boxes, measured in the page (offsets, so plates in motion and their transforms do not disturb them): the big lockup
-   at rest on the cover, and the header's. FL.p is where the lockup is between them: 0 on the cover, 1 in the corner.
-   #fly is the big lockup itself as far as the eye can tell: same markup, same size, moved by translate3d + scale from the
-   top-left corner. It is only visible in flight; at each end the real lockup takes over when the two coincide. */
-const FL = { p: 0, busy: false, tok: 0, big: null, small: null, fixed: false, landT: 0 };
-const flyEl = $('#fly');
+/* ---------- one lockup, from the cover to the corner ----------
+   There is a single lockup in the page: the header's, at its real size. On the cover it is that same node, enlarged by
+   translate3d + scale from its top-left corner onto the box kept for it in the plate; leaving the cover, the transform
+   goes to none. Nothing is ever swapped, so nothing can jump on arrival; its text stays vector at every size (no
+   will-change, no opacity or size change at the end). FL.p: 0 on the cover, 1 in the corner. */
+const FL = { p: 0, tok: 0, big: null, small: null, fixed: false };
+const lgEl = $('#logo .awl');
 const bez = (x1, y1, x2, y2) => t => {            /* cubic-bezier(x1,y1,x2,y2) as a function of time */
   let u = t; for (let k = 0; k < 6; k++) { const x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t, dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2); if (Math.abs(dx) < 1e-6) break; u = clamp(u - x / dx, 0, 1); }
   return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
 };
 const flyEase = bez(.2, .8, .2, 1), FLY_MS = 560;
 function offsetBox(el, stop) { let x = 0, y = 0, e = el; while (e && e !== stop) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
+/* the two boxes, by offsets (plates in motion and transforms do not disturb them): the place kept on the cover, and the node's own */
 function logoBoxes() {
   if (FL.fixed) return;
-  const b = offsetBox($('.cv-logo .awl'), plates[0]); b.x += st.offsetLeft; b.y += st.offsetTop;
-  FL.big = b; FL.small = offsetBox($('#logo .awl'), aw);
+  const b = offsetBox($('.cv-logo'), plates[0]); b.x += st.offsetLeft; b.y += st.offsetTop;
+  FL.big = b; FL.small = offsetBox(lgEl, aw);
 }
-/* the lockup's box at p, and the transform that puts #fly (set at the big size) there */
 function flyBox(p) { const B = FL.big, s = FL.small; return { x: B.x + (s.x - B.x) * p, y: B.y + (s.y - B.y) * p, w: B.w + (s.w - B.w) * p, h: B.h + (s.h - B.h) * p }; }
 function setFly(p) {
-  FL.p = p; if (!FL.big || !FL.big.w) return;
-  const b = flyBox(p);
-  flyEl.style.fontSize = (FL.big.h / CROSS_H).toFixed(3) + 'px';
-  flyEl.style.transform = `translate3d(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px,0) scale(${(b.w / FL.big.w).toFixed(5)})`;
+  p = clamp(p, 0, 1); FL.p = p;
+  const ok = FL.big && FL.big.w && FL.small && FL.small.w;
+  if (p >= 1 || !ok) lgEl.style.transform = '';                 /* in the corner: no transform at all */
+  else { const b = flyBox(p), s = FL.small; lgEl.style.transform = `translate3d(${(b.x - s.x).toFixed(2)}px,${(b.y - s.y).toFixed(2)}px,0) scale(${(b.w / s.w).toFixed(5)})`; }
+  aw.classList.toggle('lg0', p === 0); aw.classList.toggle('lg1', p === 1);
+  $('#logo').toggleAttribute('inert', p !== 1);                 /* it is only a button (back to the cover) once in the corner */
 }
-function logoState() {
-  const r0 = !FL.busy && FL.p === 0, r1 = !FL.busy && FL.p === 1;
-  aw.classList.toggle('lg0', r0); aw.classList.toggle('lg1', r1);
-  $('#logo').toggleAttribute('inert', !r1); $('#logo').setAttribute('aria-hidden', String(!r1));
-}
-/* fly to the cover (0) or to the corner (1) from wherever the lockup is now; `hold` is how long the plate itself takes to arrive */
-function flyTo(target, ms, hold) {
-  if (!FL.busy && FL.p === target) return;
-  const tok = ++FL.tok; clearTimeout(FL.landT);
-  if (!FL.busy || !FL.big) logoBoxes();
-  if (!FL.big || !FL.big.w || !FL.small.w || reduced()) { FL.p = target; FL.busy = false; logoState(); return; }
-  FL.busy = true; logoState();
+/* go to the cover (0) or to the corner (1) from wherever the lockup is now */
+function flyTo(target, ms) {
+  const tok = ++FL.tok;
+  if (FL.p === 0 || FL.p === 1 || !FL.big) logoBoxes();
+  if (FL.p === target || !FL.big || !FL.big.w || !FL.small.w || reduced()) return setFly(target);
   const from = FL.p, t0 = now(), dur = Math.max(1, ms || FLY_MS);
-  const land = () => { if (tok !== FL.tok) return; FL.busy = false; FL.p = target; logoState(); };
-  const step = () => {
-    if (tok !== FL.tok) return;
-    const q = clamp((now() - t0) / dur, 0, 1);
-    setFly(from + (target - from) * flyEase(q));
-    if (q < 1) return raf(step);
-    /* in the corner the header's lockup is already there: swap at once. On the cover, wait for the plate to have arrived under it. */
-    if (target === 1) land(); else FL.landT = setTimeout(land, Math.max(0, (hold || 0) - dur) + 40);
-  };
-  setFly(from); step();
+  const step = () => { if (tok !== FL.tok) return; const q = clamp((now() - t0) / dur, 0, 1); setFly(q >= 1 ? target : from + (target - from) * flyEase(q)); if (q < 1) raf(step); };
+  step();
 }
-/* a finger is dragging between the cover and the first plate: the lockup is wherever the gesture is */
-function flyDrag(p) { ++FL.tok; clearTimeout(FL.landT); if (!FL.busy) logoBoxes(); if (!FL.big || !FL.big.w || !FL.small.w) return; FL.busy = true; setFly(clamp(p, 0, 1)); logoState(); }
+/* a finger, or the scroll, is between the cover and the first plate: the lockup is wherever that is */
+function flyDrag(p) { ++FL.tok; if (FL.p === 0 || FL.p === 1 || !FL.big) logoBoxes(); setFly(p); }
 
 /* ---------- phone: the strip is the browser's own horizontal scroller ----------
-   (pointer: coarse) and under 768px wide. No arrows, no home-made drag: the system scrolls, with its inertia, and snaps on
-   a plate. Where we are is read from scrollLeft; the frieze, the title, the rail and its capsule and the lockup follow it.
-   go() (frieze, rail, keyboard, the tour) scrolls the same container smoothly. */
-let NAT = false;
+   (pointer: coarse) and under 768px wide. No arrows, no home-made drag: the system scrolls, with its inertia, and snaps.
+   Everything goes sideways there, Unreleased included: each artist is a screen of its own in the strip. So the strip is
+   counted in "slots": one per plate, and one per artist where the Unreleased plate is. Where we are is read from
+   scrollLeft; the frieze, the title, the rails and their capsules and the lockup follow it. go() scrolls the same container. */
 const NS = { prog: false, target: 0, t: 0, e: 0 };
 const natW = () => st.clientWidth || W.innerWidth || 1;
-function natScrollTo(i) {
-  const left = i * natW();
+const slotOf = (i, band) => (i < UNRI ? i : i === UNRI ? UNRI + clamp(band || 0, 0, NBANDS - 1) : i + NBANDS - 1);
+const fromSlot = s => (s < UNRI ? { i: s, b: 0 } : s < UNRI + NBANDS ? { i: UNRI, b: s - UNRI } : { i: s - (NBANDS - 1), b: 0 });
+const SLOTS = () => N + NBANDS - 1;
+/* the screens of the strip, in order: every plate, and the ten artists in place of the Unreleased plate */
+const abEls = $$('.ab', plates[UNRI]);
+const screenEl = s => { const c = fromSlot(s); return c.i === UNRI ? abEls[c.b] : plates[c.i]; };
+/* where a screen starts: its real offset in the strip (the snap point itself), not a multiple of an assumed width */
+const slotLeft = s => { const el = screenEl(s), x = el ? el.offsetLeft : 0; return x || s * natW(); };
+function natScrollTo(i, band) {
+  const left = slotLeft(slotOf(i, band == null ? (i === UNRI ? S.band : 0) : band));
   NS.prog = true; NS.target = left; clearTimeout(NS.t); NS.t = setTimeout(natSettle, 1500);
   if (st.scrollTo && !reduced()) { try { st.scrollTo({ left, behavior: 'smooth' }); return; } catch (e) {} }
   st.scrollLeft = left; natScroll();
 }
-/* the lockup is wherever the scroll is between the cover and the first plate */
-function natLogo(x) {
-  if (x <= .002 || x >= .998) { const p = x < .5 ? 0 : 1; if (FL.busy || FL.p !== p) { ++FL.tok; clearTimeout(FL.landT); FL.busy = false; FL.p = p; logoState(); } }
-  else flyDrag(x);
-}
-/* the rail's capsule is between two producers when the scroll is */
-function natPill(x) {
-  const k = x - LOOK0, a = Math.floor(k), f = k - a, A0 = rls[a], B0 = rls[a + 1], pill = $('#rlp');
+function setBand(b) { if (S.band === b) return; S.band = b; titleUI(); railUI(); }
+/* a capsule is between two names when the scroll is between their two screens */
+function natPill(k, btns, pill) {
+  const a = Math.floor(k), f = k - a, A0 = btns[a], B0 = btns[a + 1];
   if (a < 0 || !A0 || !A0.offsetWidth || f < .002 || !B0) return;
   pill.style.transition = 'none';
   pill.style.width = (A0.offsetWidth + (B0.offsetWidth - A0.offsetWidth) * f).toFixed(1) + 'px';
   pill.style.transform = `translate3d(${(A0.offsetLeft + (B0.offsetLeft - A0.offsetLeft) * f).toFixed(1)}px,${A0.offsetTop}px,0)`;
 }
+function natHere(x) { const c = fromSlot(clamp(Math.round(x), 0, SLOTS() - 1)); if (c.i !== S.i) go(c.i, { scrolled: true }); if (c.i === UNRI) setBand(c.b); }
 function natScroll() {
   const x = st.scrollLeft / natW();
-  natLogo(x); natPill(x);
+  flyDrag(x);                                                    /* the lockup is where the scroll is between the cover and the next screen */
+  natPill(x - LOOK0, rls, $('#rlp')); natPill(x - UNRI, ars, $('#arp'));
   if (NS.prog) { if (Math.abs(st.scrollLeft - NS.target) < 2) return natSettle(); }
-  else { const i = clamp(Math.round(x), 0, N - 1); if (i !== S.i) go(i, { scrolled: true }); }
+  else natHere(x);
   clearTimeout(NS.e); NS.e = setTimeout(natSettle, 160);          /* scrollend, for browsers that do not send it */
 }
 function natSettle() {
   if (!NAT) return;
   clearTimeout(NS.t); clearTimeout(NS.e); NS.prog = false;
-  const x = st.scrollLeft / natW(), i = clamp(Math.round(x), 0, N - 1);
-  if (i !== S.i) go(i, { scrolled: true });
-  natLogo(Math.abs(x - i) < .01 ? i : x); $('#rlp').style.transition = ''; railUI(true);
+  const x = st.scrollLeft / natW();
+  natHere(x); flyDrag(Math.abs(x - Math.round(x)) < .01 ? Math.round(x) : x);
+  $('#rlp').style.transition = ''; $('#arp').style.transition = ''; railUI(true);
 }
 function setNat(on) {
   NAT = !!on; aw.classList.toggle('nat', NAT);
   NS.prog = false; clearTimeout(NS.t); clearTimeout(NS.e);
-  if (NAT) { plates.forEach(p => { clearTimeout(p._t); p.classList.add('on', 'still'); p.removeAttribute('inert'); }); strip.style.transform = ''; strip.style.transition = ''; st.scrollLeft = S.i * natW(); }
-  else { st.scrollLeft = 0; plates.forEach((p, k) => { if (k !== S.i) p.classList.remove('on', 'still'); p.toggleAttribute('inert', k !== S.i); }); flyTo(S.i === 0 ? 0 : 1, 1, 0); }
+  if (NAT) { plates.forEach(p => { clearTimeout(p._t); p.classList.add('on', 'still'); p.removeAttribute('inert'); }); strip.style.transform = ''; strip.style.transition = ''; st.scrollLeft = slotLeft(slotOf(S.i, S.band)); }
+  else { st.scrollLeft = 0; plates.forEach((p, k) => { if (k !== S.i) p.classList.remove('on', 'still'); p.toggleAttribute('inert', k !== S.i); }); openBand(S.band); }
+  logoBoxes(); setFly(S.i === 0 ? 0 : 1); titleUI(); railUI(true);
 }
 st.addEventListener('scrollend', () => { if (NAT) natSettle(); }, { passive: true });
 /* a finger on the strip takes over from any scroll we started, and from the tour */
@@ -1849,7 +1874,7 @@ function swipeEnd(cancelled) {
   strip.style.transition = `transform ${ms}ms cubic-bezier(.22,1,.36,1)`;
   $('#rlp').style.transition = '';
   const from = S.i;
-  if (goOn) go(target, { ms }); else { aw.style.setProperty('--td', ms + 'ms'); railUI(); flyTo(S.i === 0 ? 0 : 1, ms, ms); }
+  if (goOn) go(target, { ms }); else { aw.style.setProperty('--td', ms + 'ms'); railUI(); flyTo(S.i === 0 ? 0 : 1, ms); }
   strip.style.transform = '';                                   /* back to the rule: the strip eases from where the finger left it */
   setTimeout(() => {
     strip.style.transition = ''; strip.style.willChange = '';
@@ -1921,6 +1946,7 @@ aw.addEventListener('click', e => {
   else if (a === 'vplay') playVideo();
   else if (a === 'vscroll') filmScroll(+t.dataset.d);
   else if (a === 'ab') openBand(+t.dataset.k);
+  else if (a === 'band') { const k = +t.dataset.k; if (S.show) stopShow(); if (NAT) { natScrollTo(UNRI, k); setBand(k); } else openBand(k); }
   else if (a === 'flt') {
     S.flt = t.dataset.f;
     $$('.flt .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === S.flt)));
@@ -1963,19 +1989,19 @@ D.addEventListener('keydown', e => {
   else if (k === 'b' || k === 'B') openBag(true);
   else if (k === '/' && S.i === BEATSI) { e.preventDefault(); $('#bq').focus(); }
 });
-W.addEventListener('resize', () => { logoFix(); logoBoxes(); if (FL.busy) setFly(FL.p); if (NAT) { st.scrollLeft = S.i * natW(); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(); });
-if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); fit(); railUI(true); fillUnr(); });
+W.addEventListener('resize', () => { logoFix(); logoBoxes(); setFly(FL.p); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(); });
+if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); setFly(FL.p); fit(); railUI(true); fillUnr(); });
 
 /* ---------- start ---------- */
 $('#dk').classList.add('cur');
 cue(P.b, BEATS[P.b].off);
 openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
-logoState(); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(); fillUnr();
+setFly(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(); fillUnr();
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
   S, P, SEQ, SHOW_TD, showBar, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, SWP, FL, flyBox, flyTo, FLY_MS,
   /* tests only: give the two lockups boxes (jsdom has no layout) */
-  setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.fixed = true; }, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
+  setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.fixed = true; setFly(FL.p); }, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
   get A() { return A; }, get NAT() { return NAT; }, setNat, natScroll, natSettle, NS, get playing() { return PLAYING; }, get KITS() { return KITS; },
   setKits(k) { KITS = k; renderKits(); fit(); },
   /* tests only: grow the catalogue to check the navigator at scale */
