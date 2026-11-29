@@ -282,9 +282,8 @@ button.pill:hover,a.pill:hover{transform:scale(1.06)}
 .sc,.du{display:flex;align-items:center;justify-content:flex-end;align-self:stretch;line-height:1;white-space:nowrap}
 .sc{font-weight:900;font-stretch:108%;letter-spacing:-.03em;font-size:23px}
 .sc b{display:block;line-height:1}
-.sc b.sh{position:static;aspect-ratio:auto}
 .sc .ex{display:none;font-size:17px;letter-spacing:-.01em}
-.trw:hover .sc .sh{display:none}.trw:hover .sc .ex{display:block}
+.trw:hover .sc .sst{display:none}.trw:hover .sc .ex{display:block}
 .du{font-weight:700;font-size:14px;opacity:.7}
 .trw .go{width:18px;height:18px;opacity:0;transform:translate(-6px,6px);transition:opacity .3s,transform .4s var(--out)}
 .trw:hover .go{opacity:1;transform:none}
@@ -1205,7 +1204,7 @@ function plRow(t, o = {}) {
     <span class="rk dx num">${rk}</span>${cov(t)}
     <span class="tt"><b>${esc(t.title)}</b><small>${esc(t.artists)}${credOf(t).length ? `<em class="pdm"> · ${prodTxt(t)}</em>` : ''}</small></span>
     <span class="pd">${prodPill(t)}</span>
-    <span class="sc num"><b class="sh">${esc(short(t.streams))}</b><b class="ex">${esc(exact(t.streams))}</b></span>
+    <span class="sc num"><b class="sst">${esc(short(t.streams))}</b><b class="ex">${esc(exact(t.streams))}</b></span>
     <span class="du num">${fmt(t.ms / 1000)}</span>${I.out}</a></li>`;
 }
 /* a producer's own placement (members.json): exact streams, co-producers */
@@ -1624,12 +1623,14 @@ function openSheet() {
 const closeSheet = () => { $('#sheet').hidden = true; };
 
 /* ---------- the story engine ----------
-   Every screen lasts exactly 8 bars of its beat (8 × 4 × 60 / BPM) and starts on the beat's first downbeat
-   (b.off, measured with ffmpeg). With sound, the clock follows the deck's playback position, so the cut lands on
+   Every screen lasts exactly 4 bars of its beat (4 × 4 × 60 / BPM). A beat covers two screens in a row: it starts on
+   its first downbeat (b.off, measured with ffmpeg) and carries on into the second screen without restarting, so the
+   change of beat, with its crossfade, falls on a bar line every two screens. With sound, the clock follows the deck's playback position, so the cut lands on
    the bar line; if the audio never starts, the wall clock takes over after a short wait. Muted, the music keeps
    running silently, so the timing stays the same. */
 const story = $('#story'), stStage = $('#stStage'), stBars = $('#stBars');
 const SG = { on: false, list: [], i: -1, el: 0, dur: 13000, paused: false, held: false, snd: false, kind: 'intro', end: null, node: null, last: 0, run: false, hp: false, sync: false, wait: 0, aStart: 0 };
+const SCREEN_BARS = 4;
 const barMs = s => 240000 / BEATS[s.beat != null ? s.beat : 0].bpm;
 function stOpen(list, o = {}) {
   closePop(); closeSheet();
@@ -1643,11 +1644,12 @@ function stOpen(list, o = {}) {
   else { sk.innerHTML = I.x; sk.setAttribute('aria-label', 'Close the story'); }
   stStage.innerHTML = '';
   story.hidden = false; void story.offsetWidth; story.classList.add('open');
-  /* Stories open from a click: start the spare deck silently on the second screen's beat and park it, so
-     browsers that unlock audio element by element will let it play when the first eight bars are up. */
-  if (SG.snd && A.paused && list[1] && list[1].beat != null) {
+  /* Stories open from a click: start the spare deck silently on the next beat and park it, so browsers that
+     unlock audio element by element will let it play when its turn comes. */
+  const nextBeat = list.find(x => x.beat != null && list[0] && x.beat !== list[0].beat);
+  if (SG.snd && A.paused && nextBeat) {
     ensureCtx();
-    const od = otherDeck(), nb = list[1].beat;
+    const od = otherDeck(), nb = nextBeat.beat;
     cue(od, nb, BEATS[nb].off); setFade(od, 0);
     try { const pr = od.play(); if (pr && pr.then) pr.then(() => { if (od !== A) od.pause(); }).catch(() => {}); else if (od !== A) od.pause(); } catch (e) {}
   }
@@ -1663,7 +1665,7 @@ function stShow(i, dir = 1, instant = false, ox, oy, natural = false) {
   const s = SG.list[i], bar = barMs(s);
   const node = D.createElement('div');
   node.className = `sl paint sw${s.sw} sl-${s.k}`;
-  node.innerHTML = s.html(bar);
+  node.innerHTML = s.html(SCREEN_BARS * bar / 8); /* animation unit: 1/8 of the screen (half a bar) */
   node.style.setProperty('--ox', ox != null ? ox + 'px' : dir < 0 ? '0%' : '100%');
   node.style.setProperty('--oy', oy != null ? oy + 'px' : '50%');
   node.style.setProperty('--bt', (bar / 2000).toFixed(3) + 's');
@@ -1677,20 +1679,25 @@ function stShow(i, dir = 1, instant = false, ox, oy, natural = false) {
   SG.node = node;
   if (s.enter) s.enter(node);
   Array.from(stBars.children).forEach((b, j) => b.style.setProperty('--p', j < i ? '1' : '0'));
-  SG.dur = 8 * bar;
+  SG.dur = SCREEN_BARS * bar;
   stAudio(prevI, natural);
   stNpUI();
 }
-/* A new screen restarts its beat from the first downbeat with a crossfade. When the same beat simply carries on
-   into the next screen, it keeps playing: the next eight bars start exactly where the last ones ended. */
+/* A screen whose beat is already loaded keeps it playing. Arriving on time, the screen starts exactly where the last
+   one ended; arriving by a click, it starts at the last bar line, so it still ends on one. Any other beat starts
+   from its first downbeat with a crossfade. */
 function stAudio(prevI, natural) {
   const s = SG.list[SG.i];
   SG.sync = false; SG.wait = 0;
   if (!SG.snd || s.beat == null) return;
-  const b = BEATS[s.beat], len = 8 * 240 / b.bpm, prev = SG.list[prevI];
+  const b = BEATS[s.beat], bar = 240 / b.bpm, len = SCREEN_BARS * bar, prev = SG.list[prevI];
   const total = (A._b === s.beat && A.duration && isFinite(A.duration)) ? A.duration : b.d;
-  const carry = natural && prev && prev.beat === s.beat && A._b === s.beat && !A.paused && SG.aStart + 2 * len <= total;
-  if (carry) SG.aStart += len;
+  const pos = A.currentTime || 0;
+  const loaded = prev && P.b === s.beat && A._b === s.beat && pos > 0;
+  let next = null;
+  if (loaded && natural && prev.beat === s.beat) next = SG.aStart + len;
+  else if (loaded) next = b.off + Math.floor(Math.max(0, pos - b.off) / bar) * bar;
+  if (next != null && next + len <= total) SG.aStart = next;
   else { SG.aStart = b.off; switchTo(s.beat, b.off, !SG.paused && !SG.held); }
   SG.sync = true;
   const nx = SG.list[SG.i + 1], me = SG.i;
@@ -1767,7 +1774,7 @@ const at = bar => k => Math.round(k * bar); /* delay of bar k, in ms */
 function introSlides() {
   const top5 = TRACKS.slice(0, 5);
   return [
-    { k: 'title', sw: 0, beat: BI.coke, html: bar => { const B = at(bar); return `
+    { k: 'title', sw: 0, beat: BI.nether, html: bar => { const B = at(bar); return `
       <div class="shapes">
         <span class="sh a" style="--an:grow;--d:${B(.25)};left:-12vmin;bottom:-26vmin;width:74vmin"><span class="lvp"><i class="disc bop"></i></span></span>
         <span class="sh a" style="--an:pop;--d:${B(1)};right:-5vw;top:-7vh;width:38vmin;color:var(--a2)"><i class="spin">${BURST(14, 36)}</i></span>
@@ -1777,7 +1784,7 @@ function introSlides() {
         <p class="eb a" style="--d:${B(2)}">Producer collective</p>
         <h1 class="ttl" aria-label="ANTIWORLD"><span class="ln" data-fit=".97" data-fh=".4" data-fg="t">${letters('ANTIWORLD')}</span></h1>
       </div>`; } },
-    { k: 'crew', sw: 4, beat: BI.smontis, html: () => `
+    { k: 'crew', sw: 4, beat: BI.nether, html: () => `
       ${MEMBERS.map((m, j) => `<div class="fl paint sw${m.sw}"><span class="fl-shp shp spin" style="${j % 2 ? 'left:-12vmin;bottom:-14vmin' : 'right:-10vmin;top:-12vmin'};position:absolute;width:44vmin;aspect-ratio:1;color:var(--a1)" aria-hidden="true">${j % 3 === 0 ? BURST(12, 34) : j % 3 === 1 ? RINGSV : BURST(20, 42)}</span><div class="fl-in"><b class="cx nm" data-fit=".92" data-fh=".56">${m.id}</b><span class="eb">${esc(m.st)}</span></div></div>`).join('')}
       <div class="c c-wall"><p class="eb">${MEMBERS.length} producers</p><div class="wall">${MEMBERS.map((m, j) => `<div class="wc" style="--i:${j}"><span class="wr">${av(m.id, 'xs')}<small>${esc(m.st)}</small></span><b class="cx" data-fit="1" data-fh=".12">${m.id}</b></div>`).join('')}</div></div>`,
       enter: node => { node._k = -1; },
@@ -1789,29 +1796,24 @@ function introSlides() {
         node.classList.toggle('settle', k >= MEMBERS.length);
         if (SG.node === node) setSw(story, k < MEMBERS.length ? MEMBERS[k].sw : 4);
       } },
-    { k: 'count', sw: 5, beat: BI.sausage, html: bar => {
-      const B = at(bar);
-      const rows = [0, 1, 2, 3, 4].map(r => { const t = TRACKS.slice(r * 20, r * 20 + 20), imgs = t.map(x => `<img src="covers/${x.cover}.webp" alt="" decoding="async">`).join(''); return `<div class="cwr" style="--dur:${70 + r * 9}s">${imgs}${imgs}</div>`; }).join('');
-      return `<div class="cw" aria-hidden="true">${rows}</div>
-      <div class="c c-count"><div class="blk paint sw5 a" style="--an:pop;--d:${B(1)}"><span class="sh dsc" aria-hidden="true"><i class="disc bop" style="background:var(--a1)"></i></span><b class="dx big num" data-fit=".92" data-fh=".3">${TRACKS.length}</b><span class="dx sub a" style="--d:${B(2)}">Placements</span></div></div>`; } },
-    { k: 'streams', sw: 1, beat: BI.lucid, html: bar => { const B = at(bar); return `
+    { k: 'streams', sw: 1, beat: BI.rush, html: bar => { const B = at(bar); return `
       <div class="shapes"><span class="rg"></span><span class="rg"></span><span class="rg"></span><div class="eqb">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k};--h0:${(.1 + (k * 37 % 11) / 40).toFixed(2)};--h1:${(.5 + (k * 53 % 9) / 18).toFixed(2)}"></i>`).join('')}</div></div>
       <div class="c c-streams">
         <p class="eb a" style="--d:${B(.5)}">Total streams</p>
         <b class="dx ctr num a" style="--d:${B(1)}" data-fit=".98" data-fh=".3" data-to="${TOTAL}">${nf(TOTAL)}</b>
         <p class="cap a" style="--d:${B(5)}">${TRACKS.length} placements · As of Nov 29, 2026</p>
       </div>`; }, enter: zero, tick: counter(1, 5) },
-    { k: 'top1', sw: 3, beat: BI.nether, html: bar => hitSlide(TOP, 'Most streamed', false, bar), enter: zero, tick: counter(2, 4) },
-    { k: 'latest', sw: 2, beat: BI.pragmatic, html: bar => hitSlide(LATEST, 'Latest placement', true, bar), enter: zero, tick: counter(2, 4) },
-    { k: 'top5', sw: 0, beat: BI.ayo, html: bar => { const B = at(bar); return `
+    { k: 'top1', sw: 3, beat: BI.rush, html: bar => hitSlide(TOP, 'Most streamed', false, bar), enter: zero, tick: counter(2, 4) },
+    { k: 'latest', sw: 2, beat: BI.smoke2, html: bar => hitSlide(LATEST, 'Latest placement', true, bar), enter: zero, tick: counter(2, 4) },
+    { k: 'top5', sw: 0, beat: BI.smoke2, html: bar => { const B = at(bar); return `
       <div class="c c-top5">
         <h2 class="dx hd a" style="--d:${B(.25)}">Top 5</h2>
         <ol class="t5">${top5.map((t, j) => `<li class="a" style="--an:slideR;--d:${B(j + 1)}"><span class="dx n5 num">${j + 1}</span>${cov(t)}<span class="t5t"><b>${esc(t.title)}</b><small>${esc(t.artists)}${prodTxt(t) ? ' · ' + prodTxt(t) : ''}</small></span><span class="dx s5 num">${short(t.streams)}</span></li>`).join('')}</ol>
       </div>`; } },
-    { k: 'unrel', sw: 4, beat: BI.smoke2, html: bar => { const B = at(bar); return `
+    { k: 'unrel', sw: 4, beat: BI.pragmatic, html: bar => { const B = at(bar); return `
       <div class="shapes"><span class="sh a" style="--an:pop;--d:${B(.5)};left:-10vmin;top:-12vmin;width:44vmin;color:var(--a1)"><i class="spin">${BURST(18, 40)}</i></span><span class="sh a" style="--an:grow;--d:${B(.25)};right:-14vmin;bottom:-18vmin;width:52vmin"><span class="lvp"><i class="disc bop" style="background:var(--a2)"></i></span></span></div>
       <div class="c c-unrel"><p class="eb a" style="--d:${B(.25)}">${I.lock}Unreleased</p>${urWall(UNREL, null, bar)}</div>`; } },
-    { k: 'recap', sw: 'B', beat: BI.rush, stay: true, html: bar => { const B = at(bar); return `
+    { k: 'recap', sw: 'B', beat: BI.pragmatic, stay: true, html: bar => { const B = at(bar); return `
       <div class="c c-recap">
         <div class="rcard paint sw4 a" style="--an:cardUp;--d:${B(.25)}">
           <div class="rc-art paint sw0">
@@ -1873,7 +1875,7 @@ function memberSlides(id) {
   list.push({ k: 'mbeats', html: bar => { const B = at(bar); return `
       <div class="c c-mbeats${bs.length === 1 ? ' one' : ''}"><p class="eb a" style="--d:${B(.25)}">Beats</p>
         <div class="mbl">${bs.map((b, j) => `<span class="a" style="--an:pop;--d:${B(1 + j * (bs.length > 4 ? .5 : 1))}">${bcover(b.i, 'sm')}${b.t}</span>`).join('')}</div></div>`; } });
-  list.forEach((x, k) => { x.sw = (s0 + k) % 6; x.beat = bs.length ? bs[k % bs.length].i : null; });
+  list.forEach((x, k) => { x.sw = (s0 + k) % 6; x.beat = bs.length ? bs[Math.floor(k / 2) % bs.length].i : null; });
   return list;
 }
 function openIntro() { stOpen(introSlides(), { kind: 'intro' }); }
