@@ -55,6 +55,8 @@
 .home.scr::-webkit-scrollbar{display:none}
 .home.lock{overflow:hidden}
 .home.pre{opacity:0;pointer-events:none}
+/* behind the entrance, the home screen can just be guessed */
+.home.pre.peek{opacity:.16;filter:blur(18px) saturate(.6)}
 .canvas{position:relative;width:100%}
 .bar{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:opacity .3s ease,transform var(--T) var(--ease)}
 .bar .awl{font-size:24px}
@@ -643,8 +645,25 @@ span.kcr:hover{background:var(--fg)}
 .aw.m .hc .s{font-size:28px}
 
 /* ---------- arrival: one glass tile that changes shape on the bar line ---------- */
-.intro{position:absolute;inset:0;z-index:100;background:rgba(0,0,0,.42);transition:opacity .7s ease,visibility 0s linear .7s}
+.intro{position:absolute;inset:0;z-index:100;background:rgba(0,0,0,.42)}
+.intro{transition:opacity .7s ease,visibility 0s linear .7s,background-color .9s ease}
+.intro.gate{background:rgba(0,0,0,.78)}
 .intro.off{opacity:0;visibility:hidden;pointer-events:none}
+/* the entrance: no box. The logo is the one thing centred on the screen (its box has the height of the cross);
+   the invitation hangs under it without moving it. The whole screen is the button. */
+.enter{position:absolute;inset:0;z-index:2;display:grid;place-items:center;cursor:pointer}
+.elogo{position:relative;display:grid;place-items:center;transition:transform 1s var(--ease),opacity .6s ease .15s,filter .8s ease}
+.elogo .awl{font-size:clamp(44px,11vw,150px)}
+.ehint{position:absolute;left:0;right:0;top:100%;margin-top:clamp(26px,5vh,48px);text-align:center;font-size:12px;line-height:1;font-weight:700;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;white-space:nowrap;animation:breathe 2.8s ease-in-out infinite;transition:opacity .25s ease}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+.eskip{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));height:28px;padding:0 10px;border-radius:999px;font-size:11px;line-height:1;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:grid;place-items:center;transition:color .2s,background .2s,opacity .25s}
+.eskip:hover{color:var(--fg);background:rgba(255,255,255,.1)}
+.enter:focus-visible{outline-offset:-6px}
+/* entering: the logo opens, the first scene grows out of where it stood */
+.intro:not(.gate) .enter{pointer-events:none}
+.intro:not(.gate) .elogo{transform:scale(6);opacity:0;filter:blur(8px)}
+.intro:not(.gate) .ehint,.intro:not(.gate) .eskip{opacity:0;animation:none}
+.intro.gate .stage{opacity:0}
 .itop{position:absolute;left:20px;right:20px;top:calc(16px + env(safe-area-inset-top,0px));height:44px;display:flex;align-items:center;justify-content:space-between;opacity:0;transition:opacity .5s ease;pointer-events:none}
 .intro.run .itop{opacity:1;pointer-events:auto}
 .ilogo{display:flex}
@@ -658,7 +677,7 @@ span.kcr:hover{background:var(--fg)}
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.2),0 40px 90px -30px rgba(0,0,0,.9);
   -webkit-backdrop-filter:blur(40px) saturate(1.4);backdrop-filter:blur(40px) saturate(1.4);
   transform:scale(calc(1 + var(--pu,0)*.014));
-  transition:left .42s var(--ease),top .42s var(--ease),width .42s var(--ease),height .42s var(--ease)}
+  transition:left .42s var(--ease),top .42s var(--ease),width .42s var(--ease),height .42s var(--ease),opacity .5s ease}
 .intro.run .stage{cursor:pointer}
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqh;padding:5cqmin;text-align:center;animation:scin .4s var(--out) both}
 @keyframes scin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
@@ -667,19 +686,6 @@ span.kcr:hover{background:var(--fg)}
 .sc [data-at].gone{opacity:0;transform:translateY(-.25em)}
 .lay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:5cqmin}
 .sc .cap{font-size:clamp(11px,1.5cqw,13px)}
-.s-gate .awl{font-size:11cqw}
-.s-gate .btns{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:3cqh}
-.s-gate .pill.w{height:52px;padding:0 30px 0 24px;font-size:15px;font-weight:800}
-.s-gate .pill.w .ic{width:15px;height:15px}
-.s-gate .pill.t{background:none;color:var(--dim)}
-.s-gate .pill.t:hover{color:var(--fg);background:rgba(255,255,255,.08)}
-.s-gate .vn0{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint);margin-top:1cqh}
-.s-gate .vn0 .ic{width:13px;height:13px}
-.s-logo .awl{font-size:10.5cqw}
-.s-bio .tx{font-size:clamp(21px,5.1cqw,56px);font-weight:700;line-height:1.14;letter-spacing:-.015em;max-width:18em;text-wrap:balance}
-.s-bio .w{display:inline-block;margin:0 .13em}
-.sc .w.in{opacity:.62}
-.sc .w.hi.in{opacity:1}
 .s-names .nm{font-size:min(56cqh,calc(86cqw/(var(--n)*.56)))}
 .s-names .ak{font-size:clamp(12px,2.2cqw,20px);font-weight:600;color:var(--dim)}
 .s-wall .g{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2cqmin;width:100%;height:100%}
@@ -711,6 +717,10 @@ span.kcr:hover{background:var(--fg)}
   .s-grid img{margin-bottom:5px}
   .s-grid .t{font-size:12px}.s-grid .s{font-size:11px}
 }
+.s-lock .lay.bn>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;z-index:0}
+.s-lock .lay.bn::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.34) 40%,rgba(0,0,0,.82) 100%)}
+.s-lock .lay.bn>:not(img){position:relative;z-index:2}
+.s-lock .lay.bn .cap{color:var(--fg)}
 .s-lock .lk{width:13cqh;height:13cqh}
 .s-lock .lk .ic{width:100%;height:100%;stroke-width:1.5}
 .s-lock .in .lk .sk{animation:shk .5s var(--out) .05s both}
@@ -739,7 +749,7 @@ span.kcr:hover{background:var(--fg)}
 }
 
 </style>
-<div class="aw gate noanim" id="aw" data-tint="red">
+<div class="aw noanim" id="aw" data-tint="red">
   <div class="wall" aria-hidden="true">
     <img id="wallA" alt=""><img id="wallB" alt="">
     <svg class="wx" viewBox="0 0 956 2340"><rect x="320" y="0" width="316" height="2340"/><rect x="0" y="250" width="956" height="340"/><rect x="0" y="1750" width="956" height="340"/></svg>
@@ -1019,7 +1029,8 @@ function selectBeat(i) {
 }
 function seekTo(f) { if (P.b < 0) return; try { A.currentTime = clamp(f, 0, .999) * dur(); } catch (e) {} tick(true); }
 DECKS.forEach(d => {
-  d.addEventListener('loadedmetadata', () => { if (d._at != null) { try { d.currentTime = d._at; } catch (e) {} d._at = null; } });
+  d.addEventListener('loadedmetadata', () => { if (IN.run && d === A && d._at != null && !IN.paused) { const b = segBeat(IN.seg); if (d._b === b.i) d._at = b.off + IN.pos * 240 / b.bpm; }
+    if (d._at != null) { try { d.currentTime = d._at; } catch (e) {} d._at = null; } });
   d.addEventListener('play', () => { if (d === A) { syncUI(); loop(); } });
   d.addEventListener('pause', () => { if (d === A) syncUI(); });
   d.addEventListener('ended', () => { if (d === A && !IN.run) switchTo((P.b + 1) % BEATS.length, 0, true); });
@@ -1503,15 +1514,18 @@ function setMember(n) {
 }
 
 /* ---------- the arrival ----------
-   Four beats, a few bars each, about thirty seconds; the beats are heard, not shown. The clock is the deck's playback
-   position, so every change of scene, of shape and of beat lands on a bar line; if the audio is not running (loading,
-   blocked), the wall clock carries on after a short wait. Pause and Skip stay on screen from the first bar to the last. */
+   An entrance first, because sound needs a gesture: the logo alone on black, the whole screen is the button. The
+   click starts the beat and the intro in one move, and the logo opens onto the first scene.
+   Then: the producers, the latest record and the most streamed one, the top placements, the unreleased, and the
+   home screen. Three beats: NETHER, RUSH, SMOKE2, about half a minute. The clock is the deck's playback position,
+   so every change of scene, of shape and of beat lands on a bar line; if the audio is not running, the wall clock
+   carries on after a short wait. Pause, mute and Skip stay on screen from the first bar to the last. */
 const IN = { on: true, run: false, paused: false, seg: 0, pos: 0, last: 0, wait: 0, si: -1, node: null, ats: [], cnt: [], shape: '', bar: -1, list: [] };
-const SEGS = [['nether', 6], ['rush', 4], ['smoke2', 4], ['pragmatic', 4]];
+const SEGS = [['nether', 4], ['rush', 4], ['smoke2', 8]];
 const SEG0 = []; { let s = 0; SEGS.forEach(x => { SEG0.push(s); s += x[1]; }); SEG0.push(s); }
 const TOTAL = SEG0[SEGS.length];
 const segBeat = k => BEATS[BI[SEGS[k][0]]];
-const SHAPES = { gate: [.33, .54, .52], wide: [.66, .4, .34], bioA: [.6, .5, .56], bioB: [.5, .6, .62], sq: [.44, .7, .44], sq2: [.52, .6, .5], wall: [.74, .74, .7], top: [.68, .58, .72], grid: [.84, .74, .76], lockA: [.78, .5, .48], lockB: [.56, .64, .56] };
+const SHAPES = { seed: [.3, .12, .1], sq: [.44, .7, .44], sq2: [.52, .6, .5], wall: [.74, .74, .7], top: [.68, .58, .72], grid: [.84, .74, .76], lockA: [.78, .5, .48], lockB: [.56, .64, .56] };
 function setShape(k) {
   if (!SHAPES[k]) return;
   IN.shape = k;
@@ -1523,20 +1537,18 @@ function setShape(k) {
 function scenes() {
   const L = [];
   const add = (bars, o) => L.push(Object.assign({ bars }, o));
-  add(.5, { shape: 'wide', html: `<div class="sc s-logo">${LOGO}<div class="cap">Producer collective</div></div>` });
-  [1.5, 1.5, 1.25, 1.25].forEach((bars, i) => {
-    const ws = (BIO[i] || '').split(' '), stp = Math.min(.1, (bars - .5) / Math.max(1, ws.length));
-    add(bars, { shape: i % 2 ? 'bioB' : 'bioA', html: `<div class="sc s-bio"><p class="tx">${ws.map((w, k) => `<span class="w${HI.has(w.replace(/[.,]/g, '')) ? ' hi' : ''}" data-at="${r2(k * stp)}">${esc(dnW(w))}</span>`).join('')}</p></div>` });
-  });
+  /* NETHER: the producers */
   add(2.25, { shape: 'sq', shapes: ['sq', 'sq2'], every: .5, html: `<div class="sc s-names">${ORDER.map((n, k) => `<div class="lay" data-at="${k * .25}" data-to="${k === ORDER.length - 1 ? 99 : (k + 1) * .25}"><div class="nm cb" style="--n:${dn(n).length}">${dn(n)}</div><div class="ak">${esc(akaT(n))}</div></div>`).join('')}</div>` });
   add(1.75, { shape: 'wall', html: `<div class="sc s-wall"><div class="g">${ORDER.map((n, k) => `<div class="c" data-at="${r2(k * .0625)}"><b class="cb">${dn(n)}</b><span>${esc((MEM[n].aka || []).join(', '))}</span></div>`).join('')}</div></div>` });
   const topScene = (t, label) => `<div class="sc s-top"><img src="${cov(t.cover)}" alt=""><div class="tx"><div class="cap">${label}</div><div class="t cb" style="--n:${Math.max(5, shortT(t).length)}">${esc(shortT(t))}</div><div class="a">${esc(t.artists)}</div><div class="s cb num" data-count="${t.streams || 0}" data-dur=".75">0</div>${credOf(t).length ? `<div class="p" data-at=".5">Prod. ${credOf(t).map(dn).join(' · ')}</div>` : ''}</div></div>`;
-  add(1.5, { shape: 'top', cover: TOP.cover, html: topScene(TOP, 'Most streamed') });
-  add(1.25, { shape: 'top', cover: LATEST.cover, html: topScene(LATEST, 'Latest') });
+  /* RUSH: the latest, then the most streamed */
+  add(2, { shape: 'top', cover: LATEST.cover, html: topScene(LATEST, 'Latest') });
+  add(2, { shape: 'top', cover: TOP.cover, html: topScene(TOP, 'Most streamed') });
+  /* SMOKE2: the top placements, then the unreleased on their banners */
   const cas = TRACKS.filter(t => t.id !== TOP.id).slice(0, 8);
-  add(1.25, { shape: 'grid', html: `<div class="sc s-grid"><div class="cap">${I.placements}Placements</div><div class="g">${cas.map((t, k) => `<div class="c" data-at="${r2(k * .125)}"><img src="${cov(t.cover)}" alt=""><div class="t el">${esc(t.title)}</div><div class="s num el">${nf(t.streams)}</div></div>`).join('')}</div></div>` });
-  const ua = UART, ev = 4 / ua.length;
-  add(4, { shape: 'lockA', shapes: ['lockA', 'lockB'], every: ev, html: `<div class="sc s-lock">${ua.map((g, k, a) => { const w = nameWords(g.artist); return `<div class="lay" data-at="${r2(k * ev)}" data-to="${k === a.length - 1 ? 99 : r2((k + 1) * ev)}"><div class="cap">Unreleased</div><div class="lk">${I.vault}</div><div class="nm cb" style="--n:${w.n};--l:${w.l}">${w.ws.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`; }).join('')}</div>` });
+  add(2, { shape: 'grid', html: `<div class="sc s-grid"><div class="cap">${I.placements}Placements</div><div class="g">${cas.map((t, k) => `<div class="c" data-at="${r2(k * .125)}"><img src="${cov(t.cover)}" alt=""><div class="t el">${esc(t.title)}</div><div class="s num el">${nf(t.streams)}</div></div>`).join('')}</div></div>` });
+  const ua = UART, ev = 6 / ua.length;
+  add(6, { shape: 'lockA', shapes: ['lockA', 'lockB'], every: ev, html: `<div class="sc s-lock">${ua.map((g, k, a) => { const w = nameWords(g.artist), h = ART[g.artist] && ART[g.artist].header; return `<div class="lay${h ? ' bn' : ''}" data-at="${r2(k * ev)}" data-to="${k === a.length - 1 ? 99 : r2((k + 1) * ev)}">${h ? `<img src="${esc(h)}" alt="">` : ''}<div class="cap">Unreleased</div><div class="lk">${I.vault}</div><div class="nm cb" style="--n:${w.n};--l:${w.l}">${w.ws.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`; }).join('')}</div>` });
   let s = 0; L.forEach(x => { x.start = s; s += x.bars; });
   return L;
 }
@@ -1544,16 +1556,19 @@ function buildIntro() {
   $('#iLogo').innerHTML = LOGO;
   $('#iCtl').innerHTML = `<button type="button" class="rb" data-act="ipp" aria-label="Pause the intro">${I.pa}${I.pl}</button><button type="button" class="rb" data-act="mute" aria-label="Mute">${I.vol}</button><button type="button" class="pill" data-act="skip">Skip</button>`;
   seqEl.innerHTML = SEGS.map(([id, bars], g) => `<div class="sg" data-g="${g}" style="flex:${bars}"><span class="sl cb">${BEATS[BI[id]].t}</span><div class="ss">${Array.from({ length: bars }, (_, k) => `<button type="button" class="st" data-act="seq" data-bar="${SEG0[g] + k}" aria-label="${BEATS[BI[id]].t}, bar ${k + 1}"></button>`).join('')}</div></div>`).join('');
-  stage.innerHTML = `<div class="sc s-gate">${LOGO}<div class="cap">Producer collective</div><div class="btns"><button type="button" class="pill w" data-act="start">${I.pl}Start</button><button type="button" class="pill t" data-act="skip">Skip the intro</button></div><div class="vn0">${I.vol}<span data-vt></span></div></div>`;
-  setShape('gate');
+  introEl.insertAdjacentHTML('beforeend', `<div class="enter" id="enter" role="button" tabindex="0" data-act="start" aria-label="Enter ANTIWORLD"><div class="elogo">${LOGO}<span class="ehint">Click to enter</span></div><button type="button" class="eskip" data-act="skip">Skip</button></div>`);
+  introEl.classList.add('gate'); home.classList.add('peek');
+  setShape('seed');
 }
 function introStart() {
   IN.list = scenes(); IN.on = true; IN.run = true; IN.paused = false; IN.seg = 0; IN.pos = 0; IN.wait = 0; IN.si = -1; IN.bar = -1; IN.last = 0;
-  introEl.classList.remove('off', 'paused'); introEl.classList.add('run');
-  home.classList.add('pre'); aw.classList.add('gate');
+  introEl.classList.remove('off', 'paused', 'gate'); introEl.classList.add('run');
+  home.classList.remove('peek'); home.classList.add('pre');
+  setShape('sq');
   const b = segBeat(0);
   switchTo(b.i, b.off, true);
   { const n = segBeat(1); prime(n.i, n.off); }
+  introFrame(now());
   loop();
 }
 function introSeek(G) {
@@ -1608,7 +1623,8 @@ function introEnd() {
   const was = IN.run;
   IN.on = false; IN.run = false; IN.paused = false;
   introEl.classList.add('off'); introEl.classList.remove('run', 'paused');
-  aw.classList.remove('gate'); home.classList.remove('pre'); home.classList.add('boot');
+  introEl.classList.remove('gate'); home.classList.remove('pre', 'peek'); home.classList.add('boot');
+  if (A.paused) P.b = -1;
   setTimeout(() => { home.classList.remove('boot'); fitAll(); drawWaves(); }, 1500);
   stage.style.setProperty('--pu', '0');
   if (was && TOP) setWall(TOP.cover);
@@ -1618,7 +1634,7 @@ function introEnd() {
 }
 function introReplay() {
   if (S.open) closeTile();
-  stage.innerHTML = ''; setShape('wide');
+  stage.innerHTML = ''; setShape('sq');
   introStart();
 }
 
@@ -1648,6 +1664,7 @@ function act(a, e) {
       break;
     }
     case 'mute': toggleMute(); break;
+    case 'start': if (!IN.run) introStart(); break;
     case 'tint': setTint(TINTS[(TINTS.indexOf(S.tint) + 1) % TINTS.length]); break;
     case 'open': openTile(a.dataset.t, a.dataset.arg); break;
     case 'close': case 'home': closeTile(); break;
@@ -1670,7 +1687,6 @@ function act(a, e) {
     case 'checkout': if (S.cart.length) { S.co = true; $('.cs .note', T.cart.page).textContent = 'Payments aren’t live yet.'; } break;
     case 'video': playVideo(a.dataset.v); break;
     case 'intro': introReplay(); break;
-    case 'start': introStart(); break;
     case 'skip': if (IN.run) pause(); introEnd(); break;
     case 'ipp': introPause(); break;
     case 'seq': introSeek(+a.dataset.bar); break;
@@ -1716,7 +1732,7 @@ D.addEventListener('keydown', e => {
     else if (IN.run && k === 'ArrowRight') { e.preventDefault(); introNav(1); }
     else if (IN.run && k === 'ArrowLeft') { e.preventDefault(); introNav(-1); }
     else if (IN.run && k === ' ' && !btn) { e.preventDefault(); introPause(); }
-    else if (!IN.run && k === 'Enter' && !btn) { e.preventDefault(); introStart(); }
+    else if (!IN.run && (k === 'Enter' || k === ' ') && !btn) { e.preventDefault(); introStart(); }
     else if (k === 'm' || k === 'M') toggleMute();
     return;
   }
@@ -1738,7 +1754,7 @@ D.addEventListener('keydown', e => {
   }
 });
 let rzT = 0;
-W.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { instant(() => { measure(); place(); if (IN.on) setShape(IN.shape || 'gate'); }); fitAll(); drawWaves(); bvRender(true); }, 60); });
+W.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { instant(() => { measure(); place(); if (IN.on) setShape(IN.shape || 'seed'); }); fitAll(); drawWaves(); bvRender(true); }, 60); });
 D.addEventListener('visibilitychange', () => { IN.last = 0; });
 
 /* ---------- boot ---------- */
