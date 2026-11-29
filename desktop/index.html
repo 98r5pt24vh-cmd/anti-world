@@ -854,10 +854,13 @@ const byLine = b => b.by.map(dn).join(' × ');
 
 /* ---------- state ---------- */
 const S = {
-  vol: .2, muted: false, ph: false, flt: 'all', lic: {}, cart: [], done: false, unlocked: false,
+  vol: .15, muted: false, ph: false, flt: 'all', lic: {}, cart: [], done: false, unlocked: false,
   q: '', prod: 'all', sort: 'new', video: null, kit: null, kfam: 'all', z: 10, front: null, sheet: null, hist: [], menu: null, cols3: false
 };
-{ const v = store.get('vol', .2); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
+/* default volume: 15%. A visitor's own setting is kept: it is stored under 'vol2' (written only when he moves the volume);
+   an older 'vol' is carried over unless it is exactly the former default of 20%, which was never a choice. */
+{ let v = store.get('vol2', null); if (typeof v !== 'number') { const o = store.get('vol', null); if (typeof o === 'number' && Math.abs(o - .2) > 1e-6) v = o; }
+  if (typeof v === 'number') S.vol = clamp(v, 0, 1);
   const c = store.get('cart', []); if (Array.isArray(c)) S.cart = c.filter(x => x && BEATS[x.b] && LIC(x.l));
  }
 
@@ -1476,8 +1479,8 @@ function volUI() {
   $$('[data-volv]').forEach(el => { el.textContent = p; });
   os.classList.toggle('muted', S.muted || S.vol === 0);
 }
-function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('vol', S.vol); applyVol(); volUI(); }
-function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = .2; applyVol(); volUI(); refreshMenu(); }
+function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('vol2', S.vol); applyVol(); volUI(); }
+function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = .15; applyVol(); volUI(); refreshMenu(); }
 
 /* ---------- volume capsule ----------
    One capsule for every speaker icon: a vertical track (bottom = 0, top = 100%) that opens above the icon in the deck

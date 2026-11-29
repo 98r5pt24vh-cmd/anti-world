@@ -72,7 +72,7 @@
 .aw.muted .i-mute{display:block}
 .aw.muted .i-vol{display:none}
 .vol{-webkit-appearance:none;appearance:none;width:92px;height:20px;background:none;margin:0 8px 0 2px;padding:0;cursor:pointer;flex:none}
-.vol::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--fg) var(--v,20%),rgba(255,255,255,.2) var(--v,20%))}
+.vol::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--fg) var(--v,15%),rgba(255,255,255,.2) var(--v,15%))}
 .vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--fg);margin-top:-5px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .vol::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.2)}
 .vol::-moz-range-progress{height:4px;border-radius:4px;background:var(--fg)}
@@ -290,8 +290,8 @@
 .vpc{font-size:11px;line-height:1;font-weight:700;color:var(--fg)}
 .vtrk{position:relative;width:28px;height:96px;cursor:pointer;touch-action:none;border-radius:14px}
 .vtrk::before{content:"";position:absolute;left:12px;width:4px;top:0;bottom:0;border-radius:2px;background:rgba(255,255,255,.22)}
-.vfill{position:absolute;left:12px;width:4px;bottom:0;height:var(--v,20%);border-radius:2px;background:var(--fg)}
-.vknob{position:absolute;left:6px;width:16px;height:16px;border-radius:50%;background:var(--fg);bottom:calc(var(--v,20%) - 8px);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.vfill{position:absolute;left:12px;width:4px;bottom:0;height:var(--v,15%);border-radius:2px;background:var(--fg)}
+.vknob{position:absolute;left:6px;width:16px;height:16px;border-radius:50%;background:var(--fg);bottom:calc(var(--v,15%) - 8px);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .mini .mt{font-size:15px;max-width:120px}
 .mini .pp{width:32px;height:32px}
 .aw.m .dock{--db:min(30px,7.6vw);height:calc(var(--db) + 16px);gap:1px;padding:0 5px;max-width:calc(100% - 16px)}
@@ -947,14 +947,18 @@ const LAYOUT = {
   d: { about: [0, 0, 5, 4], beat: [0, 4, 3, 2], cart: [3, 4, 2, 2], placements: [5, 0, 4, 4], content: [5, 4, 4, 2], vault: [9, 0, 3, 2], members: [9, 2, 3, 2], kits: [9, 4, 3, 2] },
   m: [['about', 412], ['beat', 'cart', 204], ['placements', 320], ['vault', 'members', 224], ['content', 236], ['kits', 252]]
 };
+const VOL0 = .15; /* default volume */
 const TINTS = ['red', 'bone', 'violet', 'acid', 'ice'];
 const SORTS = [['new', 'Newest'], ['title', 'Title'], ['bpm', 'BPM']];
 const S = {
-  open: null, tint: store.get('tint', 'red'), vol: .2, muted: !!store.get('muted', false), cart: [], lic: 'mp3', co: false,
+  open: null, tint: store.get('tint', 'red'), vol: VOL0, muted: !!store.get('muted', false), cart: [], lic: 'mp3', co: false,
   beatSel: 1, touched: false, kf: 'all', kit: null, bq: '', bf: 'all', bs: 'new', bdir: 1, bl: [],
   mem: ORDER[0], mbeat: null, filt: 'all', vi: 0, pv: null, vid: null, vsel: 0
 };
-{ const v = store.get('vol', .2); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
+/* `vol2` holds a volume only once the visitor has set one. The old key could hold the former 20% default without
+   anyone having chosen it, so it is only taken over when it holds another value. */
+{ let v = store.get('vol2', null); if (typeof v !== 'number') { const o = store.get('vol', null); if (typeof o === 'number' && Math.abs(o - .2) > .001) { v = o; store.set('vol2', o); } }
+  if (typeof v === 'number') S.vol = clamp(v, 0, 1);
   const c = store.get('cart', []); if (Array.isArray(c)) S.cart = c.filter(x => x && BEATS[x.b] && LICENSES.some(l => l.id === x.l));
   if (!TINTS.includes(S.tint)) S.tint = 'red'; }
 
@@ -1057,8 +1061,8 @@ DECKS.forEach(d => {
   d.addEventListener('playing', () => { if (d === A) syncUI(); });
   d.addEventListener('ended', () => { if (d === A && !IN.run) switchTo((P.b + 1) % BEATS.length, 0, true); });
 });
-function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('vol', S.vol); store.set('muted', S.muted); applyVol(); volUI(); }
-function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = .2; store.set('muted', S.muted); store.set('vol', S.vol); applyVol(); volUI(); }
+function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('vol2', S.vol); store.set('muted', S.muted); applyVol(); volUI(); }
+function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = VOL0; store.set('muted', S.muted); applyVol(); volUI(); }
 function volUI() {
   aw.classList.toggle('muted', S.muted || S.vol === 0);
   const p = Math.round((S.muted ? 0 : S.vol) * 100);
@@ -1270,7 +1274,7 @@ function buildBar() {
 function buildDock() {
   dock.innerHTML = `<button type="button" class="db" data-act="home" aria-label="Home">${I.home}</button>` +
     TILES.map(id => `<button type="button" class="db" data-act="open" data-t="${id}" aria-label="${NAMES[id]}">${I[id]}${id === 'cart' ? '<span class="bdg num" id="bdg" hidden></span>' : ''}</button>`).join('') +
-    `<div class="mini">${waveHTML('cur', 'mw')}<span class="mt cb el" data-cur></span><button type="button" class="pp" data-act="pp" data-b="cur" aria-label="Play">${I.play}${I.pause}</button><div class="vw" id="vw"><button type="button" class="db vb" data-act="volpop" aria-label="Volume" aria-expanded="false">${I.vol}</button><div class="vpop"><div class="vcap"><span class="vpc num" id="vPc">20%</span><div class="vtrk" id="vTrk" role="slider" tabindex="0" aria-label="Volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i class="vfill"></i><i class="vknob"></i></div></div></div></div></div>`;
+    `<div class="mini">${waveHTML('cur', 'mw')}<span class="mt cb el" data-cur></span><button type="button" class="pp" data-act="pp" data-b="cur" aria-label="Play">${I.play}${I.pause}</button><div class="vw" id="vw"><button type="button" class="db vb" data-act="volpop" aria-label="Volume" aria-expanded="false">${I.vol}</button><div class="vpop"><div class="vcap"><span class="vpc num" id="vPc">15%</span><div class="vtrk" id="vTrk" role="slider" tabindex="0" aria-label="Volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15"><i class="vfill"></i><i class="vknob"></i></div></div></div></div></div>`;
   dock.addEventListener('wheel', e => { if (e.target.closest && e.target.closest('#vw')) { e.preventDefault(); setVol(r2((S.muted ? 0 : S.vol) + (e.deltaY < 0 ? .05 : -.05))); } }, { passive: false });
 }
 /* the volume capsule over the dock: open on click (or on hover with a mouse); a click on the icon while it is open mutes */
