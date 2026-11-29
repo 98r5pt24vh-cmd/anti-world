@@ -609,6 +609,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
 .pfu-b .ls{margin-left:auto}
 #os.ph .ab-t h3{font-size:56px}
 #os.ph .ab{aspect-ratio:1.9/1}
+
+/* one accent, fixed: the red. No colour setting. */
+#os,#os[data-ac]{--ac:#ff2338}
+.mb-logo{margin-right:0}
+.mb-logo::after{display:none}
+/* phone: a kit's title is never cut, it takes two lines */
+#os.ph .kt-h{flex-direction:column;align-items:flex-start;gap:6px}
+#os.ph .kt-h b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
 </style>
 
 <div id="os" data-ac="blood" data-wall="logo">
@@ -635,9 +643,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
   <header id="mb">
     <nav class="cap" aria-label="Menu bar">
       <button type="button" class="mb-logo" data-act="menu" data-m="aw" aria-haspopup="menu" aria-expanded="false" aria-label="ANTIWORLD menu"><span class="awl" aria-hidden="true">AN<svg viewBox="0 0 956 2340"><use href="#x2"/></svg>IWORLD</span></button>
-      <button type="button" class="mb-i" data-act="menu" data-m="win" aria-haspopup="menu" aria-expanded="false">Windows</button>
-      <button type="button" class="mb-i" data-act="menu" data-m="view" aria-haspopup="menu" aria-expanded="false">View</button>
-      <button type="button" class="mb-i" data-act="menu" data-m="snd" aria-haspopup="menu" aria-expanded="false">Sound</button>
     </nav>
     <div class="cap">
       <button type="button" class="mb-np" data-act="open" data-w="beats" aria-label="Open Beats"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="npT"></span></button>
@@ -785,8 +790,7 @@ const S = {
 };
 { const v = store.get('vol', .2); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
   const c = store.get('cart', []); if (Array.isArray(c)) S.cart = c.filter(x => x && BEATS[x.b] && LIC(x.l));
-  const a = store.get('ac', 'blood'); if (['blood', 'chrome', 'violet'].includes(a)) os.dataset.ac = a;
-  const w = store.get('wall', 'logo'); if (['logo', 'rings', 'void'].includes(w)) os.dataset.wall = w; }
+ }
 
 /* ---------- windows ---------- */
 const APPS = [
@@ -1250,10 +1254,7 @@ const ml = (label, href) => `<a class="mi" role="menuitem" href="${esc(href)}" t
 const volRow = () => `<div class="mv"><button type="button" class="mk" data-act="mute" aria-label="Mute" style="width:16px;height:16px">${I.vol}</button><div class="sl" data-sl="vol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="num" data-volv style="width:22px;text-align:right;font-size:11.5px;color:var(--mut)"></span></div>`;
 function menuHTML(m) {
   const on = !A.paused;
-  if (m === 'aw') return mi('About ANTIWORLD', 'open', 'data-w="collective"') + '<div class="ms"></div>' + ml('Instagram', COL.links.instagram) + ml('Genius', COL.links.genius) + ml('Playlist on Spotify', PLD.url) + ml('YouTube', CND.channel.url);
-  if (m === 'win') return APPS.map((a, i) => { const w = WINS.get(a.id); return mi(a.t, 'open', `data-w="${a.id}"`, w.open && !w.min ? I.check : a.id === 'unreleased' && !S.unlocked ? I.lock : '', String(i + 1)); }).join('') + '<div class="mh">Producers</div>' + ORDER.map(n => mi(n, 'file', `data-m="${n}"`, WINS.get('f-' + n) && WINS.get('f-' + n).open ? I.check : '')).join('') + '<div class="ms"></div>' + mi('Tidy up', 'tidy', '', '', 'T') + mi('Close all', 'closeall');
-  if (m === 'view') return '<div class="mh">Accent</div>' + [['blood', 'Blood', '#ff2338'], ['chrome', 'White', '#fff'], ['violet', 'Violet', '#9a7bff']].map(([k, n, c]) => mi(n, 'accent', `data-v="${k}"`, os.dataset.ac === k ? I.check : '', `<span class="sw" style="background:${c};display:block"></span>`)).join('') + '<div class="mh">Wallpaper</div>' + [['logo', 'Logo'], ['rings', 'Rings'], ['void', 'Void']].map(([k, n]) => mi(n, 'wall', `data-v="${k}"`, os.dataset.wall === k ? I.check : '')).join('');
-  if (m === 'snd') return mi(on ? 'Pause' : 'Play', 'pp', '', '', 'Space') + mi('Next beat', 'next', '', '', 'N') + mi('Previous beat', 'prev', '', '', 'P') + mi(S.muted ? 'Unmute' : 'Mute', 'mute', '', S.muted ? I.check : '', 'M') + '<div class="ms"></div>' + volRow();
+  if (m === 'aw') return mi('About ANTIWORLD', 'open', 'data-w="collective"') + (S.ph ? '' : mi('Tidy up', 'tidy', '', '', 'T') + mi('Close all', 'closeall')) + '<div class="ms"></div>' + ml('Instagram', COL.links.instagram) + ml('Genius', COL.links.genius) + ml('Playlist on Spotify', PLD.url) + ml('YouTube', CND.channel.url);
   if (m === 'prod') { const names = ORDER.filter(n => LIST.some(b => b.by.includes(n))); return mi('All producers', 'bprod', 'data-v="all"', S.prod === 'all' ? I.check : '') + names.map(n => mi(n, 'bprod', `data-v="${n}"`, S.prod === n ? I.check : '')).join(''); }
   if (m === 'sort') return Object.keys(SORTS).map(k => mi(SORTS[k], 'bsort', `data-v="${k}"`, S.sort === k ? I.check : '')).join('');
   return volRow();
@@ -1406,8 +1407,6 @@ const ACT = {
   close(el) { closeWin(el.closest('.win').dataset.w); },
   tidy() { tidy(true); },
   closeall() { WINS.forEach(w => closeWin(w.id)); },
-  accent(el) { os.dataset.ac = el.dataset.v; store.set('ac', el.dataset.v); refreshMenu(); return true; },
-  wall(el) { os.dataset.wall = el.dataset.v; store.set('wall', el.dataset.v); refreshMenu(); return true; },
   play(el) { playBeat(+el.dataset.b); },
   load(el) { const i = +el.dataset.b; if (BEATS[i] && P.b !== i) switchTo(i, 0, !A.paused); },
   pp() { toggle(); },
