@@ -862,7 +862,7 @@ button.ul:hover{transform:scale(1.08)}
         <button type="button" class="mi-b" data-act="prev" aria-label="Previous beat" id="miPrev"></button>
         <button type="button" class="mi-b mi-pp" data-act="pp" aria-label="Play or pause" id="miPP"></button>
         <button type="button" class="mi-b" data-act="next" aria-label="Next beat" id="miNext"></button>
-        <span class="mi-v"><button type="button" class="mi-b" data-act="mute" aria-label="Mute" id="miMute"></button><input id="vol" type="range" min="0" max="100" value="40" aria-label="Volume"></span>
+        <span class="mi-v"><button type="button" class="mi-b" data-act="mute" aria-label="Mute" id="miMute"></button><input id="vol" type="range" min="0" max="100" value="20" aria-label="Volume"></span>
         <span class="mi-p" id="miP" data-seek role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
       </div>
       <div class="tr-r">
@@ -904,7 +904,7 @@ button.ul:hover{transform:scale(1.08)}
         <div class="st-who" id="stWho"></div>
         <div class="st-ctl">
           <span class="st-np" id="stNp"></span>
-          <button type="button" class="st-ib" data-act="st-snd" id="stSnd" aria-pressed="false" aria-label="Mute"></button><input id="stVol" class="st-vol" type="range" min="0" max="100" value="40" aria-label="Volume">
+          <button type="button" class="st-ib" data-act="st-snd" id="stSnd" aria-pressed="false" aria-label="Mute"></button><input id="stVol" class="st-vol" type="range" min="0" max="100" value="20" aria-label="Volume">
           <button type="button" class="st-ib" data-act="st-pause" id="stPause" aria-label="Pause"></button>
           <button type="button" class="st-skip" data-act="st-skip" id="stSkip">Skip</button>
         </div>
@@ -1029,13 +1029,13 @@ const PALS = [
 const S = {
   view: 'hub', beat: 3, member: 'NRGY', sb: 3, pal: 'volt',
   cart: [], seen: {}, sort: 'streams', flt: 'all', q: '', offerOpen: -1,
-  vol: .4, muted: false
+  vol: .2, muted: false
 };
 (() => {
   const c = store.get('cart', []);
   if (Array.isArray(c)) S.cart = c.filter(x => x && BEATS[x.b] && LIC(x.l) && (x.l !== 'exc' || x.o > 0));
   const s = store.get('seen', {}); if (s && typeof s === 'object') S.seen = s;
-  const v = store.get('volume', .4); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
+  const v = store.get('volume2', .2); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
   S.muted = store.get('muted', false) === true;
   const p = store.get('pal', 'volt'); if (PALS.some(x => x.k === p)) S.pal = p;
 })();
@@ -1558,9 +1558,9 @@ function viz(stop) {
   lvEl.forEach(e => e.style.setProperty('--lv', Math.pow(lv, 1.6).toFixed(3)));
 }
 function seekTo(f) { if (P.b < 0) return; try { A.currentTime = clamp(f, 0, 1) * dur(); } catch (e) {} prog(); }
-/* one volume for the whole site: 40% by default, remembered */
-function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('volume', S.vol); store.set('muted', S.muted); applyVol(); volUI(); }
-function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = .4; store.set('muted', S.muted); store.set('volume', S.vol); applyVol(); volUI(); }
+/* one volume for the whole site: 20% by default, remembered */
+function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('volume2', S.vol); store.set('muted', S.muted); applyVol(); volUI(); }
+function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = .2; store.set('muted', S.muted); store.set('volume2', S.vol); applyVol(); volUI(); }
 function volUI() {
   const v = Math.round(S.vol * 100), shown = S.muted ? 0 : v;
   ['#vol', '#stVol'].forEach(s => { const el = $(s); if (el) { el.value = shown; el.setAttribute('aria-valuetext', S.muted ? 'Muted' : v + '%'); } });
