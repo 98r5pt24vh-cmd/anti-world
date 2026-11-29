@@ -1860,7 +1860,20 @@ function startShow() {
   A.loop = true;
   aw.classList.add('mv');                                        /* the covers stop running from the click */
   showUI();
-  switchTo(SHOW_BEAT, b.off, true);
+  if (!A.paused && A._b === SHOW_BEAT && A.readyState >= 1) {
+    /* the tour's beat is already sounding (a second tour, after the first one let it play on): it is not paused and
+       played again, which would leave the click; it fades, jumps back to its first downbeat while it runs, and rises.
+       Until the jump the clock waits: read now, the old position would run the whole tour in one frame. */
+    const sh = S.show; sh.wait = true;
+    const was = P.b; P.b = SHOW_BEAT; lastEl = -1; PLAYING = true; ++wantTok;
+    ramp(0, FADE_OUT, () => {
+      try { A.currentTime = b.off; } catch (e) {}
+      if (S.show === sh) { sh.wait = false; sh.last = now(); sh.stall = 0; }
+      if (PLAYING) ramp(1, FADE_IN);
+    });
+    if (S.det === was) openBeat(SHOW_BEAT, true);
+    sync(); frame();
+  } else switchTo(SHOW_BEAT, b.off, true);
   raf(() => raf(() => { if (S.show && S.show.k < 0) showStep(0); }));
   loop();
 }
@@ -1885,7 +1898,7 @@ function showStep(k) {
 /* the tour's time in seconds since the first downbeat */
 function showClock(sh, t) {
   const dt = clamp((t - sh.last) / 1000, 0, .25); sh.last = t;
-  if (sh.hold) return sh.t;
+  if (sh.hold || sh.wait) return sh.t;
   const a = (A._b === SHOW_BEAT && A._at == null) ? (A.currentTime || 0) - showGrid().first : null;
   if (a != null && a < sh.aLast - 1) sh.loops++;                       /* the beat wrapped around */
   if (a != null && !A.paused && a !== sh.aLast) {                      /* the position moved: it is the clock */
