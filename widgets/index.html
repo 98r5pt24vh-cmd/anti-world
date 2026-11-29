@@ -146,7 +146,9 @@
 .on>.ring{animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* the linear waveform: dot matrix, played part by clipping, 1px playhead with a round knob */
-.wv{position:relative;height:48px;flex:none;cursor:pointer;border-radius:4px}
+.wv{position:relative;height:48px;flex:none;cursor:pointer;border-radius:4px;touch-action:none}
+.dial>svg{touch-action:none}
+.aw.scrubbing{cursor:grabbing}
 .wv svg{position:absolute;inset:0;width:100%;height:100%;fill:#fff}
 .wv .w0{opacity:.52}
 .wv .w1{opacity:.92;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
@@ -276,15 +278,30 @@
 .db[aria-current=true],.db[aria-current=true]:hover{background:var(--fg);color:#000}
 .bdg{position:absolute;top:3px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#000;font-size:10px;font-weight:800}
 .bdg[hidden]{display:none}
-.mini{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 16px;margin-left:2px;border-radius:999px;background:rgba(255,255,255,.09)}
-.mini .mw{width:92px;height:18px}
+.mini{display:flex;align-items:center;gap:10px;height:44px;padding:0 0 0 16px;margin-left:2px;border-radius:999px;background:rgba(255,255,255,.09)}
+/* the drawing is 18px high, the grip is 28 */
+.mini .mw{width:92px;height:28px}
+.mini .mw svg{top:5px;bottom:5px;height:auto}
+.mini .mw .hdl{top:5px;bottom:5px}
+.vw{position:relative;flex:none;display:grid;place-items:center;margin-left:-6px}
+.vpop{position:absolute;left:50%;bottom:100%;z-index:60;padding-bottom:12px;transform:translate(-50%,8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .3s var(--ease),visibility 0s linear .2s}
+.vw.open .vpop{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .2s ease,transform .3s var(--ease),visibility 0s}
+@media (hover:hover){.vw:hover .vpop{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .2s ease,transform .3s var(--ease),visibility 0s}}
+.vcap{width:44px;padding:12px 0 16px;border-radius:999px;display:flex;flex-direction:column;align-items:center;gap:12px;background:rgba(30,30,30,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.16),0 20px 40px -10px rgba(0,0,0,.85);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4)}
+.vpc{font-size:11px;line-height:1;font-weight:700;color:var(--fg)}
+.vtrk{position:relative;width:28px;height:96px;cursor:pointer;touch-action:none;border-radius:14px}
+.vtrk::before{content:"";position:absolute;left:12px;width:4px;top:0;bottom:0;border-radius:2px;background:rgba(255,255,255,.22)}
+.vfill{position:absolute;left:12px;width:4px;bottom:0;height:var(--v,20%);border-radius:2px;background:var(--fg)}
+.vknob{position:absolute;left:6px;width:16px;height:16px;border-radius:50%;background:var(--fg);bottom:calc(var(--v,20%) - 8px);box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .mini .mt{font-size:15px;max-width:120px}
 .mini .pp{width:32px;height:32px}
-.aw.m .dock{height:48px;gap:2px;padding:0 5px}
-.aw.m .db{width:32px;height:32px}
+.aw.m .dock{--db:min(30px,7.6vw);height:calc(var(--db) + 16px);gap:1px;padding:0 5px;max-width:calc(100% - 16px)}
+.aw.m .db{width:var(--db);height:var(--db)}
 .aw.m .db .ic{width:17px;height:17px}
 .aw.m .bdg{top:-3px;right:-3px}
-.aw.m .mini{height:38px;padding:0 3px;gap:0;margin-left:2px}
+.aw.m .mini{height:calc(var(--db) + 4px);padding:0 2px;gap:0;margin-left:2px}
+.aw.m .mini .pp{width:var(--db);height:var(--db)}
+.aw.m .vw{margin-left:0}
 .aw.m .mini .mw,.aw.m .mini .mt{display:none}
 
 /* ---------- pages ---------- */
@@ -1032,6 +1049,7 @@ DECKS.forEach(d => {
     if (d._at != null) { try { d.currentTime = d._at; } catch (e) {} d._at = null; } });
   d.addEventListener('play', () => { if (d === A) { syncUI(); loop(); } });
   d.addEventListener('pause', () => { if (d === A) syncUI(); });
+  d.addEventListener('playing', () => { if (d === A) syncUI(); });
   d.addEventListener('ended', () => { if (d === A && !IN.run) switchTo((P.b + 1) % BEATS.length, 0, true); });
 });
 function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('vol', S.vol); store.set('muted', S.muted); applyVol(); volUI(); }
@@ -1040,7 +1058,7 @@ function volUI() {
   aw.classList.toggle('muted', S.muted || S.vol === 0);
   const p = Math.round((S.muted ? 0 : S.vol) * 100);
   $$('.vol', aw).forEach(el => { el.value = p; el.style.setProperty('--v', p + '%'); el.setAttribute('aria-valuetext', p + '%'); });
-  $$('[data-vt]', aw).forEach(el => { el.textContent = p ? `Sound on · ${p}%` : 'Muted'; });
+  const vt = $('#vTrk'); if (vt) { vt.style.setProperty('--v', p + '%'); vt.setAttribute('aria-valuenow', p); vt.setAttribute('aria-valuetext', p + '%'); $('#vPc').textContent = p + '%'; }
   $$('[data-act="mute"]', aw).forEach(el => el.setAttribute('aria-label', S.muted ? 'Unmute' : 'Mute'));
 }
 
@@ -1066,13 +1084,35 @@ function ringSVG(i) {
 const waveHTML = (b, cls = '') => `<div class="wv ${cls}" data-wv data-b="${b}" data-act="wseek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="w0" aria-hidden="true"><path/></svg><svg class="w1" aria-hidden="true"><path/></svg><i class="hdl"></i></div>`;
 function drawWaves(root = aw) {
   $$('.wv[data-wv]', root).forEach(el => {
-    const bi = dialBeat(el), w = Math.round(el.clientWidth || +el.dataset.w || 320), h = Math.round(el.clientHeight || +el.dataset.h || 44), key = bi + ':' + w + ':' + h;
+    const pad = el.classList.contains('mw') ? 5 : 0, bi = dialBeat(el), w = Math.round(el.clientWidth || +el.dataset.w || 320), h = Math.round((el.clientHeight || +el.dataset.h || 44) - 2 * pad), key = bi + ':' + w + ':' + h;
     if (el._k === key) return; el._k = key;
     const d = waveDots(BEATS[bi].peaks, w, h);
     $$('svg', el).forEach(sv => { sv.setAttribute('viewBox', `0 0 ${w} ${h}`); sv.firstElementChild.setAttribute('d', d); });
   });
 }
 let DIALS = [], TIMES = [], WAVES = [];
+/* Dragging on a waveform (or round a dial) moves the playhead with the pointer; the audio only jumps on release. */
+let SCRUB = null, scrubEnd = -1e9, VDRAG = null;
+function scrubF(el, e) {
+  const r = el.getBoundingClientRect(); if (!r.width) return null;
+  if (el.dataset.act === 'wseek') return clamp((e.clientX - r.left) / r.width, 0, 1);
+  let f = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) / (Math.PI * 2); if (f < 0) f += 1; return f;
+}
+function scrubStart(el, e) {
+  const f = scrubF(el, e); if (f == null) return;
+  const host = el.dataset.b != null ? el : el.closest('[data-b]');
+  SCRUB = { el, bi: dialBeat(host), f, id: e.pointerId };
+  try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  aw.classList.add('scrubbing'); tick(true);
+}
+function scrubMove(e) { if (!SCRUB) return; const f = scrubF(SCRUB.el, e); if (f != null) { SCRUB.f = f; tick(true); } }
+function scrubStop(e, cancel) {
+  if (!SCRUB) return;
+  const { el, bi, f, id } = SCRUB; SCRUB = null; scrubEnd = now(); aw.classList.remove('scrubbing');
+  try { el.releasePointerCapture(id); } catch (x) {}
+  if (!cancel) { S.touched = true; if (bi === P.b) seekTo(f); else switchTo(bi, f * BEATS[bi].d, true); }
+  tick(true);
+}
 function scan() {
   DIALS = $$('.dial[data-dial]', aw);
   DIALS.forEach(el => {
@@ -1093,7 +1133,9 @@ function level(j, t, bpm) {
   const ph = t * bpm / 60 * Math.PI;
   return Math.abs(Math.sin(ph + j * .55)) * (.45 + .55 * Math.abs(Math.sin(ph * .5 + j)));
 }
+let SYNC = '';
 function tick(force) {
+  { const k = (isOn() ? 1 : 0) + ':' + P.b + ':' + S.beatSel; if (k !== SYNC) syncMarks(); }
   const on = isOn(), t = P.b >= 0 ? (A.currentTime || 0) : 0, d = dur();
   if (on && AN && FQ) { try { AN.getByteFrequencyData(FQ); } catch (e) {} }
   const bpm = BEATS[curB()].bpm, fr = P.b >= 0 ? clamp(t / d, 0, 1) : 0;
@@ -1108,13 +1150,13 @@ function tick(force) {
       }
       el._st = st;
     }
-    const f = live ? fr : 0, cut = live ? Math.round(f * DN) : 0;
+    const sc = !!SCRUB && SCRUB.bi === bi, f = sc ? SCRUB.f : live ? fr : 0, cut = Math.round(f * DN);
     if (cut !== el._cut || el._bi !== bi) { for (let k = 0; k < DN; k++) el._l[k].classList.toggle('p', k < cut); el._cut = cut; el._bi = bi; }
-    el.classList.toggle('cur', live);
-    if (live) { const a = f * Math.PI * 2; el._hd.setAttribute('cx', r2(100 + 50 * Math.sin(a))); el._hd.setAttribute('cy', r2(100 - 50 * Math.cos(a))); el._sv.setAttribute('aria-valuenow', Math.round(f * 100)); }
+    el.classList.toggle('cur', live || sc);
+    if (live || sc) { const a = f * Math.PI * 2; el._hd.setAttribute('cx', r2(100 + 50 * Math.sin(a))); el._hd.setAttribute('cy', r2(100 - 50 * Math.cos(a))); el._sv.setAttribute('aria-valuenow', Math.round(f * 100)); }
   });
   TIMES.forEach(el => { const bi = el.dataset.el === 'cur' ? curB() : el.dataset.el === 'sel' ? S.beatSel : +el.dataset.el, s = fmt(bi === P.b ? t : 0); if (el._s !== s) { el.textContent = s; el._s = s; } });
-  WAVES.forEach(el => { if (!shown(el)) return; const live = dialBeat(el) === P.b, p = (live ? fr * 100 : 0).toFixed(2) + '%'; if (el._p !== p) { el.style.setProperty('--p', p); el._p = p; el.classList.toggle('cur', live); el.setAttribute('aria-valuenow', Math.round(live ? fr * 100 : 0)); } });
+  WAVES.forEach(el => { if (!shown(el)) return; const bi = dialBeat(el), sc = !!SCRUB && SCRUB.bi === bi, live = bi === P.b || sc, p = ((sc ? SCRUB.f : live ? fr : 0) * 100).toFixed(2) + '%'; if (el._p !== p) { el.style.setProperty('--p', p); el._p = p; el.classList.toggle('cur', live); el.setAttribute('aria-valuenow', Math.round(live ? fr * 100 : 0)); } });
 }
 let looping = false;
 function loop() {
@@ -1139,12 +1181,12 @@ function refreshBeat() {
   scan(); drawWaves(); syncUI(); buyUI(); fitAll(T.beat.el);
 }
 /* after playback started or stopped */
-function syncUI() {
-  const on = isOn();
+function syncUI() { syncMarks(); if (isOn()) loop(); else tick(true); }
+function syncMarks() {
+  const on = isOn(); SYNC = (on ? 1 : 0) + ':' + P.b + ':' + S.beatSel;
   $$('[data-act="pp"]', aw).forEach(el => { const bi = dialBeat(el), me = on && bi === P.b; el.classList.toggle('on', me); el.setAttribute('aria-label', (me ? 'Pause ' : 'Play ') + BEATS[bi].t); });
   $$('[data-rb]', aw).forEach(el => { const me = +el.dataset.rb === P.b; el.classList.toggle('cur', me); el.classList.toggle('on', me && on); });
   aw.classList.toggle('playing-now', on);
-  if (on) loop(); else tick(true);
 }
 
 /* ---------- layout ---------- */
@@ -1223,8 +1265,14 @@ function buildBar() {
 function buildDock() {
   dock.innerHTML = `<button type="button" class="db" data-act="home" aria-label="Home">${I.home}</button>` +
     TILES.map(id => `<button type="button" class="db" data-act="open" data-t="${id}" aria-label="${NAMES[id]}">${I[id]}${id === 'cart' ? '<span class="bdg num" id="bdg" hidden></span>' : ''}</button>`).join('') +
-    `<div class="mini">${waveHTML('cur', 'mw')}<span class="mt cb el" data-cur></span><button type="button" class="pp" data-act="pp" data-b="cur" aria-label="Play">${I.play}${I.pause}</button></div>`;
+    `<div class="mini">${waveHTML('cur', 'mw')}<span class="mt cb el" data-cur></span><button type="button" class="pp" data-act="pp" data-b="cur" aria-label="Play">${I.play}${I.pause}</button><div class="vw" id="vw"><button type="button" class="db vb" data-act="volpop" aria-label="Volume" aria-expanded="false">${I.vol}</button><div class="vpop"><div class="vcap"><span class="vpc num" id="vPc">20%</span><div class="vtrk" id="vTrk" role="slider" tabindex="0" aria-label="Volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><i class="vfill"></i><i class="vknob"></i></div></div></div></div></div>`;
+  dock.addEventListener('wheel', e => { if (e.target.closest && e.target.closest('#vw')) { e.preventDefault(); setVol(r2((S.muted ? 0 : S.vol) + (e.deltaY < 0 ? .05 : -.05))); } }, { passive: false });
 }
+/* the volume capsule over the dock: open on click (or on hover with a mouse); a click on the icon while it is open mutes */
+const vw = () => $('#vw');
+const volOpen = () => { const el = vw(); if (!el) return false; if (el.classList.contains('open')) return true; try { return !!(W.matchMedia && W.matchMedia('(hover:hover)').matches && el.matches(':hover')); } catch (e) { return false; } };
+function volPop(on) { const el = vw(); if (!el) return; el.classList.toggle('open', on); $('.vb', el).setAttribute('aria-expanded', String(on)); }
+function volAt(e, el) { const r = el.getBoundingClientRect(); if (!r.height) return; setVol(r2(clamp(1 - (e.clientY - r.top) / r.height, 0, 1))); }
 function dockUI() { $$('.db[data-t]', dock).forEach(b => b.setAttribute('aria-current', String(b.dataset.t === S.open))); }
 
 /* ---------- faces ---------- */
@@ -1663,6 +1711,7 @@ function act(a, e) {
       break;
     }
     case 'mute': toggleMute(); break;
+    case 'volpop': if (volOpen()) toggleMute(); else volPop(true); break;
     case 'start': if (!IN.run) introStart(); break;
     case 'tint': setTint(TINTS[(TINTS.indexOf(S.tint) + 1) % TINTS.length]); break;
     case 'open': openTile(a.dataset.t, a.dataset.arg); break;
@@ -1693,6 +1742,8 @@ function act(a, e) {
 }
 aw.addEventListener('click', e => {
   const t = e.target; if (!t || !t.closest) return;
+  if (now() - scrubEnd < 400) return; /* the click that ends a drag opens nothing */
+  if (!t.closest('#vw')) volPop(false);
   const a = t.closest('[data-act]');
   if (a && aw.contains(a)) { act(a, e); return; }
   if (t.closest('a,input,label')) return;
@@ -1700,6 +1751,14 @@ aw.addEventListener('click', e => {
   const tile = t.closest('.tile');
   if (tile && !tile.classList.contains('open')) openTile(tile.dataset.id);
 });
+aw.addEventListener('pointerdown', e => {
+  const t = e.target; if (!t || !t.closest || (e.button != null && e.button > 0)) return;
+  const v = t.closest('#vTrk'); if (v) { VDRAG = { el: v, id: e.pointerId }; try { v.setPointerCapture(e.pointerId); } catch (x) {} volAt(e, v); e.preventDefault(); return; }
+  if (IN.on) return;
+  const s = t.closest('[data-act="wseek"],[data-act="seek"]'); if (s && aw.contains(s)) { scrubStart(s, e); e.preventDefault(); }
+});
+aw.addEventListener('pointermove', e => { if (VDRAG) volAt(e, VDRAG.el); else scrubMove(e); });
+['pointerup', 'pointercancel'].forEach(ev => aw.addEventListener(ev, e => { if (VDRAG) { try { VDRAG.el.releasePointerCapture(VDRAG.id); } catch (x) {} VDRAG = null; return; } scrubStop(e, ev === 'pointercancel'); }));
 aw.addEventListener('input', e => {
   const t = e.target; if (!t || !t.classList) return;
   if (t.classList.contains('vol')) setVol(+t.value / 100);
@@ -1736,6 +1795,8 @@ D.addEventListener('keydown', e => {
     return;
   }
   if (field) return;
+  if (vw() && vw().classList.contains('open') && (k === 'Escape' || k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); if (k === 'Escape') volPop(false); else setVol(r2((S.muted ? 0 : S.vol) + (k === 'ArrowUp' ? .05 : -.05))); return; }
+  if (t && t.id === 'vTrk' && (k === 'ArrowUp' || k === 'ArrowDown' || k === 'Home' || k === 'End')) { e.preventDefault(); setVol(k === 'Home' ? 0 : k === 'End' ? 1 : r2((S.muted ? 0 : S.vol) + (k === 'ArrowUp' ? .05 : -.05))); return; }
   if (k === 'Escape' && S.open) { e.preventDefault(); closeTile(); }
   else if (k === ' ' && !btn) { e.preventDefault(); toggle(); }
   else if (k === 'm' || k === 'M') toggleMute();
@@ -1775,9 +1836,10 @@ place(); dockUI(); bvFilter();
 after(aw); applyVol();
 setWall(TOP.cover);
 startLife();
+setInterval(() => { if (!looping) tick(); }, 500);
 raf(() => raf(() => { aw.classList.remove('noanim'); fitAll(); drawWaves(); }));
 try { if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => fitAll()); } catch (e) {}
-W.__aw = { S, T, M: () => M, IN, P, rects, fullRect, place, measure, openTile, closeTile, addCart, rmCart, introStart, introEnd, introFrame, introSeek, setMember, selectBeat, addBeat, kitsOf, bvFilter, bvUpdate, bvRender, renderPage, renderFace, nameWords, waveDots, LAYOUT, TILES, BEATS, KITS, VIDS, UART, ORDER, SEGS, TOTAL, get A() { return A; } };
+W.__aw = { S, T, M: () => M, IN, P, rects, fullRect, place, measure, openTile, closeTile, addCart, rmCart, introStart, introEnd, volPop, syncUI, introFrame, introSeek, setMember, selectBeat, addBeat, kitsOf, bvFilter, bvUpdate, bvRender, renderPage, renderFace, nameWords, waveDots, LAYOUT, TILES, BEATS, KITS, VIDS, UART, ORDER, SEGS, TOTAL, get A() { return A; } };
 })();
 
 </script>
