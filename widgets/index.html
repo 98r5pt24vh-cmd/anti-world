@@ -1563,11 +1563,11 @@ function setMember(n) {
    An entrance first, because sound needs a gesture: the logo alone on black, the whole screen is the button. The
    click starts the beat and the intro in one move, and the logo opens onto the first scene.
    Then: the producers, the latest record and the most streamed one, the top placements, the unreleased, and the
-   home screen. Three beats: NETHER, RUSH, SMOKE2, about half a minute. The clock is the deck's playback position,
+   home screen. One beat from the first bar to the last, SMOKE2, sixteen bars, about 26 s. The clock is the deck's playback position,
    so every change of scene, of shape and of beat lands on a bar line; if the audio is not running, the wall clock
    carries on after a short wait. Pause, mute and Skip stay on screen from the first bar to the last. */
 const IN = { on: true, run: false, paused: false, seg: 0, pos: 0, last: 0, wait: 0, si: -1, node: null, ats: [], cnt: [], shape: '', bar: -1, list: [] };
-const SEGS = [['nether', 4], ['rush', 4], ['smoke2', 8]];
+const SEGS = [['smoke2', 16]];
 const SEG0 = []; { let s = 0; SEGS.forEach(x => { SEG0.push(s); s += x[1]; }); SEG0.push(s); }
 const TOTAL = SEG0[SEGS.length];
 const segBeat = k => BEATS[BI[SEGS[k][0]]];
@@ -1583,14 +1583,14 @@ function setShape(k) {
 function scenes() {
   const L = [];
   const add = (bars, o) => L.push(Object.assign({ bars }, o));
-  /* NETHER: the producers */
+  /* bars 1-4: the producers */
   add(2.25, { shape: 'sq', shapes: ['sq', 'sq2'], every: .5, html: `<div class="sc s-names">${ORDER.map((n, k) => `<div class="lay" data-at="${k * .25}" data-to="${k === ORDER.length - 1 ? 99 : (k + 1) * .25}"><div class="nm cb" style="--n:${dn(n).length}">${dnH(n)}</div></div>`).join('')}</div>` });
   add(1.75, { shape: 'wall', html: `<div class="sc s-wall"><div class="g">${ORDER.map((n, k) => `<div class="c" data-at="${r2(k * .0625)}"><b class="cb">${dnH(n)}</b></div>`).join('')}</div></div>` });
   const topScene = (t, label) => `<div class="sc s-top"><img src="${cov(t.cover)}" alt=""><div class="tx"><div class="cap">${label}</div><div class="t cb" style="--n:${Math.max(5, shortT(t).length)}">${esc(shortT(t))}</div><div class="a">${esc(t.artists)}</div><div class="s cb num" data-count="${t.streams || 0}" data-dur=".75">0</div>${credOf(t).length ? `<div class="p" data-at=".5">Prod. ${credOf(t).map(dnH).join(' · ')}</div>` : ''}</div></div>`;
-  /* RUSH: the latest, then the most streamed */
+  /* bars 5-8: the latest, then the most streamed */
   add(2, { shape: 'top', cover: LATEST.cover, html: topScene(LATEST, 'Latest') });
   add(2, { shape: 'top', cover: TOP.cover, html: topScene(TOP, 'Most streamed') });
-  /* SMOKE2: the top placements, then the unreleased on their banners */
+  /* bars 9-16: the top placements, then the unreleased on their banners */
   const cas = TRACKS.filter(t => t.id !== TOP.id).slice(0, 8);
   add(2, { shape: 'grid', html: `<div class="sc s-grid"><div class="cap">${I.placements}Placements</div><div class="g">${cas.map((t, k) => `<div class="c" data-at="${r2(k * .125)}"><img src="${cov(t.cover)}" alt=""><div class="t el">${esc(t.title)}</div><div class="s num el">${nf(t.streams)}</div></div>`).join('')}</div></div>` });
   const ua = UART, ev = 6 / ua.length;
@@ -1613,7 +1613,7 @@ function introStart() {
   setShape('sq');
   const b = segBeat(0);
   switchTo(b.i, b.off, true);
-  { const n = segBeat(1); prime(n.i, n.off); }
+  if (SEGS.length > 1) { const n = segBeat(1); prime(n.i, n.off); }
   introFrame(now());
   loop();
 }
