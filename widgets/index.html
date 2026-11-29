@@ -59,8 +59,8 @@
 .home.pre.peek{opacity:.16;filter:blur(18px) saturate(.6)}
 .canvas{position:relative;width:100%}
 .bar{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:opacity .3s ease,transform var(--T) var(--ease)}
-.bar .awl{font-size:24px}
-.aw.m .bar .awl{font-size:20px}
+.bar .awl{font-size:31px}
+.aw.m .bar .awl{font-size:26px}
 .home.has-open .bar{opacity:0;pointer-events:none;transform:translateY(-10px)}
 .caps{display:flex;align-items:center;gap:2px;height:100%;padding:0 6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
 .cbn{width:32px;height:32px;border-radius:50%;color:var(--dim);transition:background .2s,color .2s,transform .2s var(--out);flex:none}
@@ -157,8 +157,7 @@
 /* ---------- faces ---------- */
 /* the four blocks share the height: nothing is left over between the links and the two records */
 .f-about .fi{justify-content:space-between;gap:10px}
-.f-about .lg{display:flex;font-size:clamp(22px,7cqw,42px);margin:0;flex:none;align-self:flex-start}
-.f-about .bio{flex:none;font-size:clamp(15px,3.7cqw,22px);line-height:1.42;color:var(--dim)}
+.f-about .bio{flex:none;font-size:clamp(16px,4.3cqw,26px);line-height:1.42;color:var(--dim)}
 .bio b{color:var(--fg);font-weight:700}
 .f-about .ft{display:flex;align-items:center;gap:8px;flex:none}
 .f-about .ft .rb{width:36px;height:36px}
@@ -1238,7 +1237,7 @@ const inBag = i => S.cart.some(c => c.b === i);
 const FACE = {
   about() {
     const ls = collLinks().map(([k, u, n]) => `<a class="rb br" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${brand(k)}</a>`).join('');
-    return `<div class="fi"><div class="lg">${LOGO}</div><p class="bio">${bold(COLL.bio || '')}</p><div class="ft">${ls}<button type="button" class="pill" data-act="intro" aria-label="Play the intro">${I.pl}<span>Intro</span></button></div><div class="feat">${featCard(TOP, 'Most streamed')}${featCard(LATEST, 'Latest')}</div></div>`;
+    return `<div class="fi"><p class="bio">${bold(COLL.bio || '')}</p><div class="ft">${ls}<button type="button" class="pill" data-act="intro" aria-label="Play the intro">${I.pl}<span>Intro</span></button></div><div class="feat">${featCard(TOP, 'Most streamed')}${featCard(LATEST, 'Latest')}</div></div>`;
   },
   placements() {
     const rows = TRACKS.slice(0, 30).map(t => `<li class="row" data-c="${t.cover}"><span class="k num">${t.rank}</span><img src="${cov(t.cover)}" alt="" loading="lazy"><span class="tx"><span class="t el" style="display:block">${esc(t.title)}</span><span class="a el" style="display:block">${esc(t.artists)}</span></span><span class="s num">${nf(t.streams)}</span></li>`).join('');
