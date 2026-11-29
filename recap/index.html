@@ -279,11 +279,9 @@ button.pill:hover,a.pill:hover{transform:scale(1.06)}
 .tt small{font-weight:700;font-size:14px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt .pdm{display:none;font-style:normal}
 .pd{display:flex;align-items:center;gap:6px}
-.smp{font-weight:700;font-size:12px;opacity:.7;font-style:italic;white-space:nowrap}
 .sc,.du{display:flex;align-items:center;justify-content:flex-end;align-self:stretch;line-height:1;white-space:nowrap}
 .sc{font-weight:900;font-stretch:108%;letter-spacing:-.03em;font-size:23px}
 .sc b{display:block;line-height:1}
-.sc b.sh{position:static;aspect-ratio:auto}
 .sc .ex{display:none;font-size:17px;letter-spacing:-.01em}
 .trw:hover .sc .sh{display:none}.trw:hover .sc .ex{display:block}
 .du{font-weight:700;font-size:14px;opacity:.7}
@@ -416,7 +414,6 @@ button.pill:hover,a.pill:hover{transform:scale(1.06)}
 .pc .pt{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pc .pt b{font-size:clamp(34px,5.4vh,58px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .pt small{font-weight:800;font-size:15px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc .ps{position:absolute;right:16px;bottom:14px}
 
 /* member card */
 .mem{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;padding:0 var(--gr) 0 var(--gl)}
@@ -433,11 +430,43 @@ button.pill:hover,a.pill:hover{transform:scale(1.06)}
 .lnk.sm{font-size:15px;gap:10px}
 .lnk.sm .app{width:44px;height:44px;border-radius:13px}
 .aka{font-weight:800;font-size:15px;opacity:.8}
-.h2s{font-size:.38em;letter-spacing:0;font-stretch:100%;opacity:.7;margin-left:.3em;vertical-align:middle}
+.h2l{display:flex;align-items:center;gap:.22em}
+.h2l svg{width:.62em;height:.62em;flex:none}
+.eb svg{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.35em}
+.lsn{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:99px;font-weight:900;font-size:13px;letter-spacing:0;text-transform:none;box-shadow:inset 0 0 0 2px currentColor;white-space:nowrap;transition:background-color .2s,color .2s,transform .3s var(--spr)}
+.lsn:hover{background:var(--fg);color:var(--bg);transform:scale(1.05)}
+/* arrival screen */
+#gate{position:fixed;inset:0;z-index:45;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 24px) var(--gr) calc(var(--sab) + 24px) var(--gl);cursor:pointer;transition:opacity .6s var(--out),transform .6s var(--out)}
+#gate.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.g-in{position:relative;width:min(100%,1200px);display:flex;flex-direction:column;align-items:center;gap:4.4vh;text-align:center}
+.g-wm{font-size:14vw}
+.g-start{display:inline-flex;align-items:center;gap:14px;height:86px;padding:0 46px 0 36px;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:900;font-stretch:118%;font-size:32px;letter-spacing:-.04em;transition:transform .45s var(--spr);animation:gpulse 1.6s ease-in-out infinite}
+.g-start:hover{transform:scale(1.06)}
+.g-start svg{width:30px;height:30px}
+@keyframes gpulse{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,.22)}50%{box-shadow:0 0 0 22px rgba(0,0,0,0)}}
+.g-snd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;opacity:.85}
+.g-snd svg{width:20px;height:20px}
+.g-skip{position:absolute;top:calc(var(--sat) + 18px);right:var(--gr)}
+/* producer story: placements */
+.c-mpl{display:flex;flex-direction:column;justify-content:center;gap:2.6vh}
+.c-mpl>.eb,.c-mbeats>.eb{font-size:clamp(14px,2.2vh,22px)}
+.mpl{display:grid;grid-template-columns:minmax(0,1fr);gap:1.4vh}
+.mpl.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vh 3vw}
+.mpl li{display:grid;grid-template-columns:9vh minmax(0,1fr) auto;align-items:center;gap:1.8vw}
+.mpl img{width:9vh;height:9vh;border-radius:9px;object-fit:cover;box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.mpl.two li{grid-template-columns:6.6vh minmax(0,1fr) auto;gap:1.2vw}
+.mpl.two img{width:6.6vh;height:6.6vh;border-radius:7px}
+.mt{min-width:0}
+.mt b{display:block;font-weight:900;font-size:clamp(18px,3.8vh,40px);letter-spacing:-.03em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt small{display:block;font-weight:800;font-size:clamp(12px,1.9vh,19px);opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpl.two .mt b{font-size:clamp(15px,2.6vh,27px)}
+.mpl .s{font-weight:900;font-stretch:108%;letter-spacing:-.03em;font-size:clamp(16px,3.2vh,34px);white-space:nowrap}
+.mpl.two .s{font-size:clamp(13px,2.1vh,22px)}
+.c-unrel>.eb{display:inline-flex;align-items:center}
 /* unreleased */
 .tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-style:normal;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase;box-shadow:inset 0 0 0 1.5px currentColor;white-space:nowrap}
 .tag.lkd{background:var(--a1);color:var(--bg);box-shadow:none}
-.ur{position:relative;overflow:hidden;margin:14px 0 4px;padding:20px 26px 8px;border-radius:28px;isolation:isolate}
+.ur{position:relative;overflow:hidden;margin:0 0 14px;padding:20px 26px 8px;border-radius:28px;isolation:isolate}
 .ur .hsh{position:absolute;right:-70px;top:-80px;width:260px;aspect-ratio:1;color:var(--a1);z-index:-1}
 .ur-h{display:flex;align-items:baseline;gap:16px;margin-bottom:4px}
 .ur-h .h2{margin:0}
@@ -501,9 +530,9 @@ button.ul:hover{transform:scale(1.08)}
 .st-skip{height:38px;padding:0 14px;border-radius:99px;font-weight:800;font-size:14px;opacity:.78;transition:opacity .2s,background-color .2s}
 .st-skip:hover{opacity:1;background:rgba(0,0,0,.1);background:color-mix(in srgb,currentColor 14%,transparent)}
 .st-skip svg{width:22px;height:22px}
-#story .i-pl,#story.paused .i-pa,#story .i-on{display:none}
-#story.paused .i-pl,#story.snd .i-on{display:block}
-#story.snd .i-off{display:none}
+#story .i-pl,#story.paused .i-pa,#story.muted .i-on,#story:not(.muted) .i-off{display:none}
+#story.paused .i-pl{display:block}
+.st-vol{width:100px;margin:0 6px 0 2px;accent-color:currentColor;cursor:pointer}
 .st-arr{position:absolute;top:50%;z-index:5;width:56px;height:56px;margin-top:-28px;border-radius:50%;display:grid;place-items:center;transition:opacity .3s,transform .35s var(--spr)}
 .st-arr::before{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;opacity:.14;transition:opacity .2s}
 .st-arr:hover{transform:scale(1.1)}
@@ -644,17 +673,18 @@ button.ul:hover{transform:scale(1.08)}
 .sh-c .cta{margin-top:8px}
 #tabbar{display:none}
 
+@media (max-width:1360px) and (min-width:1141px){
+  .mi-t{display:none}
+}
 @media (max-width:1180px) and (min-width:761px){
   .nb{padding:0 11px;font-size:14px}
-  .mi-t{max-width:96px}
-  .mi-v{display:none}
   .trw{grid-template-columns:64px 52px minmax(0,1fr) auto 104px 18px}
   .trw .rk{font-size:32px}
   .trw .du{display:none}
   .facts{grid-template-columns:1fr 1fr}
 }
-/* Below 980px the sections move to a bottom tab bar: every label stays visible and clickable, nothing scrolls sideways. */
-@media (max-width:980px){
+/* Below 1140px the sections move to a bottom tab bar: every label stays visible and clickable, nothing scrolls sideways. */
+@media (max-width:1140px){
   #nav{display:none}
   .tr-r{margin-left:auto}
   #tabbar{position:absolute;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:0;padding:6px var(--gr) calc(8px + var(--sab)) var(--gl);background:var(--bg);transition:background-color .7s var(--out)}
@@ -669,9 +699,8 @@ button.ul:hover{transform:scale(1.08)}
   #mini .mi-p::before,#mini .mi-p i{background:var(--bg)}
   .mi-o{flex:1}
   .mi-t{display:flex;max-width:none}
-  .mi-v{display:none}
 }
-@media (max-width:980px) and (min-width:761px){
+@media (max-width:1140px) and (min-width:761px){
   #tabbar button{font-size:14px;padding:0 14px}
 }
 @media (max-width:760px){
@@ -765,7 +794,15 @@ button.ul:hover{transform:scale(1.08)}
   .facts .fp{grid-column:1/3}
   .sl .c,.fl-in{top:calc(var(--sat) + 96px);bottom:calc(var(--sab) + 28px)}
   .st-arr{display:none}
-  .st-np{max-width:120px}
+  .st-np,.st-who span{display:none}
+  .st-vol{width:72px}
+  .mi-v input{width:60px}
+  .g-start{height:70px;font-size:26px;padding:0 36px 0 28px}
+  .mpl.two{grid-template-columns:minmax(0,1fr)}
+  .mpl.two li{grid-template-columns:5.6vh minmax(0,1fr) auto}
+  .mpl.two img{width:5.6vh;height:5.6vh}
+  .mpl li{grid-template-columns:7vh minmax(0,1fr) auto}
+  .mpl img{width:7vh;height:7vh}
   .ttl{--tst:72%}
   .wall{gap:2vh 3vw}
   .wc .wr small{display:none}
@@ -824,7 +861,7 @@ button.ul:hover{transform:scale(1.08)}
         <button type="button" class="mi-b" data-act="prev" aria-label="Previous beat" id="miPrev"></button>
         <button type="button" class="mi-b mi-pp" data-act="pp" aria-label="Play or pause" id="miPP"></button>
         <button type="button" class="mi-b" data-act="next" aria-label="Next beat" id="miNext"></button>
-        <span class="mi-v"><button type="button" class="mi-b" data-act="mute" aria-label="Mute" id="miMute"></button><input id="vol" type="range" min="0" max="100" value="90" aria-label="Volume"></span>
+        <span class="mi-v"><button type="button" class="mi-b" data-act="mute" aria-label="Mute" id="miMute"></button><input id="vol" type="range" min="0" max="100" value="40" aria-label="Volume"></span>
         <span class="mi-p" id="miP" data-seek role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
       </div>
       <div class="tr-r">
@@ -848,6 +885,16 @@ button.ul:hover{transform:scale(1.08)}
     <nav id="tabbar" aria-label="Sections"></nav>
   </div>
 
+  <div id="gate" class="paint sw0" role="dialog" aria-label="ANTI-WORLD">
+    <div class="shapes" id="gShapes" aria-hidden="true"></div>
+    <div class="g-in">
+      <h1 class="dx g-wm" data-fit=".96" data-fh=".3">ANTI-WORLD</h1>
+      <button type="button" class="g-start" data-act="start" id="gStart">Start</button>
+      <p class="g-snd" id="gSnd"></p>
+    </div>
+    <button type="button" class="st-skip g-skip" data-act="gate-skip">Skip</button>
+  </div>
+
   <div id="story" class="paint sw0" hidden aria-roledescription="story" aria-label="ANTI-WORLD story">
     <div id="stStage" aria-live="polite"></div>
     <div class="st-ui">
@@ -856,7 +903,7 @@ button.ul:hover{transform:scale(1.08)}
         <div class="st-who" id="stWho"></div>
         <div class="st-ctl">
           <span class="st-np" id="stNp"></span>
-          <button type="button" class="st-ib" data-act="st-snd" id="stSnd" aria-pressed="false" aria-label="Sound"></button>
+          <button type="button" class="st-ib" data-act="st-snd" id="stSnd" aria-pressed="false" aria-label="Mute"></button><input id="stVol" class="st-vol" type="range" min="0" max="100" value="40" aria-label="Volume">
           <button type="button" class="st-ib" data-act="st-pause" id="stPause" aria-label="Pause"></button>
           <button type="button" class="st-skip" data-act="st-skip" id="stSkip">Skip</button>
         </div>
@@ -873,8 +920,8 @@ button.ul:hover{transform:scale(1.08)}
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script type="application/json" id="pl-data">{"name":"AN‡IWORLD","owner":"XT","url":"https://open.spotify.com/playlist/2ydcMSHMaOwKKCTMKLcDpD","streamsCheckedOn":"2026-11-29","streamsNote":"Spotify play counts read on each track page. null = under 1,000 plays (Spotify hides the counter below 1,000).","highlights":{"latest":"1dJyDz9gfFZs7gmddwHz9h","mostStreamed":"0ENO8Pu1riZdUdYEErLA8z"},"tracks":[{"n":7,"title":"scars","artists":"Novulent","ms":95002,"id":"0ENO8Pu1riZdUdYEErLA8z","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","cover":"36adb97cda","streams":228379939,"rank":1,"credits":["VURK"]},{"n":6,"title":"Monochromatic","artists":"$uicideboy$","ms":137601,"id":"6dIIwvSCxyixY2y9vJmyVg","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","cover":"4ec87f2255","streams":52840452,"rank":2,"credits":["VURK"],"sample":true},{"n":89,"title":"Even Angels Cry","artists":"PETROS","ms":118235,"id":"1pvCpLYXBn713dHe7cjZVO","url":"https://open.spotify.com/track/1pvCpLYXBn713dHe7cjZVO","cover":"9dcc783c66","streams":3712093,"rank":3},{"n":4,"title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","ms":191059,"id":"6A3xphI0vic4KbqiNz5C05","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","cover":"5a57f71ad1","streams":3380148,"rank":4,"credits":["RP"]},{"n":20,"title":"BODY","artists":"narr","ms":96293,"id":"2EDlfcExDTRJsgS2Z3MYwz","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","cover":"dbbfea3683","streams":3253653,"rank":5,"credits":["RP"]},{"n":3,"title":"SWAGGER","artists":"Trippie Redd","ms":154736,"id":"4m3yfgefRJSoaTV4OwSbyB","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","cover":"5a57f71ad1","streams":3203765,"rank":6,"credits":["NRGY"]},{"n":9,"title":"Project Lyfestyle","artists":"gorn","ms":156865,"id":"3E0CxJms3T61oUmfz2vNyj","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","cover":"6a4a42cdca","streams":2716441,"rank":7,"credits":["RP"]},{"n":35,"title":"x","artists":"narr","ms":101786,"id":"1rmWAXHrqqNeUuO0uXKeRe","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","cover":"310377d617","streams":2429725,"rank":8,"credits":["RP"]},{"n":8,"title":"Brick Brick","artists":"Rich Amiri","ms":130612,"id":"79L0VrpOpCCx9bG1pmiNaF","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","cover":"07031e0f12","streams":1766397,"rank":9,"credits":["NRGY"]},{"n":21,"title":"AMG","artists":"narr","ms":112082,"id":"6fWOTTSvjpyLbV9ZlvXukK","url":"https://open.spotify.com/track/6fWOTTSvjpyLbV9ZlvXukK","cover":"1cadc2f37a","streams":1630629,"rank":10,"credits":["ANTI-WORLD"]},{"n":36,"title":"TWO TWINS","artists":"narr","ms":108715,"id":"75IE0XqHVd5zNBlaczDebZ","url":"https://open.spotify.com/track/75IE0XqHVd5zNBlaczDebZ","cover":"7eddb12d2f","streams":619354,"rank":11,"credits":["ANTI-WORLD"]},{"n":2,"title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","ms":231724,"id":"6Mc4m9n85KBD5VtsRXuJ2m","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","cover":"1a30f613b0","streams":601902,"rank":12,"credits":["RP"]},{"n":86,"title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","ms":115302,"id":"0sWvJfbrPqRz8qxDF9Kkvx","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","cover":"677207cf9a","streams":515409,"rank":13,"credits":["XM"]},{"n":85,"title":"BACKUP","artists":"IMG, TYHUNDRD","ms":61998,"id":"6TPVxFmbjj7UQb0jTyg0IW","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","cover":"df2e7ff4ad","streams":437387,"rank":14,"credits":["RP"]},{"n":90,"title":"Calling From God","artists":"PETROS","ms":148213,"id":"7qh52vYvleLxeLfKJCiYOl","url":"https://open.spotify.com/track/7qh52vYvleLxeLfKJCiYOl","cover":"094babde33","streams":417779,"rank":15},{"n":42,"title":"BIG BODY","artists":"narr","ms":116331,"id":"5K6Ya1NsUCSH23gsZ0ODit","url":"https://open.spotify.com/track/5K6Ya1NsUCSH23gsZ0ODit","cover":"5101ea771a","streams":364974,"rank":16},{"n":41,"title":"IM BETTER","artists":"narr","ms":219498,"id":"4yM5lJRchBGAq5znNb4Iyi","url":"https://open.spotify.com/track/4yM5lJRchBGAq5znNb4Iyi","cover":"cccc066dce","streams":337067,"rank":17},{"n":46,"title":"MICHAEL MYERS","artists":"narr","ms":108413,"id":"5VETIi5CUEyuEkrjg7kWrV","url":"https://open.spotify.com/track/5VETIi5CUEyuEkrjg7kWrV","cover":"52eef68e31","streams":277388,"rank":18},{"n":48,"title":"BODY 3","artists":"narr","ms":97732,"id":"1I2Kcr4OEjVk2rHCJUJrsh","url":"https://open.spotify.com/track/1I2Kcr4OEjVk2rHCJUJrsh","cover":"f00d29eec1","streams":249497,"rank":19,"credits":["ANTI-WORLD"]},{"n":51,"title":"BODY 2","artists":"narr","ms":139342,"id":"2us0j4MPnKmsafUsapy7fK","url":"https://open.spotify.com/track/2us0j4MPnKmsafUsapy7fK","cover":"b644a0abbf","streams":192772,"rank":20},{"n":43,"title":"BIG BODY 2","artists":"narr","ms":87399,"id":"7qldDtspSEmyHNTJnM1Zju","url":"https://open.spotify.com/track/7qldDtspSEmyHNTJnM1Zju","cover":"f2df681784","streams":186521,"rank":21},{"n":29,"title":"IM A FUCKING STAR","artists":"narr","ms":144240,"id":"79yCfCe4MaK8SYfQCKvYu1","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","cover":"00cc54684c","streams":157590,"rank":22,"credits":["NRGY","XM","RP"]},{"n":1,"title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","ms":176520,"id":"1dJyDz9gfFZs7gmddwHz9h","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","cover":"bb5da7ac65","streams":129007,"rank":23,"credits":["NRGY"]},{"n":25,"title":"MVP","artists":"narr, xtsy*","ms":147932,"id":"5TpIRIm4kuEWNW3LIRJ640","url":"https://open.spotify.com/track/5TpIRIm4kuEWNW3LIRJ640","cover":"00cc54684c","streams":95365,"rank":24},{"n":32,"title":"100 DEGREES","artists":"narr","ms":130031,"id":"0N4vCHgzsENxZ8eEw8TCj9","url":"https://open.spotify.com/track/0N4vCHgzsENxZ8eEw8TCj9","cover":"697458b972","streams":88292,"rank":25},{"n":45,"title":"AURA","artists":"narr","ms":142454,"id":"5RIioAkYE8VXoZW1OhqD8z","url":"https://open.spotify.com/track/5RIioAkYE8VXoZW1OhqD8z","cover":"f42e22d40f","streams":82208,"rank":26},{"n":40,"title":"AMG 2","artists":"narr","ms":115308,"id":"64iwh01AQMVw9kd90EoVUX","url":"https://open.spotify.com/track/64iwh01AQMVw9kd90EoVUX","cover":"0dad060c36","streams":76129,"rank":27},{"n":54,"title":"SCREAM","artists":"narr","ms":123412,"id":"7D4fpQC32OZK3xo3NWqqmH","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","cover":"492c6fdec6","streams":70717,"rank":28,"credits":["XM"]},{"n":44,"title":"DINNAH","artists":"narr","ms":108321,"id":"4TDEMYTe9HzTeoTuiAkuj5","url":"https://open.spotify.com/track/4TDEMYTe9HzTeoTuiAkuj5","cover":"54f42eac22","streams":68802,"rank":29},{"n":88,"title":"MADNESS","artists":"LiL Flash$","ms":154550,"id":"4Ls2BjwRhHrpSZc0boaUyE","url":"https://open.spotify.com/track/4Ls2BjwRhHrpSZc0boaUyE","cover":"d93544550b","streams":65311,"rank":30},{"n":23,"title":"WHO I AM","artists":"narr","ms":210023,"id":"7uKqbgySqga1AyFVrbSxlY","url":"https://open.spotify.com/track/7uKqbgySqga1AyFVrbSxlY","cover":"ac257a501b","streams":62205,"rank":31,"credits":["ANTI-WORLD"]},{"n":58,"title":"Baīl","artists":"Kirah","ms":204702,"id":"5Im4O6Wmr10UVJIG7DLYgP","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","cover":"b5f4c0ccf2","streams":57552,"rank":32,"credits":["XT","SHRUVADUB"]},{"n":82,"title":"BAĪL","artists":"Kirah","ms":204702,"id":"4hqQ6kl1S3smZjriaY0Mhf","url":"https://open.spotify.com/track/4hqQ6kl1S3smZjriaY0Mhf","cover":"f2a96f1dc5","streams":57552,"rank":33,"credits":["XT","SHRUVADUB"]},{"n":47,"title":"LONESELF","artists":"narr","ms":138321,"id":"216kQEt8Mu8rWvvpARjZre","url":"https://open.spotify.com/track/216kQEt8Mu8rWvvpARjZre","cover":"02bf4ef818","streams":55346,"rank":34,"credits":["ANTI-WORLD"]},{"n":50,"title":"KURT COBAIN","artists":"narr","ms":200016,"id":"1uHskeK2Dw81appqKfA19O","url":"https://open.spotify.com/track/1uHskeK2Dw81appqKfA19O","cover":"0b3ddaf0b3","streams":54065,"rank":35},{"n":38,"title":"BODY 4","artists":"narr","ms":96918,"id":"672x1W5QyvDxydC5Tt1YoV","url":"https://open.spotify.com/track/672x1W5QyvDxydC5Tt1YoV","cover":"86e2243a11","streams":52658,"rank":36},{"n":49,"title":"REAL MUSIC","artists":"narr","ms":187755,"id":"5jheklPLfBC3mMIqbl1JFa","url":"https://open.spotify.com/track/5jheklPLfBC3mMIqbl1JFa","cover":"f99f312ac5","streams":52443,"rank":37,"credits":["ANTI-WORLD"]},{"n":26,"title":"MAXXXINE","artists":"narr","ms":133490,"id":"2r0Mbgzn5tE73jHVOpMQ70","url":"https://open.spotify.com/track/2r0Mbgzn5tE73jHVOpMQ70","cover":"00cc54684c","streams":50328,"rank":38},{"n":27,"title":"DRIVHER","artists":"narr","ms":155014,"id":"2lONZnQYVUll7Lz4SoLtfD","url":"https://open.spotify.com/track/2lONZnQYVUll7Lz4SoLtfD","cover":"706cbde86b","streams":49285,"rank":39},{"n":37,"title":"GTFO","artists":"narr","ms":113056,"id":"7FGf31yTATV3xtLRbozhSV","url":"https://open.spotify.com/track/7FGf31yTATV3xtLRbozhSV","cover":"86e2243a11","streams":46956,"rank":40},{"n":53,"title":"RAP","artists":"narr","ms":192074,"id":"0Q9Llluox4j1tarMTy3FYP","url":"https://open.spotify.com/track/0Q9Llluox4j1tarMTy3FYP","cover":"8b3e34c525","streams":46396,"rank":41},{"n":39,"title":"WAR","artists":"narr","ms":149999,"id":"5f0cjBoEFdH2OI06bd5rS1","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","cover":"4b1e0d3223","streams":43699,"rank":42,"credits":["XT"]},{"n":24,"title":"OLD DAYS","artists":"narr","ms":121671,"id":"07Z081SVF3k7xRQ1fQZBzJ","url":"https://open.spotify.com/track/07Z081SVF3k7xRQ1fQZBzJ","cover":"706cbde86b","streams":40603,"rank":43},{"n":31,"title":"HELL YEAH","artists":"narr","ms":123064,"id":"4EjGtVWqeTEFCUOcHtfJ1T","url":"https://open.spotify.com/track/4EjGtVWqeTEFCUOcHtfJ1T","cover":"697458b972","streams":33181,"rank":44},{"n":28,"title":"4LIFE","artists":"narr","ms":145007,"id":"3PlaQigXnDivJBKyfFmrdW","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","cover":"00cc54684c","streams":33051,"rank":45,"credits":["XT","XM","ANTI-WORLD"]},{"n":84,"title":"HIT THE TARGET","artists":"KA$HDAMI","ms":95425,"id":"215zwx7TdjSmsxmDZQmYg9","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","cover":"240c0f754b","streams":25180,"rank":46,"credits":["REN"]},{"n":34,"title":"BEEN A MINUTE","artists":"narr","ms":185039,"id":"5AcYsAi26CitqEO3DYovNA","url":"https://open.spotify.com/track/5AcYsAi26CitqEO3DYovNA","cover":"697458b972","streams":24556,"rank":47},{"n":30,"title":"EVERMORE","artists":"narr","ms":176191,"id":"4XlPi5NBvRwIU7hByYP1Al","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","cover":"706cbde86b","streams":22656,"rank":48,"credits":["XM","REN","ANTI-WORLD"]},{"n":33,"title":"MICHAEL JACKSON","artists":"narr","ms":139782,"id":"6SyywGcTmpT3svR7L1PsAf","url":"https://open.spotify.com/track/6SyywGcTmpT3svR7L1PsAf","cover":"697458b972","streams":21771,"rank":49,"credits":["ANTI-WORLD"]},{"n":55,"title":"King Crōw","artists":"Kirah","ms":174118,"id":"0TPGhaTXoyxd2EEjcnRcf4","url":"https://open.spotify.com/track/0TPGhaTXoyxd2EEjcnRcf4","cover":"83fd002c09","streams":17326,"rank":50},{"n":5,"title":"ON THE WAY","artists":"SSGKobe","ms":130425,"id":"4AbiqzIFSGu6sn9hifRRlp","url":"https://open.spotify.com/track/4AbiqzIFSGu6sn9hifRRlp","cover":"b74caf369b","streams":15127,"rank":51},{"n":73,"title":"Maybach","artists":"Kirah","ms":123575,"id":"7huWuiZofe6V3pAVowHxhv","url":"https://open.spotify.com/track/7huWuiZofe6V3pAVowHxhv","cover":"a18a3f33d3","streams":14063,"rank":52},{"n":52,"title":"DRUG MUSIC","artists":"narr","ms":164629,"id":"2zdJPuXMV6yxBhDsrnUFnA","url":"https://open.spotify.com/track/2zdJPuXMV6yxBhDsrnUFnA","cover":"5b198cd376","streams":13746,"rank":53,"credits":["ANTI-WORLD"]},{"n":59,"title":"Londōn Jumpin","artists":"Kirah","ms":173687,"id":"1r4vxXZunDxnW8YtLJNMCM","url":"https://open.spotify.com/track/1r4vxXZunDxnW8YtLJNMCM","cover":"b5f4c0ccf2","streams":9437,"rank":54},{"n":77,"title":"Believe It","artists":"Kirah","ms":109620,"id":"4QwYGjLZFJWGN1RsP70eWG","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","cover":"4adfe0265e","streams":8856,"rank":55,"credits":["REN"]},{"n":81,"title":"Sky","artists":"Kirah","ms":154838,"id":"4v6YqsLkkS4yF51Mrs4lGh","url":"https://open.spotify.com/track/4v6YqsLkkS4yF51Mrs4lGh","cover":"37c707803b","streams":8255,"rank":56},{"n":80,"title":"Geeked","artists":"Kirah","ms":159921,"id":"78ZAbNNeR8q0svGme1m4Km","url":"https://open.spotify.com/track/78ZAbNNeR8q0svGme1m4Km","cover":"7edd104143","streams":8228,"rank":57},{"n":70,"title":"Slide","artists":"Kirah","ms":149383,"id":"5Op2gZHxGnoaN7eU6AEWO9","url":"https://open.spotify.com/track/5Op2gZHxGnoaN7eU6AEWO9","cover":"60b6066399","streams":7220,"rank":58},{"n":72,"title":"Slide","artists":"Kirah","ms":149383,"id":"6mcsaMLaka7R9z4Ce88U7A","url":"https://open.spotify.com/track/6mcsaMLaka7R9z4Ce88U7A","cover":"610f8b8f19","streams":7220,"rank":59},{"n":62,"title":"Divinē","artists":"Kirah","ms":177163,"id":"4ULe0Um8duI1TFChPpOczd","url":"https://open.spotify.com/track/4ULe0Um8duI1TFChPpOczd","cover":"bd02955494","streams":6567,"rank":60},{"n":68,"title":"Parked Outside","artists":"Kirah, Narr","ms":146818,"id":"2SvTiRTNT4yhBFTnFbXnj5","url":"https://open.spotify.com/track/2SvTiRTNT4yhBFTnFbXnj5","cover":"1d5b7ceb2b","streams":6004,"rank":61,"credits":["ANTI-WORLD"]},{"n":22,"title":"BIEBER","artists":"narr","ms":146144,"id":"10vFZFAdq4mybb0yy9oV6f","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","cover":"a242c6fdf1","streams":5779,"rank":62,"credits":["REN"]},{"n":15,"title":"FRANKENSTEIN","artists":"SPACEBOYREN, narr","ms":192000,"id":"3NUyr6C8GFdX17BL0fWkfq","url":"https://open.spotify.com/track/3NUyr6C8GFdX17BL0fWkfq","cover":"d20658e2f2","streams":5243,"rank":63,"credits":["ANTI-WORLD"]},{"n":87,"title":"SCREAM","artists":"billi0n","ms":98716,"id":"50MLAR18f8r18fkuKsfRi5","url":"https://open.spotify.com/track/50MLAR18f8r18fkuKsfRi5","cover":"137c1ef13e","streams":5120,"rank":64},{"n":57,"title":"Orchestrā Madness","artists":"Kirah","ms":131899,"id":"19YdDOAfxIlpX5cZwmadyf","url":"https://open.spotify.com/track/19YdDOAfxIlpX5cZwmadyf","cover":"b5f4c0ccf2","streams":4422,"rank":65},{"n":19,"title":"ON PURPOSE","artists":"SPACEBOYREN, narr","ms":145655,"id":"1YyFdrtYGKupg07c4LLrjf","url":"https://open.spotify.com/track/1YyFdrtYGKupg07c4LLrjf","cover":"ca4a827f74","streams":3608,"rank":66},{"n":18,"title":"Bow Wow","artists":"SPACEBOYREN, narr","ms":192004,"id":"61y52QIKEMsFVEFb9VPaqz","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","cover":"6002d40dde","streams":3546,"rank":67,"credits":["REN"]},{"n":94,"title":"OXALA","artists":"Yagothia","ms":144009,"id":"2smMkfPr1v54OphnF7y9kg","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","cover":"ad7179e497","streams":3205,"rank":68,"credits":["XT"]},{"n":56,"title":"Ōrigin","artists":"Kirah","ms":126062,"id":"57SsTj5NQ53m8KzyFfk5RZ","url":"https://open.spotify.com/track/57SsTj5NQ53m8KzyFfk5RZ","cover":"bd02955494","streams":3040,"rank":69},{"n":92,"title":"8-0","artists":"Xrarestboy","ms":158720,"id":"6pelFbgEnwaPBShrI5xyvU","url":"https://open.spotify.com/track/6pelFbgEnwaPBShrI5xyvU","cover":"1f610bda37","streams":2710,"rank":70},{"n":66,"title":"Anti Liyf","artists":"Kirah","ms":120134,"id":"4BsIoqc9WmLBARNrEv7oQP","url":"https://open.spotify.com/track/4BsIoqc9WmLBARNrEv7oQP","cover":"1d5b7ceb2b","streams":2647,"rank":71},{"n":69,"title":"Taisho","artists":"Kirah","ms":143385,"id":"3FBbRTXm3jORKGtSoOpAq6","url":"https://open.spotify.com/track/3FBbRTXm3jORKGtSoOpAq6","cover":"1d5b7ceb2b","streams":2647,"rank":72},{"n":60,"title":"Moncler & Cārrots","artists":"Kirah","ms":145908,"id":"14q4emEoc6bThS6cCEH18Z","url":"https://open.spotify.com/track/14q4emEoc6bThS6cCEH18Z","cover":"b5f4c0ccf2","streams":2287,"rank":73},{"n":67,"title":"Seven Heavens","artists":"Kirah","ms":154650,"id":"02K2bpJSd4AsMJmfviq529","url":"https://open.spotify.com/track/02K2bpJSd4AsMJmfviq529","cover":"1d5b7ceb2b","streams":2161,"rank":74},{"n":78,"title":"New Wave","artists":"Kirah, Fizzex","ms":198620,"id":"6z8iKWRVZWrT62waKcafln","url":"https://open.spotify.com/track/6z8iKWRVZWrT62waKcafln","cover":"8123104814","streams":2104,"rank":75},{"n":64,"title":"Movē","artists":"Kirah","ms":156264,"id":"4Z9TYM8Tx6nlejYBUjlWuY","url":"https://open.spotify.com/track/4Z9TYM8Tx6nlejYBUjlWuY","cover":"b5f4c0ccf2","streams":2033,"rank":76},{"n":61,"title":"Floōd My Wrist","artists":"Kirah","ms":137158,"id":"71FS8CG8lRThDd2SZCFPtD","url":"https://open.spotify.com/track/71FS8CG8lRThDd2SZCFPtD","cover":"b5f4c0ccf2","streams":1759,"rank":77},{"n":63,"title":"Diamōnd","artists":"Kirah","ms":152730,"id":"0vyRNCpTjeoE0jyfpb3Qa0","url":"https://open.spotify.com/track/0vyRNCpTjeoE0jyfpb3Qa0","cover":"b5f4c0ccf2","streams":1520,"rank":78},{"n":74,"title":"I'm on Go","artists":"Kirah","ms":183365,"id":"2RIEM6PTHjUeL4Rfu3vmus","url":"https://open.spotify.com/track/2RIEM6PTHjUeL4Rfu3vmus","cover":"d1e2fb0ae0","streams":1456,"rank":79},{"n":76,"title":"Feudāl Affāirs","artists":"Kirah","ms":133932,"id":"2UCyytw1e16RFjt1BKeWvp","url":"https://open.spotify.com/track/2UCyytw1e16RFjt1BKeWvp","cover":"d1e2fb0ae0","streams":1425,"rank":80},{"n":71,"title":"Matt Black","artists":"Kirah","ms":123479,"id":"5vsgsUEqh4fGGenE06kbxf","url":"https://open.spotify.com/track/5vsgsUEqh4fGGenE06kbxf","cover":"f80bdfefd0","streams":1400,"rank":81},{"n":65,"title":"Liēs","artists":"Kirah","ms":161004,"id":"3q7avPtDXd5YllUAzzo6jY","url":"https://open.spotify.com/track/3q7avPtDXd5YllUAzzo6jY","cover":"bd02955494","streams":1316,"rank":82},{"n":79,"title":"Gymnastics","artists":"Kirah","ms":128000,"id":"2Ov75MHnYlylf6EFzJHAlc","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","cover":"fa9d65e742","streams":1245,"rank":83,"credits":["REN"]},{"n":75,"title":"bck in my bag","artists":"Kirah","ms":128024,"id":"3fBXERlVGHwMl9m41JRaK2","url":"https://open.spotify.com/track/3fBXERlVGHwMl9m41JRaK2","cover":"a54bb2b2c3","streams":1061,"rank":84},{"n":10,"title":"TOXIC","artists":"SPACEBOYREN","ms":151181,"id":"68g6z0MBun8pSOIq0bnmGQ","url":"https://open.spotify.com/track/68g6z0MBun8pSOIq0bnmGQ","cover":"d20658e2f2","streams":null,"rank":85,"credits":["ANTI-WORLD"]},{"n":11,"title":"HEAVY METAL","artists":"SPACEBOYREN","ms":140487,"id":"6MSr7Sf2TH9G046SJdt53f","url":"https://open.spotify.com/track/6MSr7Sf2TH9G046SJdt53f","cover":"d20658e2f2","streams":null,"rank":86,"credits":["ANTI-WORLD"]},{"n":12,"title":"RARE","artists":"SPACEBOYREN","ms":129924,"id":"3s7XekQ667HIRcGC7UDjY2","url":"https://open.spotify.com/track/3s7XekQ667HIRcGC7UDjY2","cover":"d20658e2f2","streams":null,"rank":87,"credits":["REN","ANTI-WORLD"]},{"n":13,"title":"WILD FOR THE NIGHT","artists":"SPACEBOYREN","ms":97627,"id":"4TPhXa7juiEUN2BS6LOZAJ","url":"https://open.spotify.com/track/4TPhXa7juiEUN2BS6LOZAJ","cover":"d20658e2f2","streams":null,"rank":88,"credits":["ANTI-WORLD"]},{"n":14,"title":"DRACO","artists":"SPACEBOYREN, Jiyū","ms":184344,"id":"2QVCaadZ0Tdj5fUPfM8TYI","url":"https://open.spotify.com/track/2QVCaadZ0Tdj5fUPfM8TYI","cover":"d20658e2f2","streams":null,"rank":89,"credits":["REN"]},{"n":16,"title":"LOST","artists":"SPACEBOYREN","ms":140487,"id":"1uwZpDPWPJlX2iNa6nfPNc","url":"https://open.spotify.com/track/1uwZpDPWPJlX2iNa6nfPNc","cover":"d4bcac4ecf","streams":null,"rank":90,"credits":["REN"]},{"n":17,"title":"BLEED","artists":"SPACEBOYREN","ms":115488,"id":"7534bF2EFpBwpBuRGaPnrA","url":"https://open.spotify.com/track/7534bF2EFpBwpBuRGaPnrA","cover":"d20658e2f2","streams":null,"rank":91,"credits":["REN"]},{"n":83,"title":"gone","artists":"sgpwes","ms":130442,"id":"0CaoP4Pj1l1KqJTOaKt79G","url":"https://open.spotify.com/track/0CaoP4Pj1l1KqJTOaKt79G","cover":"870bf5f997","streams":null,"rank":92,"credits":["REN"]},{"n":91,"title":"Carplay","artists":"Wazo Dàveed, Jayybach","ms":117259,"id":"6KV7OWBBUCKap56emJjBAf","url":"https://open.spotify.com/track/6KV7OWBBUCKap56emJjBAf","cover":"b8618c3ac5","streams":null,"rank":93},{"n":93,"title":"VOS Y YO","artists":"Yagothia","ms":107990,"id":"4P4Et9kZYI5TOC5l93ttBr","url":"https://open.spotify.com/track/4P4Et9kZYI5TOC5l93ttBr","cover":"afdeab5b40","streams":null,"rank":94},{"n":95,"title":"LAS NUEVAS CRESTAS","artists":"Yagothia","ms":133110,"id":"7EaWGoKkxhbQmURhDxNJsY","url":"https://open.spotify.com/track/7EaWGoKkxhbQmURhDxNJsY","cover":"ad7179e497","streams":null,"rank":95},{"n":96,"title":"NO HAY GRAVEDAD","artists":"Yagothia","ms":155451,"id":"3M42YGPq6VGi1YW6bZaDhR","url":"https://open.spotify.com/track/3M42YGPq6VGi1YW6bZaDhR","cover":"ad7179e497","streams":null,"rank":96},{"n":97,"title":"PLAN A","artists":"Yagothia","ms":144014,"id":"3mQVwrJMvHy4UfQ9IbFS8b","url":"https://open.spotify.com/track/3mQVwrJMvHy4UfQ9IbFS8b","cover":"ad7179e497","streams":null,"rank":97},{"n":98,"title":"LO QUE SE SIENTE SUBIR","artists":"Yagothia","ms":108937,"id":"7uzovQjRizNgTcrWEOjf8G","url":"https://open.spotify.com/track/7uzovQjRizNgTcrWEOjf8G","cover":"afdeab5b40","streams":null,"rank":98},{"n":99,"title":"THORFIN","artists":"Yagothia","ms":125533,"id":"4BieMIpN8WrV0HzYTQGvfO","url":"https://open.spotify.com/track/4BieMIpN8WrV0HzYTQGvfO","cover":"afdeab5b40","streams":null,"rank":99},{"n":100,"title":"JOSE DE SAN MARTIN","artists":"Yagothia","ms":122326,"id":"0D8ADNsWukzEObm0KEJnvj","url":"https://open.spotify.com/track/0D8ADNsWukzEObm0KEJnvj","cover":"ad7179e497","streams":null,"rank":100}],"creditsNote":"credits = producers per Genius (read 2026-11-29) or confirmed by NRGY. \"ANTI-WORLD\" = the collective's own Genius credit. sample = VURK is credited through a sample of scars."}</script>
-<script type="application/json" id="mem-data">{"checkedOn":"2026-11-29","collective":{"name":"ANTI-WORLD","links":{"genius":"https://genius.com/artists/Antiworld-producer"},"placements":[{"id":"6fWOTTSvjpyLbV9ZlvXukK","title":"AMG","artists":"narr","streams":1630629,"cover":"1cadc2f37a","url":"https://open.spotify.com/track/6fWOTTSvjpyLbV9ZlvXukK","with":[],"sample":false},{"id":"75IE0XqHVd5zNBlaczDebZ","title":"TWO TWINS","artists":"narr","streams":619354,"cover":"7eddb12d2f","url":"https://open.spotify.com/track/75IE0XqHVd5zNBlaczDebZ","with":[],"sample":false},{"id":"1I2Kcr4OEjVk2rHCJUJrsh","title":"BODY 3","artists":"narr","streams":249497,"cover":"f00d29eec1","url":"https://open.spotify.com/track/1I2Kcr4OEjVk2rHCJUJrsh","with":[],"sample":false},{"id":"7uKqbgySqga1AyFVrbSxlY","title":"WHO I AM","artists":"narr","streams":62205,"cover":"ac257a501b","url":"https://open.spotify.com/track/7uKqbgySqga1AyFVrbSxlY","with":[],"sample":false},{"id":"216kQEt8Mu8rWvvpARjZre","title":"LONESELF","artists":"narr","streams":55346,"cover":"02bf4ef818","url":"https://open.spotify.com/track/216kQEt8Mu8rWvvpARjZre","with":[],"sample":false},{"id":"5jheklPLfBC3mMIqbl1JFa","title":"REAL MUSIC","artists":"narr","streams":52443,"cover":"f99f312ac5","url":"https://open.spotify.com/track/5jheklPLfBC3mMIqbl1JFa","with":[],"sample":false},{"id":"3PlaQigXnDivJBKyfFmrdW","title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XT","XM"],"sample":false},{"id":"4XlPi5NBvRwIU7hByYP1Al","title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["XM","REN"],"sample":false},{"id":"6SyywGcTmpT3svR7L1PsAf","title":"MICHAEL JACKSON","artists":"narr","streams":21771,"cover":"697458b972","url":"https://open.spotify.com/track/6SyywGcTmpT3svR7L1PsAf","with":[],"sample":false},{"id":"2zdJPuXMV6yxBhDsrnUFnA","title":"DRUG MUSIC","artists":"narr","streams":13746,"cover":"5b198cd376","url":"https://open.spotify.com/track/2zdJPuXMV6yxBhDsrnUFnA","with":[],"sample":false}],"streams":2771945,"placementsTotal":16},"members":{"NRGY":{"status":"HATER","aka":["+NRGY"],"links":{"genius":"https://genius.com/artists/Nrgy","instagram":"https://www.instagram.com/morenrgy/"},"placements":[{"id":"4m3yfgefRJSoaTV4OwSbyB","title":"SWAGGER","artists":"Trippie Redd","streams":3203765,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","with":[],"sample":false},{"id":"79L0VrpOpCCx9bG1pmiNaF","title":"Brick Brick","artists":"Rich Amiri","streams":1766397,"cover":"07031e0f12","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","with":[],"sample":false},{"id":"79yCfCe4MaK8SYfQCKvYu1","title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["XM","RP"],"sample":false},{"id":"1dJyDz9gfFZs7gmddwHz9h","title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","streams":129007,"cover":"bb5da7ac65","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","with":[],"sample":false}],"streams":5256759,"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Homixide Gang","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS"},{"artist":"Homixide Gang","title":"Madness","by":["NRGY","XT"],"status":"unreleased","project":"MADNESS"},{"artist":"Homixide Gang","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"placementsTotal":4},"XT":{"status":"NOWHENIMHERE","aka":["TEENX"],"links":{"genius":"https://genius.com/artists/Teenx-producer"},"placements":[{"id":"5Im4O6Wmr10UVJIG7DLYgP","title":"Baīl","artists":"Kirah","streams":57552,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["SHRUVADUB"],"sample":false},{"id":"5f0cjBoEFdH2OI06bd5rS1","title":"WAR","artists":"narr","streams":43699,"cover":"4b1e0d3223","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","with":[],"sample":false},{"id":"3PlaQigXnDivJBKyfFmrdW","title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XM","ANTI-WORLD"],"sample":false},{"id":"2smMkfPr1v54OphnF7y9kg","title":"OXALA","artists":"Yagothia","streams":3205,"cover":"ad7179e497","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","with":[],"sample":false}],"streams":137507,"unreleased":[{"artist":"Homixide Gang","title":"Madness","by":["NRGY","XT"],"status":"unreleased","project":"MADNESS"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"placementsTotal":4},"RP":{"status":"MAKEREELSPLZ","aka":["rprpxrprp"],"links":{"genius":"https://genius.com/artists/Rprpxrprp"},"placements":[{"id":"6A3xphI0vic4KbqiNz5C05","title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","streams":3380148,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","with":[],"sample":false},{"id":"2EDlfcExDTRJsgS2Z3MYwz","title":"BODY","artists":"narr","streams":3253653,"cover":"dbbfea3683","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","with":[],"sample":false},{"id":"3E0CxJms3T61oUmfz2vNyj","title":"Project Lyfestyle","artists":"gorn","streams":2716441,"cover":"6a4a42cdca","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","with":[],"sample":false},{"id":"1rmWAXHrqqNeUuO0uXKeRe","title":"x","artists":"narr","streams":2429725,"cover":"310377d617","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","with":[],"sample":false},{"id":"6Mc4m9n85KBD5VtsRXuJ2m","title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","streams":601902,"cover":"1a30f613b0","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","with":[],"sample":false},{"id":"6TPVxFmbjj7UQb0jTyg0IW","title":"BACKUP","artists":"IMG, TYHUNDRD","streams":437387,"cover":"df2e7ff4ad","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","with":[],"sample":false},{"id":"79yCfCe4MaK8SYfQCKvYu1","title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["NRGY","XM"],"sample":false}],"streams":12976846,"unreleased":[{"artist":"Homixide Gang","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS"},{"artist":"NAV","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"}],"placementsTotal":7},"XM":{"status":"no jodas onyl","aka":["XMANPROD"],"links":{"genius":"https://genius.com/artists/Xmanprod"},"placements":[{"id":"0sWvJfbrPqRz8qxDF9Kkvx","title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","streams":515409,"cover":"677207cf9a","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","with":[],"sample":false},{"id":"79yCfCe4MaK8SYfQCKvYu1","title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["NRGY","RP"],"sample":false},{"id":"7D4fpQC32OZK3xo3NWqqmH","title":"SCREAM","artists":"narr","streams":70717,"cover":"492c6fdec6","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","with":[],"sample":false},{"id":"3PlaQigXnDivJBKyfFmrdW","title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XT","ANTI-WORLD"],"sample":false},{"id":"4XlPi5NBvRwIU7hByYP1Al","title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["REN","ANTI-WORLD"],"sample":false}],"streams":799423,"unreleased":[],"placementsTotal":5},"SHRUVADUB":{"status":"#GOATAURA","aka":["SHRUV"],"links":{"genius":"https://genius.com/artists/Shruvadub"},"placements":[{"id":"5Im4O6Wmr10UVJIG7DLYgP","title":"Baīl","artists":"Kirah","streams":57552,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["XT"],"sample":false}],"streams":57552,"unreleased":[{"artist":"NAV","title":null,"by":["SHRUVADUB"],"status":"unreleased"}],"placementsTotal":1},"GHOUL":{"status":"CHORIZOAURA","aka":[],"links":{},"placements":[],"streams":0,"unreleased":[],"placementsTotal":0},"VURK":{"status":"VURKITO","aka":["1VURK"],"links":{"genius":"https://genius.com/artists/Vurk","instagram":"https://www.instagram.com/1vurk/"},"placements":[{"id":"0ENO8Pu1riZdUdYEErLA8z","title":"scars","artists":"Novulent","streams":228379939,"cover":"36adb97cda","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","with":[],"sample":false},{"id":"6dIIwvSCxyixY2y9vJmyVg","title":"Monochromatic","artists":"$uicideboy$","streams":52840452,"cover":"4ec87f2255","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","with":[],"sample":true}],"streams":281220391,"unreleased":[{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"}],"placementsTotal":2},"REN":{"status":"renito del patio","aka":["SPACEBOYREN"],"links":{"genius":"https://genius.com/artists/Spaceboyren","instagram":"https://www.instagram.com/spaceboyren/"},"placements":[{"id":"215zwx7TdjSmsxmDZQmYg9","title":"HIT THE TARGET","artists":"KA$HDAMI","streams":25180,"cover":"240c0f754b","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","with":[],"sample":false},{"id":"4XlPi5NBvRwIU7hByYP1Al","title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["XM","ANTI-WORLD"],"sample":false},{"id":"4QwYGjLZFJWGN1RsP70eWG","title":"Believe It","artists":"Kirah","streams":8856,"cover":"4adfe0265e","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","with":[],"sample":false},{"id":"10vFZFAdq4mybb0yy9oV6f","title":"BIEBER","artists":"narr","streams":5779,"cover":"a242c6fdf1","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","with":[],"sample":false},{"id":"61y52QIKEMsFVEFb9VPaqz","title":"Bow Wow","artists":"SPACEBOYREN, narr","streams":3546,"cover":"6002d40dde","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","with":[],"sample":false},{"id":"2Ov75MHnYlylf6EFzJHAlc","title":"Gymnastics","artists":"Kirah","streams":1245,"cover":"fa9d65e742","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","with":[],"sample":false},{"id":"3s7XekQ667HIRcGC7UDjY2","title":"RARE","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/3s7XekQ667HIRcGC7UDjY2","with":["ANTI-WORLD"],"sample":false},{"id":"2QVCaadZ0Tdj5fUPfM8TYI","title":"DRACO","artists":"SPACEBOYREN, Jiyū","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/2QVCaadZ0Tdj5fUPfM8TYI","with":[],"sample":false},{"id":"1uwZpDPWPJlX2iNa6nfPNc","title":"LOST","artists":"SPACEBOYREN","streams":null,"cover":"d4bcac4ecf","url":"https://open.spotify.com/track/1uwZpDPWPJlX2iNa6nfPNc","with":[],"sample":false},{"id":"7534bF2EFpBwpBuRGaPnrA","title":"BLEED","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/7534bF2EFpBwpBuRGaPnrA","with":[],"sample":false}],"streams":67262,"unreleased":[{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"}],"placementsTotal":11},"ATH":{"status":"ATHUNUS","aka":[],"links":{},"placements":[],"streams":0,"unreleased":[],"placementsTotal":0}},"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"},{"artist":"Homixide Gang","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS"},{"artist":"Homixide Gang","title":"Madness","by":["NRGY","XT"],"status":"unreleased","project":"MADNESS"},{"artist":"Homixide Gang","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"NAV","title":null,"by":["RP"],"status":"unreleased"},{"artist":"NAV","title":null,"by":["SHRUVADUB"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"rules":"Profiles show only credited tracks that are in the AN‡IWORLD playlist, sorted by streams, 10 max. Unreleased/leaked are listed apart and never in the playlist. Links only where they exist."}</script>
+<script type="application/json" id="pl-data">{"name":"AN‡IWORLD","owner":"XT","url":"https://open.spotify.com/playlist/2ydcMSHMaOwKKCTMKLcDpD","streamsCheckedOn":"2026-11-29","highlights":{"latest":"1dJyDz9gfFZs7gmddwHz9h","mostStreamed":"0ENO8Pu1riZdUdYEErLA8z"},"tracks":[{"n":7,"title":"scars","artists":"Novulent","ms":95002,"id":"0ENO8Pu1riZdUdYEErLA8z","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","cover":"36adb97cda","streams":228379939,"rank":1,"credits":["VURK"]},{"n":6,"title":"Monochromatic","artists":"$uicideboy$","ms":137601,"id":"6dIIwvSCxyixY2y9vJmyVg","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","cover":"4ec87f2255","streams":52840452,"rank":2,"credits":["VURK"]},{"n":89,"title":"Even Angels Cry","artists":"PETROS","ms":118235,"id":"1pvCpLYXBn713dHe7cjZVO","url":"https://open.spotify.com/track/1pvCpLYXBn713dHe7cjZVO","cover":"9dcc783c66","streams":3712093,"rank":3},{"n":4,"title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","ms":191059,"id":"6A3xphI0vic4KbqiNz5C05","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","cover":"5a57f71ad1","streams":3380148,"rank":4,"credits":["RP"]},{"n":20,"title":"BODY","artists":"narr","ms":96293,"id":"2EDlfcExDTRJsgS2Z3MYwz","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","cover":"dbbfea3683","streams":3253653,"rank":5,"credits":["RP"]},{"n":3,"title":"SWAGGER","artists":"Trippie Redd","ms":154736,"id":"4m3yfgefRJSoaTV4OwSbyB","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","cover":"5a57f71ad1","streams":3203765,"rank":6,"credits":["NRGY"]},{"n":9,"title":"Project Lyfestyle","artists":"gorn","ms":156865,"id":"3E0CxJms3T61oUmfz2vNyj","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","cover":"6a4a42cdca","streams":2716441,"rank":7,"credits":["RP"]},{"n":35,"title":"x","artists":"narr","ms":101786,"id":"1rmWAXHrqqNeUuO0uXKeRe","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","cover":"310377d617","streams":2429725,"rank":8,"credits":["RP"]},{"n":8,"title":"Brick Brick","artists":"Rich Amiri","ms":130612,"id":"79L0VrpOpCCx9bG1pmiNaF","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","cover":"07031e0f12","streams":1766397,"rank":9,"credits":["NRGY"]},{"n":21,"title":"AMG","artists":"narr","ms":112082,"id":"6fWOTTSvjpyLbV9ZlvXukK","url":"https://open.spotify.com/track/6fWOTTSvjpyLbV9ZlvXukK","cover":"1cadc2f37a","streams":1630629,"rank":10,"credits":["ANTI-WORLD"]},{"n":36,"title":"TWO TWINS","artists":"narr","ms":108715,"id":"75IE0XqHVd5zNBlaczDebZ","url":"https://open.spotify.com/track/75IE0XqHVd5zNBlaczDebZ","cover":"7eddb12d2f","streams":619354,"rank":11,"credits":["ANTI-WORLD"]},{"n":2,"title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","ms":231724,"id":"6Mc4m9n85KBD5VtsRXuJ2m","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","cover":"1a30f613b0","streams":601902,"rank":12,"credits":["RP"]},{"n":86,"title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","ms":115302,"id":"0sWvJfbrPqRz8qxDF9Kkvx","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","cover":"677207cf9a","streams":515409,"rank":13,"credits":["XM"]},{"n":85,"title":"BACKUP","artists":"IMG, TYHUNDRD","ms":61998,"id":"6TPVxFmbjj7UQb0jTyg0IW","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","cover":"df2e7ff4ad","streams":437387,"rank":14,"credits":["RP"]},{"n":90,"title":"Calling From God","artists":"PETROS","ms":148213,"id":"7qh52vYvleLxeLfKJCiYOl","url":"https://open.spotify.com/track/7qh52vYvleLxeLfKJCiYOl","cover":"094babde33","streams":417779,"rank":15},{"n":42,"title":"BIG BODY","artists":"narr","ms":116331,"id":"5K6Ya1NsUCSH23gsZ0ODit","url":"https://open.spotify.com/track/5K6Ya1NsUCSH23gsZ0ODit","cover":"5101ea771a","streams":364974,"rank":16},{"n":41,"title":"IM BETTER","artists":"narr","ms":219498,"id":"4yM5lJRchBGAq5znNb4Iyi","url":"https://open.spotify.com/track/4yM5lJRchBGAq5znNb4Iyi","cover":"cccc066dce","streams":337067,"rank":17},{"n":46,"title":"MICHAEL MYERS","artists":"narr","ms":108413,"id":"5VETIi5CUEyuEkrjg7kWrV","url":"https://open.spotify.com/track/5VETIi5CUEyuEkrjg7kWrV","cover":"52eef68e31","streams":277388,"rank":18},{"n":48,"title":"BODY 3","artists":"narr","ms":97732,"id":"1I2Kcr4OEjVk2rHCJUJrsh","url":"https://open.spotify.com/track/1I2Kcr4OEjVk2rHCJUJrsh","cover":"f00d29eec1","streams":249497,"rank":19,"credits":["ANTI-WORLD"]},{"n":51,"title":"BODY 2","artists":"narr","ms":139342,"id":"2us0j4MPnKmsafUsapy7fK","url":"https://open.spotify.com/track/2us0j4MPnKmsafUsapy7fK","cover":"b644a0abbf","streams":192772,"rank":20},{"n":43,"title":"BIG BODY 2","artists":"narr","ms":87399,"id":"7qldDtspSEmyHNTJnM1Zju","url":"https://open.spotify.com/track/7qldDtspSEmyHNTJnM1Zju","cover":"f2df681784","streams":186521,"rank":21},{"n":29,"title":"IM A FUCKING STAR","artists":"narr","ms":144240,"id":"79yCfCe4MaK8SYfQCKvYu1","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","cover":"00cc54684c","streams":157590,"rank":22,"credits":["NRGY","RP"]},{"n":1,"title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","ms":176520,"id":"1dJyDz9gfFZs7gmddwHz9h","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","cover":"bb5da7ac65","streams":129007,"rank":23,"credits":["NRGY"]},{"n":25,"title":"MVP","artists":"narr, xtsy*","ms":147932,"id":"5TpIRIm4kuEWNW3LIRJ640","url":"https://open.spotify.com/track/5TpIRIm4kuEWNW3LIRJ640","cover":"00cc54684c","streams":95365,"rank":24},{"n":32,"title":"100 DEGREES","artists":"narr","ms":130031,"id":"0N4vCHgzsENxZ8eEw8TCj9","url":"https://open.spotify.com/track/0N4vCHgzsENxZ8eEw8TCj9","cover":"697458b972","streams":88292,"rank":25},{"n":45,"title":"AURA","artists":"narr","ms":142454,"id":"5RIioAkYE8VXoZW1OhqD8z","url":"https://open.spotify.com/track/5RIioAkYE8VXoZW1OhqD8z","cover":"f42e22d40f","streams":82208,"rank":26},{"n":40,"title":"AMG 2","artists":"narr","ms":115308,"id":"64iwh01AQMVw9kd90EoVUX","url":"https://open.spotify.com/track/64iwh01AQMVw9kd90EoVUX","cover":"0dad060c36","streams":76129,"rank":27},{"n":54,"title":"SCREAM","artists":"narr","ms":123412,"id":"7D4fpQC32OZK3xo3NWqqmH","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","cover":"492c6fdec6","streams":70717,"rank":28,"credits":["XM"]},{"n":44,"title":"DINNAH","artists":"narr","ms":108321,"id":"4TDEMYTe9HzTeoTuiAkuj5","url":"https://open.spotify.com/track/4TDEMYTe9HzTeoTuiAkuj5","cover":"54f42eac22","streams":68802,"rank":29},{"n":88,"title":"MADNESS","artists":"LiL Flash$","ms":154550,"id":"4Ls2BjwRhHrpSZc0boaUyE","url":"https://open.spotify.com/track/4Ls2BjwRhHrpSZc0boaUyE","cover":"d93544550b","streams":65311,"rank":30,"credits":["XT"]},{"n":23,"title":"WHO I AM","artists":"narr","ms":210023,"id":"7uKqbgySqga1AyFVrbSxlY","url":"https://open.spotify.com/track/7uKqbgySqga1AyFVrbSxlY","cover":"ac257a501b","streams":62205,"rank":31,"credits":["ANTI-WORLD"]},{"n":58,"title":"Baīl","artists":"Kirah","ms":204702,"id":"5Im4O6Wmr10UVJIG7DLYgP","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","cover":"b5f4c0ccf2","streams":57552,"rank":32,"credits":["XT","SHRUVADUB"]},{"n":82,"title":"BAĪL","artists":"Kirah","ms":204702,"id":"4hqQ6kl1S3smZjriaY0Mhf","url":"https://open.spotify.com/track/4hqQ6kl1S3smZjriaY0Mhf","cover":"f2a96f1dc5","streams":57552,"rank":33,"credits":["XT","SHRUVADUB"]},{"n":47,"title":"LONESELF","artists":"narr","ms":138321,"id":"216kQEt8Mu8rWvvpARjZre","url":"https://open.spotify.com/track/216kQEt8Mu8rWvvpARjZre","cover":"02bf4ef818","streams":55346,"rank":34,"credits":["ANTI-WORLD"]},{"n":50,"title":"KURT COBAIN","artists":"narr","ms":200016,"id":"1uHskeK2Dw81appqKfA19O","url":"https://open.spotify.com/track/1uHskeK2Dw81appqKfA19O","cover":"0b3ddaf0b3","streams":54065,"rank":35},{"n":38,"title":"BODY 4","artists":"narr","ms":96918,"id":"672x1W5QyvDxydC5Tt1YoV","url":"https://open.spotify.com/track/672x1W5QyvDxydC5Tt1YoV","cover":"86e2243a11","streams":52658,"rank":36},{"n":49,"title":"REAL MUSIC","artists":"narr","ms":187755,"id":"5jheklPLfBC3mMIqbl1JFa","url":"https://open.spotify.com/track/5jheklPLfBC3mMIqbl1JFa","cover":"f99f312ac5","streams":52443,"rank":37,"credits":["ANTI-WORLD"]},{"n":26,"title":"MAXXXINE","artists":"narr","ms":133490,"id":"2r0Mbgzn5tE73jHVOpMQ70","url":"https://open.spotify.com/track/2r0Mbgzn5tE73jHVOpMQ70","cover":"00cc54684c","streams":50328,"rank":38},{"n":27,"title":"DRIVHER","artists":"narr","ms":155014,"id":"2lONZnQYVUll7Lz4SoLtfD","url":"https://open.spotify.com/track/2lONZnQYVUll7Lz4SoLtfD","cover":"706cbde86b","streams":49285,"rank":39},{"n":37,"title":"GTFO","artists":"narr","ms":113056,"id":"7FGf31yTATV3xtLRbozhSV","url":"https://open.spotify.com/track/7FGf31yTATV3xtLRbozhSV","cover":"86e2243a11","streams":46956,"rank":40},{"n":53,"title":"RAP","artists":"narr","ms":192074,"id":"0Q9Llluox4j1tarMTy3FYP","url":"https://open.spotify.com/track/0Q9Llluox4j1tarMTy3FYP","cover":"8b3e34c525","streams":46396,"rank":41},{"n":39,"title":"WAR","artists":"narr","ms":149999,"id":"5f0cjBoEFdH2OI06bd5rS1","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","cover":"4b1e0d3223","streams":43699,"rank":42,"credits":["XT"]},{"n":24,"title":"OLD DAYS","artists":"narr","ms":121671,"id":"07Z081SVF3k7xRQ1fQZBzJ","url":"https://open.spotify.com/track/07Z081SVF3k7xRQ1fQZBzJ","cover":"706cbde86b","streams":40603,"rank":43},{"n":31,"title":"HELL YEAH","artists":"narr","ms":123064,"id":"4EjGtVWqeTEFCUOcHtfJ1T","url":"https://open.spotify.com/track/4EjGtVWqeTEFCUOcHtfJ1T","cover":"697458b972","streams":33181,"rank":44},{"n":28,"title":"4LIFE","artists":"narr","ms":145007,"id":"3PlaQigXnDivJBKyfFmrdW","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","cover":"00cc54684c","streams":33051,"rank":45,"credits":["XT","XM","ANTI-WORLD"]},{"n":84,"title":"HIT THE TARGET","artists":"KA$HDAMI","ms":95425,"id":"215zwx7TdjSmsxmDZQmYg9","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","cover":"240c0f754b","streams":25180,"rank":46,"credits":["REN"]},{"n":34,"title":"BEEN A MINUTE","artists":"narr","ms":185039,"id":"5AcYsAi26CitqEO3DYovNA","url":"https://open.spotify.com/track/5AcYsAi26CitqEO3DYovNA","cover":"697458b972","streams":24556,"rank":47},{"n":30,"title":"EVERMORE","artists":"narr","ms":176191,"id":"4XlPi5NBvRwIU7hByYP1Al","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","cover":"706cbde86b","streams":22656,"rank":48,"credits":["XM","REN","ANTI-WORLD"]},{"n":33,"title":"MICHAEL JACKSON","artists":"narr","ms":139782,"id":"6SyywGcTmpT3svR7L1PsAf","url":"https://open.spotify.com/track/6SyywGcTmpT3svR7L1PsAf","cover":"697458b972","streams":21771,"rank":49,"credits":["ANTI-WORLD"]},{"n":55,"title":"King Crōw","artists":"Kirah","ms":174118,"id":"0TPGhaTXoyxd2EEjcnRcf4","url":"https://open.spotify.com/track/0TPGhaTXoyxd2EEjcnRcf4","cover":"83fd002c09","streams":17326,"rank":50},{"n":5,"title":"ON THE WAY","artists":"SSGKobe","ms":130425,"id":"4AbiqzIFSGu6sn9hifRRlp","url":"https://open.spotify.com/track/4AbiqzIFSGu6sn9hifRRlp","cover":"b74caf369b","streams":15127,"rank":51},{"n":73,"title":"Maybach","artists":"Kirah","ms":123575,"id":"7huWuiZofe6V3pAVowHxhv","url":"https://open.spotify.com/track/7huWuiZofe6V3pAVowHxhv","cover":"a18a3f33d3","streams":14063,"rank":52},{"n":52,"title":"DRUG MUSIC","artists":"narr","ms":164629,"id":"2zdJPuXMV6yxBhDsrnUFnA","url":"https://open.spotify.com/track/2zdJPuXMV6yxBhDsrnUFnA","cover":"5b198cd376","streams":13746,"rank":53,"credits":["ANTI-WORLD"]},{"n":59,"title":"Londōn Jumpin","artists":"Kirah","ms":173687,"id":"1r4vxXZunDxnW8YtLJNMCM","url":"https://open.spotify.com/track/1r4vxXZunDxnW8YtLJNMCM","cover":"b5f4c0ccf2","streams":9437,"rank":54},{"n":77,"title":"Believe It","artists":"Kirah","ms":109620,"id":"4QwYGjLZFJWGN1RsP70eWG","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","cover":"4adfe0265e","streams":8856,"rank":55,"credits":["REN"]},{"n":81,"title":"Sky","artists":"Kirah","ms":154838,"id":"4v6YqsLkkS4yF51Mrs4lGh","url":"https://open.spotify.com/track/4v6YqsLkkS4yF51Mrs4lGh","cover":"37c707803b","streams":8255,"rank":56},{"n":80,"title":"Geeked","artists":"Kirah","ms":159921,"id":"78ZAbNNeR8q0svGme1m4Km","url":"https://open.spotify.com/track/78ZAbNNeR8q0svGme1m4Km","cover":"7edd104143","streams":8228,"rank":57},{"n":70,"title":"Slide","artists":"Kirah","ms":149383,"id":"5Op2gZHxGnoaN7eU6AEWO9","url":"https://open.spotify.com/track/5Op2gZHxGnoaN7eU6AEWO9","cover":"60b6066399","streams":7220,"rank":58},{"n":72,"title":"Slide","artists":"Kirah","ms":149383,"id":"6mcsaMLaka7R9z4Ce88U7A","url":"https://open.spotify.com/track/6mcsaMLaka7R9z4Ce88U7A","cover":"610f8b8f19","streams":7220,"rank":59},{"n":62,"title":"Divinē","artists":"Kirah","ms":177163,"id":"4ULe0Um8duI1TFChPpOczd","url":"https://open.spotify.com/track/4ULe0Um8duI1TFChPpOczd","cover":"bd02955494","streams":6567,"rank":60},{"n":68,"title":"Parked Outside","artists":"Kirah, Narr","ms":146818,"id":"2SvTiRTNT4yhBFTnFbXnj5","url":"https://open.spotify.com/track/2SvTiRTNT4yhBFTnFbXnj5","cover":"1d5b7ceb2b","streams":6004,"rank":61,"credits":["ANTI-WORLD"]},{"n":22,"title":"BIEBER","artists":"narr","ms":146144,"id":"10vFZFAdq4mybb0yy9oV6f","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","cover":"a242c6fdf1","streams":5779,"rank":62,"credits":["REN"]},{"n":15,"title":"FRANKENSTEIN","artists":"SPACEBOYREN, narr","ms":192000,"id":"3NUyr6C8GFdX17BL0fWkfq","url":"https://open.spotify.com/track/3NUyr6C8GFdX17BL0fWkfq","cover":"d20658e2f2","streams":5243,"rank":63,"credits":["ANTI-WORLD"]},{"n":87,"title":"SCREAM","artists":"billi0n","ms":98716,"id":"50MLAR18f8r18fkuKsfRi5","url":"https://open.spotify.com/track/50MLAR18f8r18fkuKsfRi5","cover":"137c1ef13e","streams":5120,"rank":64},{"n":57,"title":"Orchestrā Madness","artists":"Kirah","ms":131899,"id":"19YdDOAfxIlpX5cZwmadyf","url":"https://open.spotify.com/track/19YdDOAfxIlpX5cZwmadyf","cover":"b5f4c0ccf2","streams":4422,"rank":65},{"n":19,"title":"ON PURPOSE","artists":"SPACEBOYREN, narr","ms":145655,"id":"1YyFdrtYGKupg07c4LLrjf","url":"https://open.spotify.com/track/1YyFdrtYGKupg07c4LLrjf","cover":"ca4a827f74","streams":3608,"rank":66},{"n":18,"title":"Bow Wow","artists":"SPACEBOYREN, narr","ms":192004,"id":"61y52QIKEMsFVEFb9VPaqz","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","cover":"6002d40dde","streams":3546,"rank":67,"credits":["REN"]},{"n":94,"title":"OXALA","artists":"Yagothia","ms":144009,"id":"2smMkfPr1v54OphnF7y9kg","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","cover":"ad7179e497","streams":3205,"rank":68,"credits":["XT"]},{"n":56,"title":"Ōrigin","artists":"Kirah","ms":126062,"id":"57SsTj5NQ53m8KzyFfk5RZ","url":"https://open.spotify.com/track/57SsTj5NQ53m8KzyFfk5RZ","cover":"bd02955494","streams":3040,"rank":69},{"n":92,"title":"8-0","artists":"Xrarestboy","ms":158720,"id":"6pelFbgEnwaPBShrI5xyvU","url":"https://open.spotify.com/track/6pelFbgEnwaPBShrI5xyvU","cover":"1f610bda37","streams":2710,"rank":70},{"n":66,"title":"Anti Liyf","artists":"Kirah","ms":120134,"id":"4BsIoqc9WmLBARNrEv7oQP","url":"https://open.spotify.com/track/4BsIoqc9WmLBARNrEv7oQP","cover":"1d5b7ceb2b","streams":2647,"rank":71},{"n":69,"title":"Taisho","artists":"Kirah","ms":143385,"id":"3FBbRTXm3jORKGtSoOpAq6","url":"https://open.spotify.com/track/3FBbRTXm3jORKGtSoOpAq6","cover":"1d5b7ceb2b","streams":2647,"rank":72},{"n":60,"title":"Moncler & Cārrots","artists":"Kirah","ms":145908,"id":"14q4emEoc6bThS6cCEH18Z","url":"https://open.spotify.com/track/14q4emEoc6bThS6cCEH18Z","cover":"b5f4c0ccf2","streams":2287,"rank":73},{"n":67,"title":"Seven Heavens","artists":"Kirah","ms":154650,"id":"02K2bpJSd4AsMJmfviq529","url":"https://open.spotify.com/track/02K2bpJSd4AsMJmfviq529","cover":"1d5b7ceb2b","streams":2161,"rank":74},{"n":78,"title":"New Wave","artists":"Kirah, Fizzex","ms":198620,"id":"6z8iKWRVZWrT62waKcafln","url":"https://open.spotify.com/track/6z8iKWRVZWrT62waKcafln","cover":"8123104814","streams":2104,"rank":75},{"n":64,"title":"Movē","artists":"Kirah","ms":156264,"id":"4Z9TYM8Tx6nlejYBUjlWuY","url":"https://open.spotify.com/track/4Z9TYM8Tx6nlejYBUjlWuY","cover":"b5f4c0ccf2","streams":2033,"rank":76},{"n":61,"title":"Floōd My Wrist","artists":"Kirah","ms":137158,"id":"71FS8CG8lRThDd2SZCFPtD","url":"https://open.spotify.com/track/71FS8CG8lRThDd2SZCFPtD","cover":"b5f4c0ccf2","streams":1759,"rank":77},{"n":63,"title":"Diamōnd","artists":"Kirah","ms":152730,"id":"0vyRNCpTjeoE0jyfpb3Qa0","url":"https://open.spotify.com/track/0vyRNCpTjeoE0jyfpb3Qa0","cover":"b5f4c0ccf2","streams":1520,"rank":78},{"n":74,"title":"I'm on Go","artists":"Kirah","ms":183365,"id":"2RIEM6PTHjUeL4Rfu3vmus","url":"https://open.spotify.com/track/2RIEM6PTHjUeL4Rfu3vmus","cover":"d1e2fb0ae0","streams":1456,"rank":79},{"n":76,"title":"Feudāl Affāirs","artists":"Kirah","ms":133932,"id":"2UCyytw1e16RFjt1BKeWvp","url":"https://open.spotify.com/track/2UCyytw1e16RFjt1BKeWvp","cover":"d1e2fb0ae0","streams":1425,"rank":80},{"n":71,"title":"Matt Black","artists":"Kirah","ms":123479,"id":"5vsgsUEqh4fGGenE06kbxf","url":"https://open.spotify.com/track/5vsgsUEqh4fGGenE06kbxf","cover":"f80bdfefd0","streams":1400,"rank":81},{"n":65,"title":"Liēs","artists":"Kirah","ms":161004,"id":"3q7avPtDXd5YllUAzzo6jY","url":"https://open.spotify.com/track/3q7avPtDXd5YllUAzzo6jY","cover":"bd02955494","streams":1316,"rank":82},{"n":79,"title":"Gymnastics","artists":"Kirah","ms":128000,"id":"2Ov75MHnYlylf6EFzJHAlc","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","cover":"fa9d65e742","streams":1245,"rank":83,"credits":["REN"]},{"n":75,"title":"bck in my bag","artists":"Kirah","ms":128024,"id":"3fBXERlVGHwMl9m41JRaK2","url":"https://open.spotify.com/track/3fBXERlVGHwMl9m41JRaK2","cover":"a54bb2b2c3","streams":1061,"rank":84},{"n":10,"title":"TOXIC","artists":"SPACEBOYREN","ms":151181,"id":"68g6z0MBun8pSOIq0bnmGQ","url":"https://open.spotify.com/track/68g6z0MBun8pSOIq0bnmGQ","cover":"d20658e2f2","streams":null,"rank":85,"credits":["ANTI-WORLD"]},{"n":11,"title":"HEAVY METAL","artists":"SPACEBOYREN","ms":140487,"id":"6MSr7Sf2TH9G046SJdt53f","url":"https://open.spotify.com/track/6MSr7Sf2TH9G046SJdt53f","cover":"d20658e2f2","streams":null,"rank":86,"credits":["ANTI-WORLD"]},{"n":12,"title":"RARE","artists":"SPACEBOYREN","ms":129924,"id":"3s7XekQ667HIRcGC7UDjY2","url":"https://open.spotify.com/track/3s7XekQ667HIRcGC7UDjY2","cover":"d20658e2f2","streams":null,"rank":87,"credits":["REN","ANTI-WORLD"]},{"n":13,"title":"WILD FOR THE NIGHT","artists":"SPACEBOYREN","ms":97627,"id":"4TPhXa7juiEUN2BS6LOZAJ","url":"https://open.spotify.com/track/4TPhXa7juiEUN2BS6LOZAJ","cover":"d20658e2f2","streams":null,"rank":88,"credits":["ANTI-WORLD"]},{"n":14,"title":"DRACO","artists":"SPACEBOYREN, Jiyū","ms":184344,"id":"2QVCaadZ0Tdj5fUPfM8TYI","url":"https://open.spotify.com/track/2QVCaadZ0Tdj5fUPfM8TYI","cover":"d20658e2f2","streams":null,"rank":89,"credits":["REN"]},{"n":16,"title":"LOST","artists":"SPACEBOYREN","ms":140487,"id":"1uwZpDPWPJlX2iNa6nfPNc","url":"https://open.spotify.com/track/1uwZpDPWPJlX2iNa6nfPNc","cover":"d4bcac4ecf","streams":null,"rank":90,"credits":["REN"]},{"n":17,"title":"BLEED","artists":"SPACEBOYREN","ms":115488,"id":"7534bF2EFpBwpBuRGaPnrA","url":"https://open.spotify.com/track/7534bF2EFpBwpBuRGaPnrA","cover":"d20658e2f2","streams":null,"rank":91,"credits":["REN"]},{"n":83,"title":"gone","artists":"sgpwes","ms":130442,"id":"0CaoP4Pj1l1KqJTOaKt79G","url":"https://open.spotify.com/track/0CaoP4Pj1l1KqJTOaKt79G","cover":"870bf5f997","streams":null,"rank":92,"credits":["REN"]},{"n":91,"title":"Carplay","artists":"Wazo Dàveed, Jayybach","ms":117259,"id":"6KV7OWBBUCKap56emJjBAf","url":"https://open.spotify.com/track/6KV7OWBBUCKap56emJjBAf","cover":"b8618c3ac5","streams":null,"rank":93},{"n":93,"title":"VOS Y YO","artists":"Yagothia","ms":107990,"id":"4P4Et9kZYI5TOC5l93ttBr","url":"https://open.spotify.com/track/4P4Et9kZYI5TOC5l93ttBr","cover":"afdeab5b40","streams":null,"rank":94,"credits":["XT"]},{"n":95,"title":"LAS NUEVAS CRESTAS","artists":"Yagothia","ms":133110,"id":"7EaWGoKkxhbQmURhDxNJsY","url":"https://open.spotify.com/track/7EaWGoKkxhbQmURhDxNJsY","cover":"ad7179e497","streams":null,"rank":95,"credits":["XT"]},{"n":96,"title":"NO HAY GRAVEDAD","artists":"Yagothia","ms":155451,"id":"3M42YGPq6VGi1YW6bZaDhR","url":"https://open.spotify.com/track/3M42YGPq6VGi1YW6bZaDhR","cover":"ad7179e497","streams":null,"rank":96},{"n":97,"title":"PLAN A","artists":"Yagothia","ms":144014,"id":"3mQVwrJMvHy4UfQ9IbFS8b","url":"https://open.spotify.com/track/3mQVwrJMvHy4UfQ9IbFS8b","cover":"ad7179e497","streams":null,"rank":97,"credits":["XT"]},{"n":98,"title":"LO QUE SE SIENTE SUBIR","artists":"Yagothia","ms":108937,"id":"7uzovQjRizNgTcrWEOjf8G","url":"https://open.spotify.com/track/7uzovQjRizNgTcrWEOjf8G","cover":"afdeab5b40","streams":null,"rank":98,"credits":["XT"]},{"n":99,"title":"THORFIN","artists":"Yagothia","ms":125533,"id":"4BieMIpN8WrV0HzYTQGvfO","url":"https://open.spotify.com/track/4BieMIpN8WrV0HzYTQGvfO","cover":"afdeab5b40","streams":null,"rank":99,"credits":["XT"]},{"n":100,"title":"JOSE DE SAN MARTIN","artists":"Yagothia","ms":122326,"id":"0D8ADNsWukzEObm0KEJnvj","url":"https://open.spotify.com/track/0D8ADNsWukzEObm0KEJnvj","cover":"ad7179e497","streams":null,"rank":100,"credits":["XT"]}]}</script>
+<script type="application/json" id="mem-data">{"checkedOn":"2026-11-29","collective":{"name":"ANTI-WORLD","links":{"genius":"https://genius.com/artists/Antiworld-producer","instagram":"https://www.instagram.com/antiw0rld/"},"placements":[{"id":"6fWOTTSvjpyLbV9ZlvXukK","title":"AMG","artists":"narr","streams":1630629,"cover":"1cadc2f37a","url":"https://open.spotify.com/track/6fWOTTSvjpyLbV9ZlvXukK","with":[]},{"id":"75IE0XqHVd5zNBlaczDebZ","title":"TWO TWINS","artists":"narr","streams":619354,"cover":"7eddb12d2f","url":"https://open.spotify.com/track/75IE0XqHVd5zNBlaczDebZ","with":[]},{"id":"1I2Kcr4OEjVk2rHCJUJrsh","title":"BODY 3","artists":"narr","streams":249497,"cover":"f00d29eec1","url":"https://open.spotify.com/track/1I2Kcr4OEjVk2rHCJUJrsh","with":[]},{"id":"7uKqbgySqga1AyFVrbSxlY","title":"WHO I AM","artists":"narr","streams":62205,"cover":"ac257a501b","url":"https://open.spotify.com/track/7uKqbgySqga1AyFVrbSxlY","with":[]},{"id":"216kQEt8Mu8rWvvpARjZre","title":"LONESELF","artists":"narr","streams":55346,"cover":"02bf4ef818","url":"https://open.spotify.com/track/216kQEt8Mu8rWvvpARjZre","with":[]},{"id":"5jheklPLfBC3mMIqbl1JFa","title":"REAL MUSIC","artists":"narr","streams":52443,"cover":"f99f312ac5","url":"https://open.spotify.com/track/5jheklPLfBC3mMIqbl1JFa","with":[]},{"id":"3PlaQigXnDivJBKyfFmrdW","title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XT","XM"]},{"id":"4XlPi5NBvRwIU7hByYP1Al","title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["XM","REN"]},{"id":"6SyywGcTmpT3svR7L1PsAf","title":"MICHAEL JACKSON","artists":"narr","streams":21771,"cover":"697458b972","url":"https://open.spotify.com/track/6SyywGcTmpT3svR7L1PsAf","with":[]},{"id":"2zdJPuXMV6yxBhDsrnUFnA","title":"DRUG MUSIC","artists":"narr","streams":13746,"cover":"5b198cd376","url":"https://open.spotify.com/track/2zdJPuXMV6yxBhDsrnUFnA","with":[]}],"streams":2771945,"placementsTotal":16},"members":{"NRGY":{"status":"HATER","aka":["+NRGY"],"links":{"genius":"https://genius.com/artists/Nrgy","instagram":"https://www.instagram.com/morenrgy/"},"placements":[{"id":"4m3yfgefRJSoaTV4OwSbyB","title":"SWAGGER","artists":"Trippie Redd","streams":3203765,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","with":[]},{"id":"79L0VrpOpCCx9bG1pmiNaF","title":"Brick Brick","artists":"Rich Amiri","streams":1766397,"cover":"07031e0f12","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","with":[]},{"id":"79yCfCe4MaK8SYfQCKvYu1","title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["RP"]},{"id":"1dJyDz9gfFZs7gmddwHz9h","title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","streams":129007,"cover":"bb5da7ac65","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","with":[]}],"streams":5256759,"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Homixide Gang","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=uHaeWEEUlac"},{"artist":"Homixide Gang","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=_ol84SUjfSE"},{"artist":"Homixide Gang","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"placementsTotal":4},"XT":{"status":"NOWHENIMHERE","aka":["TEENX"],"links":{"genius":"https://genius.com/artists/Teenx-producer","instagram":"https://www.instagram.com/teenxishere/"},"placements":[{"id":"4Ls2BjwRhHrpSZc0boaUyE","title":"MADNESS","artists":"LiL Flash$","streams":65311,"cover":"d93544550b","url":"https://open.spotify.com/track/4Ls2BjwRhHrpSZc0boaUyE","with":[]},{"id":"5Im4O6Wmr10UVJIG7DLYgP","title":"Baīl","artists":"Kirah","streams":57552,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["SHRUVADUB"]},{"id":"5f0cjBoEFdH2OI06bd5rS1","title":"WAR","artists":"narr","streams":43699,"cover":"4b1e0d3223","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","with":[]},{"id":"3PlaQigXnDivJBKyfFmrdW","title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XM","ANTI-WORLD"]},{"id":"2smMkfPr1v54OphnF7y9kg","title":"OXALA","artists":"Yagothia","streams":3205,"cover":"ad7179e497","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","with":[]},{"id":"4P4Et9kZYI5TOC5l93ttBr","title":"VOS Y YO","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/4P4Et9kZYI5TOC5l93ttBr","with":[]},{"id":"7EaWGoKkxhbQmURhDxNJsY","title":"LAS NUEVAS CRESTAS","artists":"Yagothia","streams":null,"cover":"ad7179e497","url":"https://open.spotify.com/track/7EaWGoKkxhbQmURhDxNJsY","with":[]},{"id":"3mQVwrJMvHy4UfQ9IbFS8b","title":"PLAN A","artists":"Yagothia","streams":null,"cover":"ad7179e497","url":"https://open.spotify.com/track/3mQVwrJMvHy4UfQ9IbFS8b","with":[]},{"id":"7uzovQjRizNgTcrWEOjf8G","title":"LO QUE SE SIENTE SUBIR","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/7uzovQjRizNgTcrWEOjf8G","with":[]},{"id":"4BieMIpN8WrV0HzYTQGvfO","title":"THORFIN","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/4BieMIpN8WrV0HzYTQGvfO","with":[]}],"streams":202818,"unreleased":[{"artist":"Homixide Gang","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=_ol84SUjfSE"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"placementsTotal":11},"RP":{"status":"MAKEREELSPLZ","aka":["rprpxrprp"],"links":{"genius":"https://genius.com/artists/Rprpxrprp","instagram":"https://www.instagram.com/rprpxrprp____/"},"placements":[{"id":"6A3xphI0vic4KbqiNz5C05","title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","streams":3380148,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","with":[]},{"id":"2EDlfcExDTRJsgS2Z3MYwz","title":"BODY","artists":"narr","streams":3253653,"cover":"dbbfea3683","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","with":[]},{"id":"3E0CxJms3T61oUmfz2vNyj","title":"Project Lyfestyle","artists":"gorn","streams":2716441,"cover":"6a4a42cdca","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","with":[]},{"id":"1rmWAXHrqqNeUuO0uXKeRe","title":"x","artists":"narr","streams":2429725,"cover":"310377d617","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","with":[]},{"id":"6Mc4m9n85KBD5VtsRXuJ2m","title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","streams":601902,"cover":"1a30f613b0","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","with":[]},{"id":"6TPVxFmbjj7UQb0jTyg0IW","title":"BACKUP","artists":"IMG, TYHUNDRD","streams":437387,"cover":"df2e7ff4ad","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","with":[]},{"id":"79yCfCe4MaK8SYfQCKvYu1","title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["NRGY"]}],"streams":12976846,"unreleased":[{"artist":"Homixide Gang","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=uHaeWEEUlac"},{"artist":"NAV","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"}],"placementsTotal":7},"XM":{"status":"no jodas onyl","aka":["XMANPROD"],"links":{"genius":"https://genius.com/artists/Xmanprod","instagram":"https://www.instagram.com/here.is.no.light/"},"placements":[{"id":"0sWvJfbrPqRz8qxDF9Kkvx","title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","streams":515409,"cover":"677207cf9a","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","with":[]},{"id":"7D4fpQC32OZK3xo3NWqqmH","title":"SCREAM","artists":"narr","streams":70717,"cover":"492c6fdec6","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","with":[]},{"id":"3PlaQigXnDivJBKyfFmrdW","title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XT","ANTI-WORLD"]},{"id":"4XlPi5NBvRwIU7hByYP1Al","title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["REN","ANTI-WORLD"]}],"streams":641833,"unreleased":[],"placementsTotal":4},"SHRUVADUB":{"status":"#GOATAURA","aka":["SHRUV"],"links":{"genius":"https://genius.com/artists/Shruvadub","instagram":"https://www.instagram.com/shruvadub/"},"placements":[{"id":"5Im4O6Wmr10UVJIG7DLYgP","title":"Baīl","artists":"Kirah","streams":57552,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["XT"]}],"streams":57552,"unreleased":[{"artist":"NAV","title":null,"by":["SHRUVADUB"],"status":"unreleased"}],"placementsTotal":1},"GHOUL":{"status":"CHORIZOAURA","aka":[],"links":{"instagram":"https://www.instagram.com/ghoulit0/"},"placements":[],"streams":0,"unreleased":[],"placementsTotal":0},"VURK":{"status":"VURKITO","aka":["1VURK"],"links":{"genius":"https://genius.com/artists/Vurk","instagram":"https://www.instagram.com/1vurk/"},"placements":[{"id":"0ENO8Pu1riZdUdYEErLA8z","title":"scars","artists":"Novulent","streams":228379939,"cover":"36adb97cda","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","with":[]},{"id":"6dIIwvSCxyixY2y9vJmyVg","title":"Monochromatic","artists":"$uicideboy$","streams":52840452,"cover":"4ec87f2255","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","with":[]}],"streams":281220391,"unreleased":[{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"}],"placementsTotal":2},"REN":{"status":"renito del patio","aka":["SPACEBOYREN"],"links":{"genius":"https://genius.com/artists/Spaceboyren","instagram":"https://www.instagram.com/spaceboyren/"},"placements":[{"id":"215zwx7TdjSmsxmDZQmYg9","title":"HIT THE TARGET","artists":"KA$HDAMI","streams":25180,"cover":"240c0f754b","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","with":[]},{"id":"4XlPi5NBvRwIU7hByYP1Al","title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["XM","ANTI-WORLD"]},{"id":"4QwYGjLZFJWGN1RsP70eWG","title":"Believe It","artists":"Kirah","streams":8856,"cover":"4adfe0265e","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","with":[]},{"id":"10vFZFAdq4mybb0yy9oV6f","title":"BIEBER","artists":"narr","streams":5779,"cover":"a242c6fdf1","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","with":[]},{"id":"61y52QIKEMsFVEFb9VPaqz","title":"Bow Wow","artists":"SPACEBOYREN, narr","streams":3546,"cover":"6002d40dde","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","with":[]},{"id":"2Ov75MHnYlylf6EFzJHAlc","title":"Gymnastics","artists":"Kirah","streams":1245,"cover":"fa9d65e742","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","with":[]},{"id":"3s7XekQ667HIRcGC7UDjY2","title":"RARE","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/3s7XekQ667HIRcGC7UDjY2","with":["ANTI-WORLD"]},{"id":"2QVCaadZ0Tdj5fUPfM8TYI","title":"DRACO","artists":"SPACEBOYREN, Jiyū","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/2QVCaadZ0Tdj5fUPfM8TYI","with":[]},{"id":"1uwZpDPWPJlX2iNa6nfPNc","title":"LOST","artists":"SPACEBOYREN","streams":null,"cover":"d4bcac4ecf","url":"https://open.spotify.com/track/1uwZpDPWPJlX2iNa6nfPNc","with":[]},{"id":"7534bF2EFpBwpBuRGaPnrA","title":"BLEED","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/7534bF2EFpBwpBuRGaPnrA","with":[]}],"streams":67262,"unreleased":[{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"}],"placementsTotal":11},"ATH":{"status":"ATHUNUS","aka":[],"links":{"instagram":"https://www.instagram.com/prodbyath_/"},"placements":[],"streams":0,"unreleased":[],"placementsTotal":0}},"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"},{"artist":"Homixide Gang","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=uHaeWEEUlac"},{"artist":"Homixide Gang","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=_ol84SUjfSE"},{"artist":"Homixide Gang","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"NAV","title":null,"by":["RP"],"status":"unreleased"},{"artist":"NAV","title":null,"by":["SHRUVADUB"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"order":["VURK","RP","NRGY","XM","XT","REN","SHRUVADUB","GHOUL","ATH"],"rules":"Profiles: only credited tracks that are in the playlist, sorted by streams, 10 max, each with its own streams. Never show a placements count or a total-streams figure. Members are listed in m.order (most streamed first). Unreleased/leaked are apart, never in the playlist; leaked ones may have a listen link."}</script>
 <script>
 (() => {
 'use strict';
@@ -927,6 +974,9 @@ BEATS.forEach((b, i) => {
   b.peaks = v.map(x => .16 + .84 * Math.pow((x - mn) / ((mx - mn) || 1), 1.4));
 });
 const BI = Object.fromEntries(BEATS.map(b => [b.id, b.i]));
+/* first downbeat of each MP3 in seconds (ffmpeg silencedetect at -45 dB: the encoder's lead-in) */
+const OFF = { coke: .020, nether: .027, smoke2: .026, pragmatic: .025, sausage: .025, smontis: .024, lucid: .024, ayo: .025, rush: .026 };
+BEATS.forEach(b => { b.off = OFF[b.id] || 0; });
 const LICENSES = [
   { id: 'mp3', name: 'MP3 Lease', desc: 'Untagged MP3', price: 29 },
   { id: 'wav', name: 'WAV Lease', desc: 'Untagged WAV', price: 49 },
@@ -944,11 +994,15 @@ const TOP = TRACKS.find(t => t.id === PLD.highlights.mostStreamed);
 const credOf = t => Array.isArray(t.credits) ? t.credits : [];
 const CREDITED = TRACKS.filter(t => credOf(t).length);
 const prodTxt = t => credOf(t).length ? 'Prod. ' + credOf(t).join(' · ') : '';
-const prodPill = t => credOf(t).length ? `<span class="pill">${prodTxt(t)}</span>${t.sample ? '<span class="smp">sample</span>' : ''}` : '';
+const prodPill = t => credOf(t).length ? `<span class="pill">${prodTxt(t)}</span>` : '';
 /* members.json: status, AKA, real links only, top 10 playlist placements, credited streams, unreleased */
 const MD = JSON.parse($('#mem-data').textContent);
 const COLL = MD.collective || {};
 const UNREL = MD.unreleased || [];
+/* display order: most streamed first */
+const ORDER = Array.isArray(MD.order) ? MD.order : [];
+MEMBERS.sort((a, b) => { const x = ORDER.indexOf(a.id), y = ORDER.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+MEMBERS.forEach((m, i) => { m.sw = i % 6; m.i = i; });
 MEMBERS.forEach(m => {
   const d = (MD.members || {})[m.id] || {};
   if (d.status) m.st = d.status;
@@ -974,13 +1028,14 @@ const PALS = [
 const S = {
   view: 'hub', beat: 3, member: 'NRGY', sb: 3, pal: 'volt',
   cart: [], seen: {}, sort: 'streams', flt: 'all', q: '', offerOpen: -1,
-  vol: .9, muted: false
+  vol: .4, muted: false
 };
 (() => {
   const c = store.get('cart', []);
   if (Array.isArray(c)) S.cart = c.filter(x => x && BEATS[x.b] && LIC(x.l) && (x.l !== 'exc' || x.o > 0));
   const s = store.get('seen', {}); if (s && typeof s === 'object') S.seen = s;
-  const v = store.get('vol', .9); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
+  const v = store.get('volume', .4); if (typeof v === 'number') S.vol = clamp(v, 0, 1);
+  S.muted = store.get('muted', false) === true;
   const p = store.get('pal', 'volt'); if (PALS.some(x => x.k === p)) S.pal = p;
 })();
 
@@ -1002,6 +1057,7 @@ const I = {
   chr: sv('<path class="ico-s" d="M9.5 5.5L16 12l-6.5 6.5"/>'),
   out: sv('<path class="ico-s" d="M8 16L16.5 7.5M9 7.5h7.5V15"/>', 'go'),
   search: sv('<circle class="ico-s" cx="10.5" cy="10.5" r="6"/><path class="ico-s" d="M15 15l4.5 4.5"/>'),
+  lock: sv('<rect x="5" y="10.5" width="14" height="10.5" rx="2.4"/><path class="ico-s" d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>'),
   replay: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12a38 38 0 1 1-35.6 24.7" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M6 14l10 26 25-12z" fill="currentColor"/></svg>'
 };
 const GL = {
@@ -1146,24 +1202,24 @@ function plRow(t, o = {}) {
   const rk = S.sort === 'streams' ? t.rank : t.n;
   return `<li><a class="trw${S.sort === 'streams' && t.rank <= 3 ? ' top' : ''}" href="${t.url}" target="_blank" rel="noopener">
     <span class="rk dx num">${rk}</span>${cov(t)}
-    <span class="tt"><b>${esc(t.title)}</b><small>${esc(t.artists)}${credOf(t).length ? `<em class="pdm"> · ${prodTxt(t)}${t.sample ? ' · sample' : ''}</em>` : ''}</small></span>
+    <span class="tt"><b>${esc(t.title)}</b><small>${esc(t.artists)}${credOf(t).length ? `<em class="pdm"> · ${prodTxt(t)}</em>` : ''}</small></span>
     <span class="pd">${prodPill(t)}</span>
     <span class="sc num"><b class="sh">${esc(short(t.streams))}</b><b class="ex">${esc(exact(t.streams))}</b></span>
     <span class="du num">${fmt(t.ms / 1000)}</span>${I.out}</a></li>`;
 }
-/* a producer's own placement (members.json): exact streams, co-producers, sample */
+/* a producer's own placement (members.json): exact streams, co-producers */
 function memRow(x) {
   const w = (x.with || []).length ? ' · with ' + x.with.join(' · ') : '';
-  return `<li><a class="trw" href="${x.url}" target="_blank" rel="noopener">${cov(x)}<span class="tt"><b>${esc(x.title)}</b><small>${esc(x.artists)}${esc(w)}${x.sample ? ' · sample' : ''}</small></span><span class="sc num"><b>${esc(exact(x.streams))}</b></span>${I.out}</a></li>`;
+  return `<li><a class="trw" href="${x.url}" target="_blank" rel="noopener">${cov(x)}<span class="tt"><b>${esc(x.title)}</b><small>${esc(x.artists)}${esc(w)}</small></span><span class="sc num"><b>${esc(exact(x.streams))}</b></span>${I.out}</a></li>`;
 }
 const urEntry = (u, self) => {
   const who = self ? u.by.filter(x => x !== self) : u.by;
-  return `<span class="uen">${u.title ? `<b>${esc(u.title)}</b>` : ''}${u.project ? `<i>${esc(u.project)}</i>` : ''}${who.length ? `<span class="uby">${self ? '<span class="w">with</span>' : ''}${who.map(c => MEM[c] ? `<button type="button" class="ul" data-act="member" data-m="${c}">${c}</button>` : `<span class="ul">${esc(c)}</span>`).join('')}</span>` : ''}<span class="tag${u.status === 'leaked' ? ' lkd' : ''}">${u.status === 'leaked' ? 'Leaked' : 'Unreleased'}</span></span>`;
+  return `<span class="uen">${u.title ? `<b>${esc(u.title)}</b>` : ''}${u.project ? `<i>${esc(u.project)}</i>` : ''}${who.length ? `<span class="uby">${self ? '<span class="w">with</span>' : ''}${who.map(c => MEM[c] ? `<button type="button" class="ul" data-act="member" data-m="${c}">${c}</button>` : `<span class="ul">${esc(c)}</span>`).join('')}</span>` : ''}<span class="tag${u.status === 'leaked' ? ' lkd' : ''}">${u.status === 'leaked' ? 'Leaked' : 'Unreleased'}</span>${u.link ? `<a class="lsn" href="${esc(u.link)}" target="_blank" rel="noopener">Listen ↗</a>` : ''}</span>`;
 };
 const urList = (list, self, cls = '') => `<ul class="url ${cls}">${urGroups(list).map(g => `<li><b class="cx un">${esc(g.a)}</b><span class="ud">${g.l.map(u => urEntry(u, self)).join('')}</span></li>`).join('')}</ul>`;
 function urBlock() {
-  return `<section class="ur paint sw4 e" style="--i:3" aria-label="Unreleased"><span class="hsh spin" aria-hidden="true">${BURST(16, 38)}</span>
-    <div class="ur-h"><h2 class="h2 dx">Unreleased</h2><span class="eb num">${plural(UNREL.length, 'song')}</span></div>${urList(UNREL, null)}</section>`;
+  return `<section class="ur paint sw4 e" style="--i:1" aria-label="Unreleased"><span class="hsh spin" aria-hidden="true">${BURST(16, 38)}</span>
+    <div class="ur-h"><h2 class="h2 dx h2l">${I.lock}Unreleased</h2></div>${urList(UNREL, null)}</section>`;
 }
 function plList() {
   let L = S.sort === 'streams' ? TRACKS : BYN;
@@ -1183,8 +1239,8 @@ function rPlacements() {
   return `<div class="vs plc"><div class="in">
     <header class="vh e" style="--i:0"><h1 class="vt dx">Placements<span class="tsh lvp" aria-hidden="true"><span class="spin">${BURST(12, 34)}</span></span></h1>
       <div class="vm"><span class="st"><span class="eb">Tracks</span><b class="dx num">${TRACKS.length}</b></span><span class="st"><span class="eb">Streams</span><b class="dx num">${nf(TOTAL)}</b></span><a class="btn fill" href="${PL_URL}" target="_blank" rel="noopener">${SPOT}Open on Spotify</a></div></header>
-    <div class="hl2">${hlCard(LATEST, 'latest')}${hlCard(TOP, 'top')}</div>
     ${urBlock()}
+    <div class="hl2">${hlCard(LATEST, 'latest')}${hlCard(TOP, 'top')}</div>
     <div class="tools">
       <div class="seg" role="group" aria-label="Order"><button type="button" data-act="sort" data-v="streams" aria-pressed="true">Most streamed</button><button type="button" data-act="sort" data-v="playlist" aria-pressed="false">Playlist order</button></div>
       <div class="seg" role="group" aria-label="Filter"><button type="button" data-act="flt" data-v="all" aria-pressed="true">All<span class="c num">${TRACKS.length}</span></button><button type="button" data-act="flt" data-v="cr" aria-pressed="false">Credited<span class="c num">${CREDITED.length}</span></button></div>
@@ -1286,7 +1342,7 @@ function rStore() {
 function rProducers() {
   return `<div class="vs pro"><div class="in">
     <header class="vh e" style="--i:0"><h1 class="vt dx">Producers<span class="tsh lvp" aria-hidden="true"><span class="spin">${RINGSV}</span></span></h1><span class="vc dx num">${MEMBERS.length}</span></header>
-    <div class="pgrid">${MEMBERS.map((m, j) => `<button type="button" class="pc tint e" data-act="mstory" data-m="${m.id}" style="--i:${j + 1}" aria-label="${m.id} story">${ring(m.id)}<span class="pt"><b class="cx">${m.id}</b><small>${esc(m.st)}</small>${m.aka.length ? `<small class="aka">aka ${esc(m.aka.join(' · '))}</small>` : ''}</span>${m.plTotal ? `<span class="ps pill num">${plural(m.plTotal, 'placement')} · ${short(m.streams)}</span>` : ''}</button>`).join('')}</div>
+    <div class="pgrid">${MEMBERS.map((m, j) => `<button type="button" class="pc tint e" data-act="mstory" data-m="${m.id}" style="--i:${j + 1}" aria-label="${m.id} story">${ring(m.id)}<span class="pt"><b class="cx">${m.id}</b><small>${esc(m.st)}</small>${m.aka.length ? `<small class="aka">aka ${esc(m.aka.join(' · '))}</small>` : ''}</span></button>`).join('')}</div>
   </div></div>`;
 }
 function rMember() {
@@ -1300,9 +1356,8 @@ function rMember() {
       ${lk.length ? `<div class="links">${lk.map(k => lnk(k, m.links[k])).join('')}</div>` : ''}
     </div>
     <div class="mem-r vs">
-      ${m.plTotal ? `<div class="stats"><div class="tint"><span class="eb">Placements</span><b class="dx num">${m.plTotal}</b></div><div class="tint"><span class="eb">Streams</span><b class="dx num">${nf(m.streams)}</b></div></div>
-      <h2 class="h2 dx">Placements${m.plTotal > ps.length ? `<span class="h2s">Top ${ps.length}</span>` : ''}</h2><ol class="tl ex">${ps.map(memRow).join('')}</ol>` : ''}
-      ${m.unrel.length ? `<h2 class="h2 dx">Unreleased</h2>${urList(m.unrel, id, 'sm')}` : ''}
+      ${ps.length ? `<h2 class="h2 dx">Placements</h2><ol class="tl ex">${ps.map(memRow).join('')}</ol>` : ''}
+      ${m.unrel.length ? `<h2 class="h2 dx h2l">${I.lock}Unreleased</h2>${urList(m.unrel, id, 'sm')}` : ''}
       <h2 class="h2 dx">Beats</h2><ul class="bl">${bs.map(b => miniRow(b.i)).join('')}</ul>
     </div>
   </div>`;
@@ -1317,7 +1372,7 @@ function rAbout() {
       <div class="tint fp e" style="--i:3"><dt class="eb">Producers</dt><dd>${MEMBERS.map(m => chip(m.id)).join('')}</dd></div>
       <div class="tint e" style="--i:4"><dt class="eb">Placements</dt><dd class="dx num">${TRACKS.length}</dd></div>
       <div class="tint e" style="--i:5"><dt class="eb">Streams</dt><dd class="dx num">${nf(TOTAL)}</dd></div>
-      <div class="tint e" style="--i:6"><dt class="eb">Links</dt><dd><a class="btn fill" href="${PL_URL}" target="_blank" rel="noopener">${SPOT}Open on Spotify</a>${COLL.links && COLL.links.genius ? lnk('genius', COLL.links.genius, 'sm') : ''}</dd></div>
+      <div class="tint e" style="--i:6"><dt class="eb">Links</dt><dd><a class="btn fill" href="${PL_URL}" target="_blank" rel="noopener">${SPOT}Open on Spotify</a>${['genius', 'instagram'].filter(k => COLL.links && COLL.links[k]).map(k => lnk(k, COLL.links[k], 'sm')).join('')}</dd></div>
     </dl>
   </div></div>`;
 }
@@ -1375,32 +1430,73 @@ function back() {
   if (S.view !== 'hub') return go('hub');
 }
 
-/* ---------- audio ---------- */
-const A = new Audio();
-A.preload = 'metadata';
-A.volume = S.vol;
-const P = { b: -1, at: null };
-let AC = null, AN = null, FQ = null;
+/* ---------- audio ----------
+   Two decks, so one beat can hand over to the next with a short crossfade. A is the deck the site controls.
+   With Web Audio: deck -> deck gain (fades) -> analyser -> master gain (the one volume setting) -> speakers.
+   Without it: element.volume = volume × fade. */
+const DECKS = [new Audio(), new Audio()];
+DECKS.forEach(d => { d.preload = 'auto'; d._b = -1; d._at = null; d._fade = 1; });
+let A = DECKS[0];
+const otherDeck = () => (A === DECKS[0] ? DECKS[1] : DECKS[0]);
+const P = { b: -1 };
+const XF = 120; /* crossfade, ms */
+let AC = null, AN = null, FQ = null, MG = null;
+const DG = new Map();
+const outVol = () => (S.muted ? 0 : S.vol);
 function ensureCtx() {
   try {
     if (!AC) {
       const C = W.AudioContext || W.webkitAudioContext; if (!C) return;
       AC = new C();
-      const src = AC.createMediaElementSource(A);
+      MG = AC.createGain(); MG.gain.value = outVol();
       AN = AC.createAnalyser(); AN.fftSize = 128; AN.smoothingTimeConstant = .72;
-      src.connect(AN); AN.connect(AC.destination);
+      AN.connect(MG); MG.connect(AC.destination);
+      DECKS.forEach(d => { const g = AC.createGain(); g.gain.value = d._fade; AC.createMediaElementSource(d).connect(g); g.connect(AN); DG.set(d, g); d.volume = 1; });
       FQ = new Uint8Array(AN.frequencyBinCount);
     }
     if (AC.state === 'suspended' && AC.resume) AC.resume();
   } catch (e) { AN = null; }
 }
+function applyVol() {
+  if (MG && AC) { try { MG.gain.setTargetAtTime(outVol(), AC.currentTime, .02); } catch (e) { MG.gain.value = outVol(); } }
+  DECKS.forEach(d => { if (!DG.has(d)) d.volume = clamp(outVol() * d._fade, 0, 1); });
+}
+function setFade(d, v) {
+  clearInterval(d._fi); d._fade = v;
+  const g = DG.get(d);
+  if (g && AC) { try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(v, AC.currentTime); } catch (e) { g.gain.value = v; } }
+  else d.volume = clamp(outVol() * v, 0, 1);
+}
+function fadeTo(d, v, ms) {
+  const g = DG.get(d);
+  clearInterval(d._fi);
+  if (g && AC) { const t = AC.currentTime; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + ms / 1000); } catch (e) { g.gain.value = v; } d._fade = v; return; }
+  const from = d._fade, t0 = now();
+  d._fi = setInterval(() => { const k = clamp((now() - t0) / ms, 0, 1); d._fade = from + (v - from) * k; d.volume = clamp(outVol() * d._fade, 0, 1); if (k >= 1) clearInterval(d._fi); }, 16);
+}
+/* load beat i into deck d, parked at `at` seconds */
+function cue(d, i, at) {
+  if (d._b !== i) { d._b = i; d.src = BEATS[i].f; try { d.load(); } catch (e) {} }
+  d._at = at;
+  if (d.readyState >= 1) { try { d.currentTime = at; } catch (e) {} d._at = null; }
+}
 const dur = () => (A.duration && isFinite(A.duration)) ? A.duration : (BEATS[P.b] ? BEATS[P.b].d : 1);
 function start() { ensureCtx(); try { const pr = A.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
-function playBeat(i, o = {}) {
+/* Make beat i (from `at` seconds) the current deck; if a beat is playing, cross-fade into it. */
+function switchTo(i, at = 0, play = true) {
   if (!BEATS[i]) return;
-  if (P.b !== i) { P.b = i; P.at = o.at || null; A.src = BEATS[i].f; trackUI(); }
-  start(); updPz(); syncPlay();
+  ensureCtx();
+  const old = A, live = !old.paused, nd = live ? otherDeck() : old;
+  if (nd !== old) {
+    if (!nd.paused) nd.pause();
+    cue(nd, i, at); setFade(nd, 0);
+    A = nd;
+    fadeTo(old, 0, XF); setTimeout(() => { if (old !== A) old.pause(); }, XF + 40);
+    if (play) { start(); fadeTo(nd, 1, XF); }
+  } else { cue(nd, i, at); setFade(nd, 1); if (play) start(); }
+  P.b = i; trackUI(); updPz(); syncPlay();
 }
+function playBeat(i) { if (!BEATS[i]) return; if (P.b === i) { if (A.paused) start(); } else switchTo(i, 0); updPz(); syncPlay(); }
 function toggle() { if (P.b < 0) return playBeat(S.view === 'beat' ? S.beat : 0); if (A.paused) start(); else A.pause(); }
 function step(d) {
   const from = P.b < 0 ? 0 : P.b, n = (from + d + BEATS.length) % BEATS.length;
@@ -1408,15 +1504,16 @@ function step(d) {
   playBeat(n);
   if (follow) go('beat', { beat: n });
 }
-A.addEventListener('loadedmetadata', () => { if (P.at) { try { A.currentTime = A.duration * P.at; } catch (e) {} P.at = null; } });
-A.addEventListener('play', () => { syncPlay(); aLoop(); });
-A.addEventListener('pause', syncPlay);
-A.addEventListener('ended', () => { if (SG.on && SG.snd) { try { A.currentTime = 0; } catch (e) {} start(); } else step(1); });
-A.addEventListener('error', () => { if (P.b >= 0 && A.src) toast(`Couldn't load ${BEATS[P.b].t}`); });
+DECKS.forEach(d => {
+  d.addEventListener('loadedmetadata', () => { if (d._at != null) { try { d.currentTime = d._at; } catch (e) {} d._at = null; } });
+  d.addEventListener('play', () => { if (d === A) { syncPlay(); aLoop(); } });
+  d.addEventListener('pause', () => { if (d === A) syncPlay(); });
+  d.addEventListener('ended', () => { if (d === A && !SG.on) step(1); });
+  d.addEventListener('error', () => { if (d === A && P.b >= 0 && d.getAttribute('src')) toast(`Couldn't load ${BEATS[P.b].t}`); });
+});
 function trackUI() {
   const b = BEATS[P.b]; if (!b) return;
   $('#miArt').innerHTML = bcover(P.b, 'sm'); $('#miT').textContent = b.t; $('#miB').textContent = by(b);
-  setSw($('#miArt').firstChild, b.sw);
 }
 function syncPlay() {
   const on = !A.paused && P.b >= 0;
@@ -1460,8 +1557,18 @@ function viz(stop) {
   lvEl.forEach(e => e.style.setProperty('--lv', Math.pow(lv, 1.6).toFixed(3)));
 }
 function seekTo(f) { if (P.b < 0) return; try { A.currentTime = clamp(f, 0, 1) * dur(); } catch (e) {} prog(); }
-function setVol(v) { S.vol = clamp(v, 0, 1); S.muted = false; A.muted = false; A.volume = S.vol; store.set('vol', S.vol); volUI(); }
-function volUI() { const v = S.muted ? 0 : S.vol; $('#vol').value = Math.round(v * 100); $('#miMute').innerHTML = v ? I.spk.replace('i-on', '') : I.mute.replace('i-off', ''); $('#miMute').setAttribute('aria-label', S.muted ? 'Unmute' : 'Mute'); }
+/* one volume for the whole site: 40% by default, remembered */
+function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; store.set('volume', S.vol); store.set('muted', S.muted); applyVol(); volUI(); }
+function toggleMute() { S.muted = !S.muted; if (!S.muted && S.vol === 0) S.vol = .4; store.set('muted', S.muted); store.set('volume', S.vol); applyVol(); volUI(); }
+function volUI() {
+  const v = Math.round(S.vol * 100), shown = S.muted ? 0 : v;
+  ['#vol', '#stVol'].forEach(s => { const el = $(s); if (el) { el.value = shown; el.setAttribute('aria-valuetext', S.muted ? 'Muted' : v + '%'); } });
+  $('#miMute').innerHTML = S.muted ? I.mute.replace('i-off', '') : I.spk.replace('i-on', '');
+  $('#miMute').setAttribute('aria-label', S.muted ? 'Unmute' : 'Mute');
+  const sb = $('#stSnd'); sb.setAttribute('aria-label', S.muted ? 'Unmute' : 'Mute'); sb.setAttribute('aria-pressed', String(S.muted));
+  $('#story').classList.toggle('muted', S.muted);
+  const g = $('#gSnd'); if (g) g.innerHTML = (S.muted ? I.mute : I.spk).replace(/ class="i-o(n|ff)"/, '') + `<span>${S.muted ? 'Sound off' : `Sound on · ${v}%`}</span>`;
+}
 function dragSeek(el, e) {
   const goTo = ev => { const r = el.getBoundingClientRect(); if (r.width) seekTo((ev.clientX - r.left) / r.width); };
   goTo(e);
@@ -1515,14 +1622,18 @@ function openSheet() {
 }
 const closeSheet = () => { $('#sheet').hidden = true; };
 
-/* ---------- the story engine ---------- */
+/* ---------- the story engine ----------
+   Every screen lasts exactly 8 bars of its beat (8 × 4 × 60 / BPM) and starts on the beat's first downbeat
+   (b.off, measured with ffmpeg). With sound, the clock follows the deck's playback position, so the cut lands on
+   the bar line; if the audio never starts, the wall clock takes over after a short wait. Muted, the music keeps
+   running silently, so the timing stays the same. */
 const story = $('#story'), stStage = $('#stStage'), stBars = $('#stBars');
-const SG = { on: false, list: [], i: 0, el: 0, dur: 5000, paused: false, held: false, snd: false, kind: 'intro', end: null, node: null, last: 0, run: false, hp: false };
-const stDur = s => (SG.snd && s.beat != null) ? (s.bars || 4) * 4 * 60000 / BEATS[s.beat].bpm : s.dur;
+const SG = { on: false, list: [], i: -1, el: 0, dur: 13000, paused: false, held: false, snd: false, kind: 'intro', end: null, node: null, last: 0, run: false, hp: false, sync: false, wait: 0, aStart: 0 };
+const barMs = s => 240000 / BEATS[s.beat != null ? s.beat : 0].bpm;
 function stOpen(list, o = {}) {
   closePop(); closeSheet();
   SG.list = list; SG.kind = o.kind || 'intro'; SG.end = o.end || null;
-  SG.on = true; SG.paused = false; SG.held = false;
+  SG.on = true; SG.paused = false; SG.held = false; SG.snd = o.sound !== false; SG.i = -1;
   story.classList.remove('paused', 'held');
   stBars.innerHTML = list.map(() => '<i><b></b></i>').join('');
   $('#stWho').innerHTML = o.who || '<span>ANTI-WORLD</span>';
@@ -1531,21 +1642,30 @@ function stOpen(list, o = {}) {
   else { sk.innerHTML = I.x; sk.setAttribute('aria-label', 'Close the story'); }
   stStage.innerHTML = '';
   story.hidden = false; void story.offsetWidth; story.classList.add('open');
+  /* Stories open from a click: start the spare deck silently on the second screen's beat and park it, so
+     browsers that unlock audio element by element will let it play when the first eight bars are up. */
+  if (SG.snd && A.paused && list[1] && list[1].beat != null) {
+    ensureCtx();
+    const od = otherDeck(), nb = list[1].beat;
+    cue(od, nb, BEATS[nb].off); setFade(od, 0);
+    try { const pr = od.play(); if (pr && pr.then) pr.then(() => { if (od !== A) od.pause(); }).catch(() => {}); else if (od !== A) od.pause(); } catch (e) {}
+  }
   stShow(0, 1, true);
   SG.last = now();
   if (!SG.run) { SG.run = true; raf(stTick); }
-  stUI(); levelTarget();
+  stUI(); volUI(); levelTarget();
 }
-function stShow(i, dir = 1, instant = false, ox, oy) {
+function stShow(i, dir = 1, instant = false, ox, oy, natural = false) {
   i = clamp(i, 0, SG.list.length - 1);
+  const prevI = SG.i;
   SG.i = i; SG.el = 0;
-  const s = SG.list[i];
+  const s = SG.list[i], bar = barMs(s);
   const node = D.createElement('div');
   node.className = `sl paint sw${s.sw} sl-${s.k}`;
-  node.innerHTML = s.html();
+  node.innerHTML = s.html(bar);
   node.style.setProperty('--ox', ox != null ? ox + 'px' : dir < 0 ? '0%' : '100%');
   node.style.setProperty('--oy', oy != null ? oy + 'px' : '50%');
-  node.style.setProperty('--bt', (120 / BEATS[s.beat != null ? s.beat : 0].bpm).toFixed(3) + 's');
+  node.style.setProperty('--bt', (bar / 2000).toFixed(3) + 's');
   $$('.sl', stStage).forEach(o => { o.classList.add('old'); setTimeout(() => { if (o.parentNode && o.classList.contains('old')) o.remove(); }, 950); });
   stStage.appendChild(node);
   setSw(story, s.sw);
@@ -1556,30 +1676,51 @@ function stShow(i, dir = 1, instant = false, ox, oy) {
   SG.node = node;
   if (s.enter) s.enter(node);
   Array.from(stBars.children).forEach((b, j) => b.style.setProperty('--p', j < i ? '1' : '0'));
-  SG.dur = stDur(s);
-  if (SG.snd) stBeat();
+  SG.dur = 8 * bar;
+  stAudio(prevI, natural);
   stNpUI();
+}
+/* A new screen restarts its beat from the first downbeat with a crossfade. When the same beat simply carries on
+   into the next screen, it keeps playing: the next eight bars start exactly where the last ones ended. */
+function stAudio(prevI, natural) {
+  const s = SG.list[SG.i];
+  SG.sync = false; SG.wait = 0;
+  if (!SG.snd || s.beat == null) return;
+  const b = BEATS[s.beat], len = 8 * 240 / b.bpm, prev = SG.list[prevI];
+  const total = (A._b === s.beat && A.duration && isFinite(A.duration)) ? A.duration : b.d;
+  const carry = natural && prev && prev.beat === s.beat && A._b === s.beat && !A.paused && SG.aStart + 2 * len <= total;
+  if (carry) SG.aStart += len;
+  else { SG.aStart = b.off; switchTo(s.beat, b.off, !SG.paused && !SG.held); }
+  SG.sync = true;
+  const nx = SG.list[SG.i + 1], me = SG.i;
+  if (nx && nx.beat != null && nx.beat !== s.beat) setTimeout(() => { const od = otherDeck(); if (SG.on && SG.i === me && od.paused) cue(od, nx.beat, BEATS[nx.beat].off); }, 600);
 }
 function stTick(t) {
   if (!SG.on) { SG.run = false; return; }
   const dt = Math.min(80, Math.max(0, t - SG.last)); SG.last = t;
   const s = SG.list[SG.i];
-  if (!SG.paused && !SG.held && !D.hidden) SG.el += dt;
+  if (!SG.paused && !SG.held && !D.hidden) {
+    if (SG.sync) {
+      if (A._b === s.beat && !A.paused && A.readyState >= 2) { SG.el = Math.max(0, (A.currentTime - SG.aStart) * 1000); SG.wait = 0; }
+      else if ((SG.wait += dt) > 1800) SG.sync = false;
+    } else SG.el += dt;
+  }
+  if (s.stay && SG.el > SG.dur) SG.el = SG.dur;
   const p = clamp(SG.el / SG.dur, 0, 1), bar = stBars.children[SG.i];
   if (bar) bar.style.setProperty('--p', p.toFixed(4));
   if (s.tick) s.tick(SG.el, SG.dur, SG.node);
-  if (SG.el >= SG.dur && !s.stay) stNext();
+  if (SG.el >= SG.dur && !s.stay) stNext(null, true);
   raf(stTick);
 }
-function stNext(e) {
+function stNext(e, natural) {
   if (!SG.on) return;
-  if (SG.i < SG.list.length - 1) stShow(SG.i + 1, 1, false, e && e.clientX, e && e.clientY);
-  else if (SG.list[SG.i].stay) { SG.el = SG.dur; }
+  if (SG.i < SG.list.length - 1) stShow(SG.i + 1, 1, false, e && e.clientX, e && e.clientY, !!natural);
+  else if (SG.list[SG.i].stay) SG.el = SG.dur;
   else if (SG.end) SG.end();
 }
 function stPrev(e) { if (!SG.on) return; stShow(Math.max(0, SG.i - 1), -1, false, e && e.clientX, e && e.clientY); }
 function stClose() {
-  SG.on = false; SG.snd = false; SG.paused = false; SG.held = false;
+  SG.on = false; SG.snd = false; SG.sync = false; SG.paused = false; SG.held = false;
   story.classList.remove('open', 'paused', 'held', 'snd');
   setTimeout(() => { if (!SG.on) { story.hidden = true; stStage.innerHTML = ''; } }, 520);
   levelTarget(); syncPlay();
@@ -1590,27 +1731,15 @@ function stSkip() {
 }
 function stPauseToggle() {
   SG.paused = !SG.paused; story.classList.toggle('paused', SG.paused);
-  if (SG.snd) { if (SG.paused) A.pause(); else start(); }
+  if (SG.snd && P.b >= 0) { if (SG.paused) A.pause(); else start(); }
   stUI();
-}
-function stSound() {
-  SG.snd = !SG.snd;
-  if (SG.snd) stBeat(); else A.pause();
-  SG.dur = stDur(SG.list[SG.i]);
-  stUI();
-}
-function stBeat() {
-  const s = SG.list[SG.i]; if (!SG.snd || s.beat == null) return;
-  if (P.b !== s.beat) playBeat(s.beat, { at: .28 });
-  else if (A.paused && !SG.paused && !SG.held) start();
 }
 function stUI() {
   story.classList.toggle('snd', SG.snd);
-  $('#stSnd').setAttribute('aria-pressed', String(SG.snd)); $('#stSnd').setAttribute('aria-label', SG.snd ? 'Sound off' : 'Sound on');
   $('#stPause').setAttribute('aria-label', SG.paused ? 'Resume' : 'Pause');
   stNpUI();
 }
-function stNpUI() { const el = $('#stNp'); if (!el) return; el.innerHTML = SG.snd && P.b >= 0 ? `<span class="eqs" aria-hidden="true"><i></i><i></i><i></i></span><span>${BEATS[P.b].t} · ${by(BEATS[P.b])}</span>` : ''; }
+function stNpUI() { const el = $('#stNp'); if (!el) return; el.innerHTML = SG.on && SG.snd && P.b >= 0 ? `<span class="eqs" aria-hidden="true"><i></i><i></i><i></i></span><span>${BEATS[P.b].t} · ${by(BEATS[P.b])}</span>` : ''; }
 let hold = 0, downId = null;
 story.addEventListener('pointerdown', e => {
   if (!SG.on || (e.button != null && e.button > 0)) return;
@@ -1626,61 +1755,64 @@ const release = (e, tap) => {
 };
 story.addEventListener('pointerup', e => release(e, true));
 story.addEventListener('pointercancel', e => release(e, false));
-D.addEventListener('visibilitychange', () => { if (D.hidden && SG.on && SG.snd && !A.paused) { A.pause(); SG.hp = true; } else if (!D.hidden && SG.on && SG.hp) { SG.hp = false; if (!SG.paused) start(); } });
+D.addEventListener('visibilitychange', () => { if (D.hidden && SG.on && SG.snd && !A.paused) { A.pause(); SG.hp = true; } else if (!D.hidden && SG.on && SG.hp) { SG.hp = false; if (!SG.paused && !SG.held) start(); } });
 
-/* counters run on the story clock, so a held or paused story holds its numbers too */
+/* counters run on the story clock between two bar lines, so a held or paused story holds its numbers too */
 const ease = x => 1 - Math.pow(1 - clamp(x, 0, 1), 4);
-const counter = (delay, span) => (el, d, node) => { $$('[data-to]', node).forEach(c => { const to = +c.dataset.to, v = Math.round(to * ease((el - delay) / span)); if (c._v !== v) { c._v = v; c.textContent = nf(v); } }); };
+const counter = (b0, b1) => (el, d, node) => { const bar = d / 8; $$('[data-to]', node).forEach(c => { const to = +c.dataset.to, v = Math.round(to * ease((el - b0 * bar) / ((b1 - b0) * bar))); if (c._v !== v) { c._v = v; c.textContent = nf(v); } }); };
 const zero = node => $$('[data-to]', node).forEach(c => { c._v = 0; c.textContent = '0'; });
+const at = bar => k => Math.round(k * bar); /* delay of bar k, in ms */
 
 function introSlides() {
   const top5 = TRACKS.slice(0, 5);
   return [
-    { k: 'title', sw: 0, dur: 5200, beat: BI.coke, html: () => `
+    { k: 'title', sw: 0, beat: BI.coke, html: bar => { const B = at(bar); return `
       <div class="shapes">
-        <span class="sh a" style="--an:grow;--d:120;left:-12vmin;bottom:-26vmin;width:74vmin"><span class="lvp"><i class="disc bop"></i></span></span>
-        <span class="sh a" style="--an:pop;--d:420;right:-5vw;top:-7vh;width:38vmin;color:var(--a2)"><i class="spin">${BURST(14, 36)}</i></span>
-        <span class="sh a" style="--an:wipeX;--d:700;left:34vw;bottom:10vh;width:44vw;aspect-ratio:6;color:var(--fg)">${SQUIG}</span>
+        <span class="sh a" style="--an:grow;--d:${B(.25)};left:-12vmin;bottom:-26vmin;width:74vmin"><span class="lvp"><i class="disc bop"></i></span></span>
+        <span class="sh a" style="--an:pop;--d:${B(1)};right:-5vw;top:-7vh;width:38vmin;color:var(--a2)"><i class="spin">${BURST(14, 36)}</i></span>
+        <span class="sh a" style="--an:wipeX;--d:${B(3)};left:34vw;bottom:10vh;width:44vw;aspect-ratio:6;color:var(--fg)">${SQUIG}</span>
       </div>
       <div class="c c-title">
-        <p class="eb a" style="--d:900">Producer collective</p>
+        <p class="eb a" style="--d:${B(2)}">Producer collective</p>
         <h1 class="ttl" aria-label="ANTI-WORLD"><span class="ln" data-fit=".97" data-fh=".4" data-fg="t">${letters('ANTI-')}</span><span class="ln" data-fit=".97" data-fh=".4" data-fg="t">${letters('WORLD')}</span></h1>
-      </div>` },
-    { k: 'crew', sw: 4, dur: 8600, beat: BI.smontis, html: () => `
+      </div>`; } },
+    { k: 'crew', sw: 4, beat: BI.smontis, html: () => `
       ${MEMBERS.map((m, j) => `<div class="fl paint sw${m.sw}"><span class="fl-shp shp spin" style="${j % 2 ? 'left:-12vmin;bottom:-14vmin' : 'right:-10vmin;top:-12vmin'};position:absolute;width:44vmin;aspect-ratio:1;color:var(--a1)" aria-hidden="true">${j % 3 === 0 ? BURST(12, 34) : j % 3 === 1 ? RINGSV : BURST(20, 42)}</span><div class="fl-in"><b class="cx nm" data-fit=".92" data-fh=".56">${m.id}</b><span class="eb">${esc(m.st)}</span></div></div>`).join('')}
       <div class="c c-wall"><p class="eb">${MEMBERS.length} producers</p><div class="wall">${MEMBERS.map((m, j) => `<div class="wc" style="--i:${j}"><span class="wr">${av(m.id, 'xs')}<small>${esc(m.st)}</small></span><b class="cx" data-fit="1" data-fh=".12">${m.id}</b></div>`).join('')}</div></div>`,
       enter: node => { node._k = -1; },
+      /* one name every half bar, then the wall for the last bars */
       tick: (el, d, node) => {
-        const A0 = d * .62, k = el < A0 ? Math.floor(el / (A0 / MEMBERS.length)) : MEMBERS.length;
+        const half = d / 16, k = Math.min(MEMBERS.length, Math.floor(el / half));
         if (node._k === k) return; node._k = k;
         $$('.fl', node).forEach((f, j) => f.classList.toggle('on', j === k));
         node.classList.toggle('settle', k >= MEMBERS.length);
         if (SG.node === node) setSw(story, k < MEMBERS.length ? MEMBERS[k].sw : 4);
       } },
-    { k: 'count', sw: 5, dur: 5600, beat: BI.sausage, html: () => {
+    { k: 'count', sw: 5, beat: BI.sausage, html: bar => {
+      const B = at(bar);
       const rows = [0, 1, 2, 3, 4].map(r => { const t = TRACKS.slice(r * 20, r * 20 + 20), imgs = t.map(x => `<img src="covers/${x.cover}.webp" alt="" decoding="async">`).join(''); return `<div class="cwr" style="--dur:${70 + r * 9}s">${imgs}${imgs}</div>`; }).join('');
       return `<div class="cw" aria-hidden="true">${rows}</div>
-      <div class="c c-count"><div class="blk paint sw5 a" style="--an:pop;--d:250"><span class="sh dsc" aria-hidden="true"><i class="disc bop" style="background:var(--a1)"></i></span><b class="dx big num" data-fit=".92" data-fh=".3">${TRACKS.length}</b><span class="dx sub">Placements</span></div></div>`; } },
-    { k: 'streams', sw: 1, dur: 6400, beat: BI.lucid, html: () => `
+      <div class="c c-count"><div class="blk paint sw5 a" style="--an:pop;--d:${B(1)}"><span class="sh dsc" aria-hidden="true"><i class="disc bop" style="background:var(--a1)"></i></span><b class="dx big num" data-fit=".92" data-fh=".3">${TRACKS.length}</b><span class="dx sub a" style="--d:${B(2)}">Placements</span></div></div>`; } },
+    { k: 'streams', sw: 1, beat: BI.lucid, html: bar => { const B = at(bar); return `
       <div class="shapes"><span class="rg"></span><span class="rg"></span><span class="rg"></span><div class="eqb">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k};--h0:${(.1 + (k * 37 % 11) / 40).toFixed(2)};--h1:${(.5 + (k * 53 % 9) / 18).toFixed(2)}"></i>`).join('')}</div></div>
       <div class="c c-streams">
-        <p class="eb a" style="--d:150">Total streams</p>
-        <b class="dx ctr num a" style="--d:250" data-fit=".98" data-fh=".3" data-to="${TOTAL}">${nf(TOTAL)}</b>
-        <p class="cap a" style="--d:600">${TRACKS.length} placements · As of Nov 29, 2026</p>
-      </div>`, enter: zero, tick: counter(450, 3200) },
-    { k: 'top1', sw: 3, dur: 7000, beat: BI.nether, html: () => hitSlide(TOP, 'Most streamed', false), enter: zero, tick: counter(1100, 1800) },
-    { k: 'latest', sw: 2, dur: 6600, beat: BI.pragmatic, html: () => hitSlide(LATEST, 'Latest placement', true), enter: zero, tick: counter(1100, 1500) },
-    { k: 'top5', sw: 0, dur: 7600, beat: BI.ayo, html: () => `
+        <p class="eb a" style="--d:${B(.5)}">Total streams</p>
+        <b class="dx ctr num a" style="--d:${B(1)}" data-fit=".98" data-fh=".3" data-to="${TOTAL}">${nf(TOTAL)}</b>
+        <p class="cap a" style="--d:${B(5)}">${TRACKS.length} placements · As of Nov 29, 2026</p>
+      </div>`; }, enter: zero, tick: counter(1, 5) },
+    { k: 'top1', sw: 3, beat: BI.nether, html: bar => hitSlide(TOP, 'Most streamed', false, bar), enter: zero, tick: counter(2, 4) },
+    { k: 'latest', sw: 2, beat: BI.pragmatic, html: bar => hitSlide(LATEST, 'Latest placement', true, bar), enter: zero, tick: counter(2, 4) },
+    { k: 'top5', sw: 0, beat: BI.ayo, html: bar => { const B = at(bar); return `
       <div class="c c-top5">
-        <h2 class="dx hd a" style="--d:100">Top 5</h2>
-        <ol class="t5">${top5.map((t, j) => `<li class="a" style="--an:slideR;--d:${380 + j * 170}"><span class="dx n5 num">${j + 1}</span>${cov(t)}<span class="t5t"><b>${esc(t.title)}</b><small>${esc(t.artists)}${prodTxt(t) ? ' · ' + prodTxt(t) : ''}${t.sample ? ' · sample' : ''}</small></span><span class="dx s5 num">${short(t.streams)}</span></li>`).join('')}</ol>
-      </div>` },
-    { k: 'unrel', sw: 4, dur: 7600, beat: BI.smoke2, html: () => `
-      <div class="shapes"><span class="sh a" style="--an:pop;--d:200;left:-10vmin;top:-12vmin;width:44vmin;color:var(--a1)"><i class="spin">${BURST(18, 40)}</i></span><span class="sh a" style="--an:grow;--d:400;right:-14vmin;bottom:-18vmin;width:52vmin"><span class="lvp"><i class="disc bop" style="background:var(--a2)"></i></span></span></div>
-      <div class="c c-unrel"><p class="eb a" style="--d:120">Unreleased</p>${urWall(UNREL, null)}</div>` },
-    { k: 'recap', sw: 'B', dur: 9000, beat: BI.rush, stay: true, html: () => `
+        <h2 class="dx hd a" style="--d:${B(.25)}">Top 5</h2>
+        <ol class="t5">${top5.map((t, j) => `<li class="a" style="--an:slideR;--d:${B(j + 1)}"><span class="dx n5 num">${j + 1}</span>${cov(t)}<span class="t5t"><b>${esc(t.title)}</b><small>${esc(t.artists)}${prodTxt(t) ? ' · ' + prodTxt(t) : ''}</small></span><span class="dx s5 num">${short(t.streams)}</span></li>`).join('')}</ol>
+      </div>`; } },
+    { k: 'unrel', sw: 4, beat: BI.smoke2, html: bar => { const B = at(bar); return `
+      <div class="shapes"><span class="sh a" style="--an:pop;--d:${B(.5)};left:-10vmin;top:-12vmin;width:44vmin;color:var(--a1)"><i class="spin">${BURST(18, 40)}</i></span><span class="sh a" style="--an:grow;--d:${B(.25)};right:-14vmin;bottom:-18vmin;width:52vmin"><span class="lvp"><i class="disc bop" style="background:var(--a2)"></i></span></span></div>
+      <div class="c c-unrel"><p class="eb a" style="--d:${B(.25)}">${I.lock}Unreleased</p>${urWall(UNREL, null, bar)}</div>`; } },
+    { k: 'recap', sw: 'B', beat: BI.rush, stay: true, html: bar => { const B = at(bar); return `
       <div class="c c-recap">
-        <div class="rcard paint sw4 a" style="--an:cardUp;--d:150">
+        <div class="rcard paint sw4 a" style="--an:cardUp;--d:${B(.25)}">
           <div class="rc-art paint sw0">
             <span class="sh" style="right:-14%;top:-18%;width:70%" aria-hidden="true"><i class="spin">${BURST(14, 36)}</i></span>
             <span class="sh" style="left:-10%;top:24%;width:34%;color:var(--a2)" aria-hidden="true"><i class="disc bop" style="background:var(--a2)"></i></span>
@@ -1690,70 +1822,72 @@ function introSlides() {
           <div class="rc-in">
             <div class="rc-col"><p class="eb">Producers</p><ol>${MEMBERS.map(m => `<li>${m.id}</li>`).join('')}</ol></div>
             <div class="rc-col"><p class="eb">Top placements</p><ol>${top5.map((t, j) => `<li><i class="num">${j + 1}</i>${esc(t.title)}</li>`).join('')}</ol></div>
-            <div class="rc-ur"><p class="eb">Unreleased</p><b>${UR_ARTISTS.map(esc).join(' · ')}</b></div>
+            <div class="rc-ur"><p class="eb">${I.lock}Unreleased</p><b>${UR_ARTISTS.map(esc).join(' · ')}</b></div>
             <div class="rc-sts"><div class="rc-st"><p class="eb">Streams</p><b class="dx num">${nf(TOTAL)}</b></div><div class="rc-st"><p class="eb">Placements</p><b class="dx num">${TRACKS.length}</b></div></div>
           </div>
         </div>
-        <div class="rc-cta a" style="--d:700"><button type="button" class="cta" data-act="enter">Enter${I.chr}</button><button type="button" class="cta o" data-act="replay">${I.prev}Replay</button></div>
-      </div>` }
+        <div class="rc-cta a" style="--d:${B(2)}"><button type="button" class="cta" data-act="enter">Enter${I.chr}</button><button type="button" class="cta o" data-act="replay">${I.prev}Replay</button></div>
+      </div>`; } }
   ];
 }
-function hitSlide(t, label, rev) {
-  const [main, sub] = splitTitle(t.title);
+function hitSlide(t, label, rev, bar) {
+  const [main, sub] = splitTitle(t.title), B = at(bar);
   return `<div class="c c-hit${rev ? ' rev' : ''}">
-    <div class="hc-w a" style="--an:pop;--d:150"><span class="hc-b" aria-hidden="true"><i class="spin${rev ? ' r' : ''}" style="display:block;width:100%;height:100%">${BURST(rev ? 20 : 12, rev ? 42 : 34)}</i></span>${cov(t, 'hc')}</div>
+    <div class="hc-w a" style="--an:pop;--d:${B(.25)}"><span class="hc-b" aria-hidden="true"><i class="spin${rev ? ' r' : ''}" style="display:block;width:100%;height:100%">${BURST(rev ? 20 : 12, rev ? 42 : 34)}</i></span>${cov(t, 'hc')}</div>
     <div class="hc-t">
-      <p class="eb a" style="--d:300">${label}</p>
-      <b class="dx ht a" style="--d:420" data-fit="1" data-fh=".24">${esc(main)}</b>
-      ${sub ? `<p class="sub a" style="--d:520">${esc(sub)}</p>` : ''}
-      <p class="ar a" style="--d:600">${esc(t.artists)}</p>
-      <p class="big a" style="--d:800"><b class="dx num" data-to="${t.streams}">${exact(t.streams)}</b><span>streams</span></p>
-      <p class="row a" style="--d:1000">${credOf(t).map(c => `<span class="pill">Prod. ${esc(c)}</span>`).join('')}${t.sample ? '<span class="smp">sample</span>' : ''}<a class="pill o" href="${t.url}" target="_blank" rel="noopener">${SPOT}Spotify</a></p>
+      <p class="eb a" style="--d:${B(.5)}">${label}</p>
+      <b class="dx ht a" style="--d:${B(1)}" data-fit="1" data-fh=".24">${esc(main)}</b>
+      ${sub ? `<p class="sub a" style="--d:${B(1.25)}">${esc(sub)}</p>` : ''}
+      <p class="ar a" style="--d:${B(1.5)}">${esc(t.artists)}</p>
+      <p class="big a" style="--d:${B(2)}"><b class="dx num" data-to="${t.streams}">${exact(t.streams)}</b><span>streams</span></p>
+      <p class="row a" style="--d:${B(4)}">${credOf(t).map(c => `<span class="pill">Prod. ${esc(c)}</span>`).join('')}<a class="pill o" href="${t.url}" target="_blank" rel="noopener">${SPOT}Spotify</a></p>
     </div>
   </div>`;
 }
-function memberSlides(id) {
-  const m = MEM[id], s0 = m.sw, ps = m.pl, bs = beatsOf(id);
-  const list = [
-    { k: 'mname', dur: 4400, html: () => `
-      <div class="shapes"><span class="sh a" style="--an:pop;--d:200;right:-8vmin;bottom:-10vmin;width:46vmin;color:var(--a2)"><i class="spin">${BURST(16, 40)}</i></span></div>
-      <div class="c c-mname"><span class="a" style="--an:pop;--d:120">${ring(id)}</span><b class="cx nm a" style="--d:320" data-fit=".9" data-fh=".2">${id}</b><p class="eb a" style="--d:480">Producer</p>${m.aka.length ? `<p class="aka a" style="--d:560">aka ${esc(m.aka.join(' · '))}</p>` : ''}</div>` },
-    { k: 'mstat', dur: 4400, html: () => `
-      <div class="shapes"><span class="sh a" style="--an:grow;--d:100;left:-14vmin;top:20vh;width:40vmin"><span class="lvp"><i class="disc bop"></i></span></span></div>
-      <div class="c c-mstat"><p class="eb a" style="--d:150">Status</p><b class="dx stt a" style="--d:280" data-fit=".98" data-fh=".22">${esc(m.st)}</b></div>` }
-  ];
-  if (m.plTotal) list.push({ k: 'mplc', dur: 6400, html: () => `
-      <div class="c c-mplc">
-        <div class="tx">
-          <p class="eb a" style="--d:150">Placements</p>
-          <b class="dx big num a" style="--d:300" data-to="${m.streams}">${nf(m.streams)}</b>
-          <span class="lbl a" style="--d:420">streams · ${plural(m.plTotal, 'placement')}</span>
-          <ol class="a${ps.length > 5 ? ' two' : ''}" style="--d:620">${ps.map(t => `<li>${esc(splitTitle(t.title)[0])}<small>${esc(t.artists)}${t.sample ? ' · sample' : ''}</small></li>`).join('')}</ol>
-        </div>
-        <div class="mfan a" style="--an:pop;--d:250">${ps.slice(0, 3).map((t, j) => `<img src="covers/${t.cover}.webp" alt="" style="--j:${j}">`).join('')}</div>
-      </div>`, enter: zero, tick: counter(600, 1800) });
-  if (m.unrel.length) list.push({ k: 'munrel', dur: 6400, html: () => `
-      <div class="c c-unrel"><p class="eb a" style="--d:120">Unreleased</p>${urWall(m.unrel, id)}</div>` });
-  list.push({ k: 'mbeats', dur: 5200, html: () => `
-      <div class="c c-mbeats${bs.length === 1 ? ' one' : ''}"><p class="eb a" style="--d:150">${plural(bs.length, 'beat')}</p>
-        <div class="mbl">${bs.map((b, j) => `<span class="a" style="--an:pop;--d:${260 + j * 90}">${bcover(b.i, 'sm')}${b.t}</span>`).join('')}</div></div>` });
-  list.forEach((x, k) => { x.sw = (s0 + k) % 6; x.beat = bs.length ? bs[k % bs.length].i : null; });
-  return list;
-}
-/* Big artist names, one per line, with what is known: titles, a Leaked tag, the producers. */
-function urWall(list, self) {
+/* Big artist names, one per bar, with what is known: titles, Leaked and its link, the producers. */
+function urWall(list, self, bar) {
+  const B = at(bar);
   return `<ul class="uw">${urGroups(list).map((g, j) => {
     const who = [...new Set(g.l.reduce((a, u) => a.concat(u.by), []))].filter(x => x !== self);
-    const parts = g.l.filter(u => u.title).map(u => `<span>${esc(u.title)}</span>${u.status === 'leaked' ? '<i class="tag lkd">Leaked</i>' : ''}`);
+    const parts = g.l.filter(u => u.title).map(u => `<span>${esc(u.title)}</span>${u.status === 'leaked' ? '<i class="tag lkd">Leaked</i>' : ''}${u.link ? `<a class="lsn" href="${esc(u.link)}" target="_blank" rel="noopener">Listen ↗</a>` : ''}`);
     if (who.length) parts.push(`<span>${self ? 'with' : 'Prod.'} ${who.join(' · ')}</span>`);
-    return `<li class="a" style="--an:slam;--d:${300 + j * 260}"><b class="cx" data-fit=".96" data-fh=".12">${esc(g.a)}</b>${parts.length ? `<span class="uw-d">${parts.join('<span class="sep">·</span>')}</span>` : ''}</li>`;
+    return `<li class="a" style="--an:slam;--d:${B(j + 1)}"><b class="cx" data-fit=".96" data-fh=".12">${esc(g.a)}</b>${parts.length ? `<span class="uw-d">${parts.join('<span class="sep">·</span>')}</span>` : ''}</li>`;
   }).join('')}</ul>`;
+}
+function memberSlides(id) {
+  const m = MEM[id], s0 = m.sw, ps = m.pl, bs = beatsOf(id), many = ps.length > 5;
+  const list = [
+    { k: 'mname', html: bar => { const B = at(bar); return `
+      <div class="shapes"><span class="sh a" style="--an:pop;--d:${B(1)};right:-8vmin;bottom:-10vmin;width:46vmin;color:var(--a2)"><i class="spin">${BURST(16, 40)}</i></span></div>
+      <div class="c c-mname"><span class="a" style="--an:pop;--d:${B(.25)}">${ring(id)}</span><b class="cx nm a" style="--d:${B(1)}" data-fit=".9" data-fh=".2">${id}</b><p class="eb a" style="--d:${B(2)}">Producer</p>${m.aka.length ? `<p class="aka a" style="--d:${B(3)}">aka ${esc(m.aka.join(' · '))}</p>` : ''}</div>`; } },
+    { k: 'mstat', html: bar => { const B = at(bar); return `
+      <div class="shapes"><span class="sh a" style="--an:grow;--d:${B(.25)};left:-14vmin;top:20vh;width:40vmin"><span class="lvp"><i class="disc bop"></i></span></span></div>
+      <div class="c c-mstat"><p class="eb a" style="--d:${B(.5)}">Status</p><b class="dx stt a" style="--d:${B(1)}" data-fit=".98" data-fh=".22">${esc(m.st)}</b></div>`; } }
+  ];
+  if (ps.length) list.push({ k: 'mplc', html: bar => { const B = at(bar); return `
+      <div class="c c-mpl"><p class="eb a" style="--d:${B(.25)}">Placements</p>
+        <ol class="mpl${many ? ' two' : ''}">${ps.map((t, j) => `<li class="a" style="--an:slideR;--d:${B(1 + j * (many ? .5 : 1))}">${cov(t)}<span class="mt"><b>${esc(splitTitle(t.title)[0])}</b><small>${esc(t.artists)}</small></span><span class="s num">${esc(exact(t.streams))}</span></li>`).join('')}</ol></div>`; } });
+  if (m.unrel.length) list.push({ k: 'munrel', html: bar => `
+      <div class="c c-unrel"><p class="eb a" style="--d:${at(bar)(.25)}">${I.lock}Unreleased</p>${urWall(m.unrel, id, bar)}</div>` });
+  list.push({ k: 'mbeats', html: bar => { const B = at(bar); return `
+      <div class="c c-mbeats${bs.length === 1 ? ' one' : ''}"><p class="eb a" style="--d:${B(.25)}">Beats</p>
+        <div class="mbl">${bs.map((b, j) => `<span class="a" style="--an:pop;--d:${B(1 + j * (bs.length > 4 ? .5 : 1))}">${bcover(b.i, 'sm')}${b.t}</span>`).join('')}</div></div>`; } });
+  list.forEach((x, k) => { x.sw = (s0 + k) % 6; x.beat = bs.length ? bs[k % bs.length].i : null; });
+  return list;
 }
 function openIntro() { stOpen(introSlides(), { kind: 'intro' }); }
 function openMemberStory(id) {
   S.seen[id] = 1; store.set('seen', S.seen);
   stOpen(memberSlides(id), { kind: 'member', who: `${av(id)}<span>${id}</span>`, end: () => { stClose(); go('member', { member: id }); } });
 }
+
+/* ---------- arrival: one real gesture starts the story with its music ---------- */
+const gate = $('#gate');
+function gateUp() { return !gate.hidden && !gate.classList.contains('out'); }
+function gateClose() { gate.classList.add('out'); setTimeout(() => { gate.hidden = true; }, 650); }
+function gateStart() { if (!gateUp()) return; ensureCtx(); applyVol(); gateClose(); openIntro(); }
+function gateSkip() { if (!gateUp()) return; gateClose(); go('hub'); }
+gate.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-act]')) return; gateStart(); });
 
 /* ---------- events ---------- */
 D.addEventListener('click', e => {
@@ -1762,6 +1896,8 @@ D.addEventListener('click', e => {
   const a = t.dataset.act, bi = t.dataset.b != null ? +t.dataset.b : null;
   if (a !== 'palt' && a !== 'pal') closePop();
   switch (a) {
+    case 'start': gateStart(); break;
+    case 'gate-skip': gateSkip(); break;
     case 'go': go(t.dataset.v, { from: t.classList.contains('card') ? t : null }); break;
     case 'hub': go('hub'); break;
     case 'replay': if (SG.on) stClose(); openIntro(); break;
@@ -1770,7 +1906,7 @@ D.addEventListener('click', e => {
     case 'pp': toggle(); break;
     case 'prev': step(-1); break;
     case 'next': step(1); break;
-    case 'mute': S.muted = !S.muted; A.muted = S.muted; volUI(); break;
+    case 'mute': toggleMute(); break;
     case 'np': if (P.b >= 0) go('beat', { beat: P.b }); break;
     case 'beat': go('beat', { beat: bi }); break;
     case 'bstep': go('beat', { beat: S.beat + (+t.dataset.d) }); break;
@@ -1787,7 +1923,7 @@ D.addEventListener('click', e => {
     case 'mstep': { const j = (MEM[S.member].i + (+t.dataset.d) + MEMBERS.length) % MEMBERS.length; go('member', { member: MEMBERS[j].id }); } break;
     case 'palt': togglePop(); break;
     case 'pal': applyPal(t.dataset.k); togglePop(false); try { $('#palBtn').focus(); } catch (er) {} break;
-    case 'st-snd': stSound(); break;
+    case 'st-snd': toggleMute(); break;
     case 'st-pause': stPauseToggle(); break;
     case 'st-skip': stSkip(); break;
     case 'st-prev': stPrev(); break;
@@ -1803,7 +1939,7 @@ D.addEventListener('submit', e => {
 });
 D.addEventListener('input', e => {
   if (e.target.id === 'plq') { S.q = e.target.value; plRefresh(); }
-  else if (e.target.id === 'vol') setVol(+e.target.value / 100);
+  else if (e.target.id === 'vol' || e.target.id === 'stVol') setVol(+e.target.value / 100);
 });
 D.addEventListener('pointerdown', e => {
   const s = e.target.closest && e.target.closest('[data-seek]');
@@ -1811,12 +1947,18 @@ D.addEventListener('pointerdown', e => {
 });
 D.addEventListener('keydown', e => {
   const tg = e.target, tag = (tg.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'textarea';
+  if (gateUp()) {
+    if (e.key === 'Escape') { e.preventDefault(); gateSkip(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && !(tg.closest && tg.closest('[data-act="gate-skip"]'))) { e.preventDefault(); gateStart(); }
+    return;
+  }
   if (SG.on) {
+    if (e.key === 'Escape') { e.preventDefault(); stSkip(); return; }
+    if (typing) return; /* the volume slider keeps its own arrow keys */
     if (e.key === 'ArrowRight') { e.preventDefault(); stNext(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); stPrev(); }
     else if (e.key === ' ' && !(tg.closest && tg.closest('button,a'))) { e.preventDefault(); stPauseToggle(); }
-    else if (e.key === 'Escape') { e.preventDefault(); stSkip(); }
-    else if ((e.key === 'm' || e.key === 'M') && !typing) stSound();
+    else if (e.key === 'm' || e.key === 'M') toggleMute();
     return;
   }
   if (e.key === 'Escape') {
@@ -1837,7 +1979,7 @@ D.addEventListener('keydown', e => {
     else if (S.view === 'member') go('member', { member: MEMBERS[(MEM[S.member].i + d + MEMBERS.length) % MEMBERS.length].id });
   }
 });
-const refit = () => { fitAll($('#v-' + S.view)); if (SG.on && SG.node) fitAll(SG.node); };
+const refit = () => { fitAll($('#v-' + S.view)); if (SG.on && SG.node) fitAll(SG.node); if (!gate.hidden) fitAll(gate); };
 let rzT = 0;
 W.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refit, 120); });
 W.addEventListener('load', refit);
@@ -1849,10 +1991,14 @@ if (D.fonts) {
 
 /* ---------- boot ---------- */
 applyPal(S.pal);
-volUI(); cartUI();
+$('#gShapes').innerHTML = `<span class="sh" style="left:-12vmin;bottom:-26vmin;width:74vmin"><span class="lvp"><i class="disc bop"></i></span></span><span class="sh" style="right:-5vw;top:-7vh;width:38vmin;color:var(--a2)"><i class="spin">${BURST(14, 36)}</i></span>`;
+$('#gStart').innerHTML = I.play + '<span>Start</span>';
+$('#stSnd').innerHTML = I.mute + I.spk;
+applyVol(); volUI(); cartUI();
 go('hub');
-openIntro();
-W.__aw = { S, SG, P, A, go, stNext, stPrev, stClose, openIntro, openMemberStory, applyPal, TRACKS, TOTAL };
+fitAll(gate);
+try { $('#gStart').focus({ preventScroll: true }); } catch (e) {}
+W.__aw = { S, SG, P, get A() { return A; }, DECKS, go, stNext, stPrev, stClose, openIntro, openMemberStory, applyPal, TRACKS, TOTAL, gateStart };
 })();
 </script>
 
