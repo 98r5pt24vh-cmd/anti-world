@@ -120,7 +120,7 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 
 /* cover */
 .p-cover{display:flex;flex-direction:column}
-.cv-run{position:absolute;inset:0 0 390px 0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity 2s var(--out);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.cv-run{position:absolute;inset:0 0 370px 0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity 2s var(--out);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .pl.on .cv-run{opacity:1}
 .cv-tr{display:flex;flex:none;animation:run 150s linear infinite}
 .cv-tr img{width:min(240px,27vh);height:min(240px,27vh);margin-right:16px;border-radius:24px;object-fit:cover;filter:brightness(.4) saturate(1.1)}
@@ -131,8 +131,9 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 /* everything under the lockup is as wide as the lockup: PRODUCER on its left edge, COLLECTIVE on its right edge */
 /* the lockup's size is pure CSS, so it follows every resize: as wide as the plate (--lw = its measured width in em), unless the height of the plate asks for less.
    The block is centred on the plate, then nudged by --lx (em) so the ink of the A and the ink of the D are at the same distance from the edges. */
-.cv-lk{display:flex;flex-direction:column;width:max-content;max-width:none;margin-inline:auto;position:relative;left:calc(var(--lx,0) * 1em);font-size:max(40px,min(calc((100vw - 2 * var(--px)) / var(--lw,6.53)),calc((100vh - 608px) / 1.615)))}
-.cv-tag{display:flex;justify-content:space-between;margin-top:26px;font-family:var(--sf);font-stretch:125%;font-weight:800;font-size:clamp(19px,3vw,44px);line-height:1;letter-spacing:.04em;text-transform:uppercase}
+.cv-lk{display:flex;flex-direction:column;width:max-content;max-width:none;margin-inline:auto;position:relative;left:calc(var(--lx,0) * 1em);font-size:max(40px,min(calc((100vw - 2 * var(--px)) / var(--lw,6.53)),calc((100vh - 198px) * .46 / 1.615)))}
+/* the two words belong to the lockup: sized in its em (.166em, the proportion it had at 1920x1080) and inset to the ink of the A and of the D, so they can never meet nor stick out */
+.cv-tag{display:flex;justify-content:space-between;margin-top:26px;padding:0 calc(var(--rb,.026) * 6.024em) 0 calc(var(--lb,.012) * 6.024em);font-family:var(--sf);font-stretch:125%;font-weight:800;font-size:.166em;line-height:1;letter-spacing:.04em;text-transform:uppercase}
 /* the bio: a small centred column between the two words, starting just under their line; then the collective's two links */
 .cv-bio{margin:14px auto 0;width:33em;max-width:100%;font-size:15px;text-align:center}
 .bio{font-family:var(--ui);font-stretch:100%;font-weight:500;font-size:1em;line-height:1.45;color:rgba(243,241,236,.9);text-wrap:balance}
@@ -143,6 +144,16 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .co-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .co-links .btn{height:40px;padding:0 15px}
 .cv-row{position:relative;flex:none;display:flex;align-items:center;gap:10px}
+.cv-rl{display:none;margin:0 0 0 auto}
+/* a low screen (a laptop): the lockup keeps its width; what is under it gives way. Tighter margins, a wider bio in 14px
+   (about 90 characters a line, 4 lines instead of 6), and the two links join the row of buttons, on the right. */
+@media (min-width:1080px) and (max-height:879px){
+  .cv-run{inset:0 0 230px 0}
+  .cv-tag{margin-top:16px}
+  .cv-bio{margin-top:10px;width:46em;font-size:14px}
+  .cv-bio .co-links{display:none}
+  .cv-rl{display:flex}
+}
 
 /* placements */
 .p-cat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr);gap:56px}
@@ -555,7 +566,7 @@ a.ab-n:hover{opacity:.78}
   .cv-tr img{width:min(200px,24vh);height:min(200px,24vh);margin-right:12px;border-radius:20px}
   .cv-lk{width:100%;font-size:max(40px,min(calc((100vw - 32px) / var(--lw,6.53)),calc((100vh - 624px) / 1.615)))}
   .cv-lk>.px{align-self:center}
-  .cv-tag{margin-top:16px;font-size:min(5.1vw,34px)}
+  .cv-tag{margin-top:16px;font-size:min(5.1vw,34px);padding:0}
   .cv-bio{margin:14px 0 0;width:auto;font-size:13.5px;text-align:left}
   .bio{text-wrap:pretty}
   .co-links{justify-content:flex-start}
@@ -948,6 +959,7 @@ const html = {
     <div class="cv-row a" style="--d:4;--b:4">
       <button type="button" class="btn pri lg" data-act="show" data-showb></button>
       <button type="button" class="btn lg" data-act="next">Browse${I.right}</button>
+      <p class="co-links cv-rl">${L.instagram ? ext(L.instagram, 'btn sm', I.instagram + '<span>Instagram</span>', 'ANTIWORLD on Instagram') : ''}${ext(PL.url, 'btn sm', I.spotify + '<span>Playlist</span>', 'Playlist on Spotify')}</p>
     </div>`;
   },
   cat() {
@@ -1538,7 +1550,7 @@ function fit() {
    cap: cap height (em). lb / rb: empty space between the box and the ink of the A, and of the D (em, letter-spacing included).
    lw: width of the whole lockup (em). From these, CSS does the rest: --cap places the letters so the cross overshoots them
    equally above and below, --lw sizes the cover lockup to the plate, --lx centres its ink. */
-const LS = -.02, CROSS_W = .66, CROSS_H = 1.615;
+const LS = -.02, CROSS_W = .66, CROSS_H = 1.615, RATIO = .46, CHROME = 198;
 function logoMetrics(measure) {
   const F = 200, n = measure('N', F), a = measure('AN', F), b = measure('IWORLD', F);
   if (!n || !(n.actualBoundingBoxAscent > 0) || !(a.width > 0)) return null;
@@ -1551,9 +1563,11 @@ function logoMetrics(measure) {
 }
 /* where everything lands, from the same numbers the CSS uses (px = side padding of the plate, hres = height kept for the rest of the cover) */
 function logoGeom(m, W0, H0, px, hres) {
-  const avail = W0 - 2 * px, fs = Math.max(40, Math.min(avail / m.lw, (H0 - hres) / CROSS_H)), boxW = m.lw * fs, lx = (m.rb - m.lb) / 2;
+  /* desktop (no hres): width first, capped by RATIO of the usable height (viewport minus header, player and paddings). Phone: hres is the height kept for the rest. */
+  const avail = W0 - 2 * px, cap = hres == null ? (H0 - CHROME) * RATIO / CROSS_H : (H0 - hres) / CROSS_H;
+  const fs = Math.max(40, Math.min(avail / m.lw, cap)), boxW = m.lw * fs, lx = (m.rb - m.lb) / 2;
   const boxL = px + (avail - boxW) / 2 + lx * fs, lift = (CROSS_H - m.cap) / 2 * fs;
-  return { fs, boxW, boxL, inkLeft: boxL + m.lb * fs, inkRight: W0 - (boxL + boxW - m.rb * fs), over: CROSS_H * fs - lift - m.cap * fs, under: lift };
+  return { fs, boxW, boxL, share: boxW / avail, tagL: boxL + m.lb * fs, tagR: W0 - (boxL + boxW - m.rb * fs), inkLeft: boxL + m.lb * fs, inkRight: W0 - (boxL + boxW - m.rb * fs), over: CROSS_H * fs - lift - m.cap * fs, under: lift };
 }
 function logoFix() {
   let cx = null; try { cx = D.createElement('canvas').getContext('2d'); } catch (e) {}
@@ -1561,7 +1575,7 @@ function logoFix() {
   const el = $('.awl'), fam = (el && W.getComputedStyle(el).fontFamily) || '"Archivo Black","Arial Black",Impact,sans-serif';
   const m = logoMetrics((s, F) => { cx.font = `400 ${F}px ${fam}`; cx.textBaseline = 'alphabetic'; return cx.measureText(s); });
   if (!m) return;
-  aw.style.setProperty('--cap', m.cap.toFixed(4)); aw.style.setProperty('--lw', m.lw.toFixed(4)); aw.style.setProperty('--lx', ((m.rb - m.lb) / 2).toFixed(4));
+  aw.style.setProperty('--cap', m.cap.toFixed(4)); aw.style.setProperty('--lw', m.lw.toFixed(4)); aw.style.setProperty('--lx', ((m.rb - m.lb) / 2).toFixed(4)); aw.style.setProperty('--lb', m.lb.toFixed(4)); aw.style.setProperty('--rb', m.rb.toFixed(4));
 }
 function logoReady() { logoFix(); aw.classList.add('fr'); }
 (() => {
