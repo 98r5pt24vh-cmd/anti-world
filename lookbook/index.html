@@ -13,6 +13,7 @@
   --ui:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
   --out:cubic-bezier(.22,1,.36,1);--io:cubic-bezier(.76,0,.24,1);
   --hh:76px;--fh:0px;--dh:92px;--px:96px;--td:.95s;
+  --ls:21px;--lf:max(40px,min(calc((100vw - 2 * var(--px)) / var(--lw,6.53)),calc((100vh - 198px) * .46 / 1.615)));
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   position:fixed;inset:0;overflow:hidden;background:var(--bg);color:var(--fg);
   font:500 14px/1.3 var(--ui);font-stretch:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
@@ -82,12 +83,13 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 
 /* ---------- header: logo, frieze, show, bag ---------- */
 #hd{position:absolute;z-index:6;top:var(--sat);left:0;right:0;height:var(--hh);display:flex;align-items:center;gap:16px;padding:0 28px}
-#logo{flex:none;font-size:21px;height:48px;padding:0 8px;margin-left:-8px;border-radius:14px;display:inline-grid;place-items:center;transition:opacity .3s}
-#aw.lg1 #logo:hover{opacity:.7}
-/* one lockup, one node: the header's, at its real size. On the cover the script enlarges it from its top-left corner onto
-   the box kept for it in the plate; in the corner it has no transform at all. Its text is never rasterised to be scaled
-   (no will-change), and nothing about it changes on arrival but the transform reaching none. */
-#logo .awl{transform-origin:0 0}
+/* one lockup, one node, and it is set at the size of the COVER: there it has no scale at all, so it is drawn sharp at
+   its real size in every browser (a small text enlarged by transform is a blown-up bitmap in Safari). In the corner the
+   same node is reduced by scale(k) from its top-left corner, for good; reducing a large rendering stays clean.
+   #logo is the corner's button and keeps the small lockup's footprint; the node is out of flow inside it. */
+#logo{flex:none;position:relative;display:block;width:calc(var(--lw,6.53) * var(--ls) + 16px);height:48px;padding:0;margin-left:-8px;border-radius:14px}
+#logo .awl{position:absolute;left:8px;top:calc(50% - var(--ls) * .8075);font-size:var(--lf);transform-origin:0 0}
+#aw.lg1 #logo:hover .awl{opacity:.7}
 #aw:not(.lg1) #logo{pointer-events:none}
 #fzw{margin:0 auto;min-width:0}
 #hr{flex:none;display:flex;align-items:center;gap:8px}
@@ -104,7 +106,7 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 
 /* ---------- stage, strip, plates ---------- */
 #st{position:absolute;z-index:1;top:calc(var(--sat) + var(--hh) + var(--fh));left:0;right:0;bottom:calc(var(--sab) + var(--dh));overflow:hidden;transition:transform .8s var(--out),opacity .6s}
-#sp{display:flex;height:100%;transform:translate3d(calc(var(--i,0) * -100%),0,0);transition:transform var(--td) var(--io);will-change:transform}
+#sp{display:flex;height:100%;transform:translate3d(calc(var(--i,0) * -100%),0,0);transition:transform var(--td) var(--io)}
 /* a plate lets the browser scroll it up and down; sideways is the strip's own gesture */
 .pl{position:relative;flex:0 0 100%;min-width:0;height:100%;padding:6px var(--px) 24px;overflow:hidden;touch-action:pan-y}
 /* entrances are animations, so they never fight an element's own hover transitions.
@@ -127,12 +129,13 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .arr:disabled{opacity:.22;pointer-events:none}
 
 /* cover */
-.p-cover{display:flex;flex-direction:column;padding-bottom:7px;--lf:max(40px,min(calc((100vw - 2 * var(--px)) / var(--lw,6.53)),calc((100vh - 198px) * .46 / 1.615)))}
+.p-cover{display:flex;flex-direction:column;padding-bottom:7px}
 .cv-run{position:absolute;inset:0 0 370px 0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity 2s var(--out);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .pl.on .cv-run{opacity:1}
 .cv-tr{display:flex;flex:none;animation:run 150s linear infinite}
 .cv-tr img{width:min(240px,27vh);height:min(240px,27vh);margin-right:16px;border-radius:24px;object-fit:cover;filter:brightness(.4) saturate(1.1)}
 @keyframes run{to{transform:translate3d(-50%,0,0)}}
+#aw.mv .cv-tr{animation-play-state:paused}
 .cv-in{position:relative;flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
 /* the place of the big lockup: an empty box of exactly its size (--lw is its measured width in em) */
 .cv-logo{font-size:1em;width:calc(var(--lw,6.53) * 1em);height:1.615em;visibility:hidden}
@@ -544,7 +547,7 @@ a.ab-n:hover{opacity:.78}
    On the cover it is the big clear "Quick tour", centred on the lockup's axis, half as far from the player as the old row.
    Pressed, it becomes "End tour" where it stands and stays there over the plates for the whole tour, in a quieter dress
    (dark glass, thin clear edge) with a line under its text that fills as the tour goes. Outside the tour it only exists on the cover. */
-#tour{position:absolute;z-index:7;left:50%;bottom:calc(var(--sab) + 99px);transform:translateX(-50%);height:56px;padding:0 38px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;white-space:nowrap;background:var(--fg);color:var(--bg);box-shadow:inset 0 0 0 1px transparent;transition:background-color .45s var(--out),color .45s var(--out),box-shadow .45s var(--out),opacity .5s,visibility 0s}
+#tour{position:absolute;z-index:7;left:50%;bottom:calc(var(--sab) + 99px);transform:translateX(-50%);height:56px;padding:0 38px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;white-space:nowrap;background:var(--fg);color:var(--bg);box-shadow:inset 0 0 0 1px transparent;transition:opacity .5s,visibility 0s}
 #tour:hover{background:#fff}
 #tour:active{transform:translateX(-50%) scale(.97)}
 .tb-in{display:inline-flex;align-items:center;gap:10px;animation:tb .35s var(--out)}
@@ -557,8 +560,8 @@ a.ab-n:hover{opacity:.78}
 #aw.show #tour:hover{background:rgba(40,40,38,.82)}
 #aw.show #tour::before,#aw.show #tour::after{opacity:1}
 #aw:not(.cov):not(.show) #tour{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
-/* while the tour runs the plates keep clear of the button: 46px more at the bottom, and the giant names give that much back */
-.pl{transition:padding-bottom .5s var(--out)}
+/* while the tour runs the plates keep clear of the button: 46px more at the bottom, and the giant names give that much back.
+   Applied in one go, before anything moves (the tour starts two frames later): no layout is animated. */
 #aw.show .pl:not(.p-cover){padding-bottom:70px}
 #aw.show .lk-name{--tk:46px}
 
@@ -591,9 +594,9 @@ a.ab-n:hover{opacity:.78}
 
 /* ---------- compact: one column, the plate scrolls, the frieze becomes ticks between the two arrows ---------- */
 @media (max-width:1079px){
-  #aw{--hh:56px;--fh:52px;--dh:108px;--px:16px}
+  #aw{--hh:56px;--fh:52px;--dh:108px;--px:16px;--ls:17px;--lf:max(40px,min(calc((100vw - 32px) / var(--lw,6.53)),calc((100vh - 624px) / 1.615)))}
   #hd{padding:0 16px}
-  #logo{font-size:17px;height:44px}
+  #logo{height:44px}
   #fzw{position:absolute;top:var(--hh);left:64px;right:64px;height:var(--fh);margin:0}
   #fzc{display:flex;justify-content:center;align-items:center;height:18px;font-size:11px;font-weight:700;font-stretch:112%;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
   #fz{gap:4px;padding:0;background:none;box-shadow:none;border-radius:0;height:30px}
@@ -625,7 +628,6 @@ a.ab-n:hover{opacity:.78}
   .p-cover{overflow:hidden;padding-bottom:6px}
   .cv-run{inset:0 0 340px 0}
   .cv-tr img{width:min(200px,24vh);height:min(200px,24vh);margin-right:12px;border-radius:20px}
-  .p-cover{--lf:max(40px,min(calc((100vw - 32px) / var(--lw,6.53)),calc((100vh - 624px) / 1.615)))}
   .cv-lk{width:100%}
   .cv-lk>.px{align-self:center}
   .cv-tag{margin-top:16px;font-size:min(5.1vw,34px);padding:0}
@@ -802,9 +804,9 @@ const PL = {"url":"https://open.spotify.com/playlist/2ydcMSHMaOwKKCTMKLcDpD","hi
 const MB = {"order":["VURK","RP","NRGY","REN","XT","XM","SHRUV","GHOUL","ATH"],"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"},{"artist":"Young Thug","title":null,"by":["RP"],"status":"unreleased"},{"artist":"NAV","title":null,"by":["SHRUV"],"status":"unreleased"},{"artist":"Ken Carson","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Nettspend","title":null,"by":["XM"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"HXG","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=uHaeWEEUlac"},{"artist":"HXG","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=_ol84SUjfSE"},{"artist":"HXG","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"ApolloRed1","title":null,"by":["RP"],"status":"unreleased"},{"artist":"diamond*","title":null,"by":["XM"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}],"collective":{"links":{"instagram":"https://www.instagram.com/antiw0rld/"},"bio":"ANTIWORLD is a producer collective founded by XT, XM and SHRUV. They slowly built their name on the records they produced for underground rapper narr. ATH and RP joined next, and RP landed the title track of Project Lyfestyle. +NRGY, already working with RP and XT, was brought in just before Brick Brick came out. VURK joined later, on the back of scars."},"members":{"NRGY":{"display":"+NRGY","links":{"genius":"https://genius.com/artists/Nrgy","instagram":"https://www.instagram.com/morenrgy/","youtube":"https://www.youtube.com/@morenrgy"},"placements":[{"title":"SWAGGER","artists":"Trippie Redd","streams":3203765,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","with":[]},{"title":"Brick Brick","artists":"Rich Amiri","streams":1766397,"cover":"07031e0f12","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","with":[]},{"title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["RP"]},{"title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","streams":129007,"cover":"bb5da7ac65","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","with":[]}],"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"HXG","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=uHaeWEEUlac"},{"artist":"HXG","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=_ol84SUjfSE"},{"artist":"HXG","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}]},"XT":{"links":{"genius":"https://genius.com/artists/Teenx-producer","instagram":"https://www.instagram.com/teenxishere/","youtube":"https://www.youtube.com/@teenxishere"},"placements":[{"title":"VVV REVAMP GUITAR","artists":"JAY DVRDEN, XNI","streams":3498356,"cover":"a545f1a331","url":"https://open.spotify.com/track/4rs0bxKoEFWilcufjXNSNx","with":[]},{"title":"MADNESS","artists":"LiL Flash$","streams":65311,"cover":"d93544550b","url":"https://open.spotify.com/track/4Ls2BjwRhHrpSZc0boaUyE","with":[]},{"title":"Baīl","artists":"Kirah","streams":57552,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["SHRUV"]},{"title":"WAR","artists":"narr","streams":43699,"cover":"4b1e0d3223","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","with":[]},{"title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XM","ANTIWORLD"]},{"title":"OXALA","artists":"Yagothia","streams":3205,"cover":"ad7179e497","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","with":[]},{"title":"VOS Y YO","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/4P4Et9kZYI5TOC5l93ttBr","with":[]},{"title":"LAS NUEVAS CRESTAS","artists":"Yagothia","streams":null,"cover":"ad7179e497","url":"https://open.spotify.com/track/7EaWGoKkxhbQmURhDxNJsY","with":[]},{"title":"PLAN A","artists":"Yagothia","streams":null,"cover":"ad7179e497","url":"https://open.spotify.com/track/3mQVwrJMvHy4UfQ9IbFS8b","with":[]},{"title":"LO QUE SE SIENTE SUBIR","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/7uzovQjRizNgTcrWEOjf8G","with":[]}],"unreleased":[{"artist":"Tana","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"HXG","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=_ol84SUjfSE"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"}]},"RP":{"links":{"genius":"https://genius.com/artists/Rprpxrprp","instagram":"https://www.instagram.com/rprpxrprp____/","youtube":"https://www.youtube.com/@rprpxrprp"},"placements":[{"title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","streams":3380148,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","with":[]},{"title":"BODY","artists":"narr","streams":3253653,"cover":"dbbfea3683","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","with":[]},{"title":"Project Lyfestyle","artists":"gorn","streams":2716441,"cover":"6a4a42cdca","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","with":[]},{"title":"x","artists":"narr","streams":2429725,"cover":"310377d617","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","with":[]},{"title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","streams":601902,"cover":"1a30f613b0","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","with":[]},{"title":"BACKUP","artists":"IMG, TYHUNDRD","streams":437387,"cover":"df2e7ff4ad","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","with":[]},{"title":"IM A FUCKING STAR","artists":"narr","streams":157590,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["NRGY"]}],"unreleased":[{"artist":"Young Thug","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Ken Carson","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"},{"artist":"HXG","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=uHaeWEEUlac"},{"artist":"ApolloRed1","title":null,"by":["RP"],"status":"unreleased"}]},"XM":{"links":{"genius":"https://genius.com/artists/Xmanprod","instagram":"https://www.instagram.com/here.is.no.light/","youtube":"https://www.youtube.com/@xmanprod"},"placements":[{"title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","streams":515409,"cover":"677207cf9a","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","with":[]},{"title":"MVP","artists":"narr, xtsy*","streams":95365,"cover":"00cc54684c","url":"https://open.spotify.com/track/5TpIRIm4kuEWNW3LIRJ640","with":[]},{"title":"SCREAM","artists":"narr","streams":70717,"cover":"492c6fdec6","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","with":[]},{"title":"4LIFE","artists":"narr","streams":33051,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XT","ANTIWORLD"]},{"title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["REN","ANTIWORLD"]}],"unreleased":[{"artist":"Nettspend","title":null,"by":["XM"],"status":"unreleased"},{"artist":"diamond*","title":null,"by":["XM"],"status":"unreleased"}]},"SHRUV":{"links":{"genius":"https://genius.com/artists/Shruvadub","instagram":"https://www.instagram.com/shruvadub/","youtube":"https://www.youtube.com/@shruvadub"},"placements":[{"title":"Baīl","artists":"Kirah","streams":57552,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["XT"]}],"unreleased":[{"artist":"NAV","title":null,"by":["SHRUV"],"status":"unreleased"}]},"GHOUL":{"links":{"instagram":"https://www.instagram.com/ghoulit0/"},"placements":[],"unreleased":[]},"VURK":{"links":{"genius":"https://genius.com/artists/Vurk","instagram":"https://www.instagram.com/1vurk/"},"placements":[{"title":"scars","artists":"Novulent","streams":228379939,"cover":"36adb97cda","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","with":[]},{"title":"Monochromatic","artists":"$uicideboy$","streams":52840452,"cover":"4ec87f2255","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","with":[]}],"unreleased":[{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"}]},"REN":{"display":"ren","links":{"genius":"https://genius.com/artists/Spaceboyren","instagram":"https://www.instagram.com/spaceboyren/","youtube":"https://www.youtube.com/@spaceboyren"},"placements":[{"title":"Even Angels Cry","artists":"PETROS","streams":3712093,"cover":"9dcc783c66","url":"https://open.spotify.com/track/1pvCpLYXBn713dHe7cjZVO","with":[]},{"title":"HIT THE TARGET","artists":"KA$HDAMI","streams":25180,"cover":"240c0f754b","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","with":[]},{"title":"EVERMORE","artists":"narr","streams":22656,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["XM","ANTIWORLD"]},{"title":"Believe It","artists":"Kirah","streams":8856,"cover":"4adfe0265e","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","with":[]},{"title":"BIEBER","artists":"narr","streams":5779,"cover":"a242c6fdf1","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","with":[]},{"title":"Bow Wow","artists":"SPACEBOYREN, narr","streams":3546,"cover":"6002d40dde","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","with":[]},{"title":"Gymnastics","artists":"Kirah","streams":1245,"cover":"fa9d65e742","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","with":[]},{"title":"RARE","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/3s7XekQ667HIRcGC7UDjY2","with":["ANTIWORLD"]},{"title":"DRACO","artists":"SPACEBOYREN, Jiyū","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/2QVCaadZ0Tdj5fUPfM8TYI","with":[]},{"title":"LOST","artists":"SPACEBOYREN","streams":null,"cover":"d4bcac4ecf","url":"https://open.spotify.com/track/1uwZpDPWPJlX2iNa6nfPNc","with":[]}],"unreleased":[{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"}]},"ATH":{"links":{"instagram":"https://www.instagram.com/prodbyath_/"},"placements":[],"unreleased":[]}}};
 const CT = {"channel":{"name":"+NRGY","handle":"@morenrgy","url":"https://www.youtube.com/@morenrgy","id":"UCCKmcTkY5zq-85Oo68JkV8Q"},"videos":[{"id":"h3TIT6qY5LY","title":"How to make early life crisis melodies for nettspend","published":"2025-10-13","thumb":"https://i.ytimg.com/vi/h3TIT6qY5LY/hqdefault.jpg","url":"https://www.youtube.com/watch?v=h3TIT6qY5LY"},{"id":"sdmuUM9RPvg","title":"How to make melodic beats for osamason (victory lap, in it, yea i know)","published":"2025-10-12","thumb":"https://i.ytimg.com/vi/sdmuUM9RPvg/hqdefault.jpg","url":"https://www.youtube.com/watch?v=sdmuUM9RPvg"},{"id":"5IwZfe0LgrA","title":"[free flp] How ‘’CAROUSEL’’ by TRAVIS SCOTT was made (100% Accurate)","published":"2024-09-15","thumb":"https://i.ytimg.com/vi/5IwZfe0LgrA/hqdefault.jpg","url":"https://www.youtube.com/watch?v=5IwZfe0LgrA"},{"id":"ZoStTBkJ8m0","title":"[free flp] How \"ALL RED\" by PLAYBOI CARTI was made","published":"2024-09-14","thumb":"https://i.ytimg.com/vi/ZoStTBkJ8m0/hqdefault.jpg","url":"https://www.youtube.com/watch?v=ZoStTBkJ8m0"},{"id":"cVwgepfImbU","title":"How TIMELESS by PLAYBOI CARTI & THE WEEKND was made #playboicarti #theweeknd #saopaulo","published":"2024-09-08","thumb":"https://i.ytimg.com/vi/cVwgepfImbU/hqdefault.jpg","url":"https://www.youtube.com/watch?v=cVwgepfImbU"},{"id":"rXJpI-RGT7s","title":"How TIMELESS by PLAYBOI CARTI & THE WEEKND was made #playboicarti #theweeknd #saopaulo","published":"2024-09-08","thumb":"https://i.ytimg.com/vi/rXJpI-RGT7s/hqdefault.jpg","url":"https://www.youtube.com/watch?v=rXJpI-RGT7s"},{"id":"vSSh-HJOHcM","title":"[free flp] How \"SYRUP SIPPIN\" by DESTROY LONELY was made (99% Accurate)","published":"2024-09-01","thumb":"https://i.ytimg.com/vi/vSSh-HJOHcM/hqdefault.jpg","url":"https://www.youtube.com/watch?v=vSSh-HJOHcM"},{"id":"alTrdAX0_EQ","title":"[free flp] How \"DOUBT IT\" by DESTROY LONELY was made (99% Accurate)","published":"2024-08-31","thumb":"https://i.ytimg.com/vi/alTrdAX0_EQ/hqdefault.jpg","url":"https://www.youtube.com/watch?v=alTrdAX0_EQ"}]};
 /* kits: {id, code, series, title, by, members, alsoBy, released, price, size, contents, summary, credits, cover, link, linkLabel} */
-let KITS = [{"id":"aw001","code":"AW001","series":"ANTIWORLD","title":"AW001 STASH KIT","fullTitle":"ANTIWORLD · AW001 STASH KIT","by":"ANTIWORLD","members":["XT","XM","REN","RP","SHRUV","ATH"],"alsoBy":["96oi96","tenplay3r"],"released":"2024-12-25","price":"Free","contents":["400+ drum sounds","80+ loops","10+ MIDIs"],"credits":{"cover":"REN","visuals":"slavik2011rus"},"cover":"kits/aw001.jpg","coverTone":"light","link":"https://www.instagram.com/antiw0rld/","linkLabel":"Get it on Instagram","creator":"ANTIWORLD"},{"id":"geturnrgyup","code":null,"series":"MEMBERS","title":"GETURNRGYUP! MultiKit","fullTitle":"+NRGY - GETURNRGYUP! MultiKit","by":"+NRGY","members":["NRGY"],"alsoBy":[],"released":"2024-11-05","price":"Free","size":"2.3 GB","contents":["214 808s & subs","116 basses","130 claps & snaps","182 hi-hats","132 kicks","190 open hats","441 percs","68 rims","273 snares","94 vox","103 drum loops","229 FX","160 famous presets + their one-shots","50 Prophet Rev2 one-shots","128 favorite presets","47 MIDIs","ElectraX Stash Bank (133 presets)"],"summary":["Drum kit","Presets & one-shots","MIDIs","ElectraX bank"],"credits":{"cover":"elliaux"},"cover":"kits/geturnrgyup.jpg","coverTone":"dark","link":"https://www.beatstars.com/morenrgy/sound-kits/224757","linkLabel":"Download on BeatStars","creator":"+NRGY"}];
+let KITS = [{"id":"aw001","code":"AW001","series":"ANTIWORLD","title":"AW001 STASH KIT","fullTitle":"ANTIWORLD · AW001 STASH KIT","by":"ANTIWORLD","members":["XT","XM","REN","RP","SHRUV","ATH"],"alsoBy":["96oi96","tenplay3r"],"released":"2024-12-25","price":"Free","contents":["400+ drum sounds","80+ loops","10+ MIDIs"],"credits":{"cover":"REN","visuals":"slavik2011rus"},"cover":"kits/aw001.jpg","coverTone":"light","link":"https://www.instagram.com/antiw0rld/","linkLabel":"Get it on Instagram","creator":"ANTIWORLD","coverWebp":"kits/aw001.webp","coverSmall":"kits/aw001-s.webp"},{"id":"geturnrgyup","code":null,"series":"MEMBERS","title":"GETURNRGYUP! MultiKit","fullTitle":"+NRGY - GETURNRGYUP! MultiKit","by":"+NRGY","members":["NRGY"],"alsoBy":[],"released":"2024-11-05","price":"Free","size":"2.3 GB","contents":["214 808s & subs","116 basses","130 claps & snaps","182 hi-hats","132 kicks","190 open hats","441 percs","68 rims","273 snares","94 vox","103 drum loops","229 FX","160 famous presets + their one-shots","50 Prophet Rev2 one-shots","128 favorite presets","47 MIDIs","ElectraX Stash Bank (133 presets)"],"summary":["Drum kit","Presets & one-shots","MIDIs","ElectraX bank"],"credits":{"cover":"elliaux"},"cover":"kits/geturnrgyup.jpg","coverTone":"dark","link":"https://www.beatstars.com/morenrgy/sound-kits/224757","linkLabel":"Download on BeatStars","creator":"+NRGY","coverWebp":"kits/geturnrgyup.webp","coverSmall":"kits/geturnrgyup-s.webp"}];
 /* Spotify artist pages of the unreleased artists (banner, monthly listeners as read that day) */
-const AR = {"Playboi Carti":{"name":"Playboi Carti","listeners":41587359,"label":"41.6M","header":"artists/playboi-carti.jpg","url":"https://open.spotify.com/artist/699OTQXzgjhIYAHMy9RyPD"},"Young Thug":{"name":"Young Thug","listeners":29268358,"label":"29.3M","header":"artists/young-thug.jpg","url":"https://open.spotify.com/artist/50co4Is1HCEo8bhOyUWKpn"},"NAV":{"name":"NAV","listeners":9893326,"label":"9.9M","header":"artists/nav.jpg","url":"https://open.spotify.com/artist/7rkW85dBwwrJtlHRDkJDAC"},"Ken Carson":{"name":"Ken Carson","listeners":6807819,"label":"6.8M","header":"artists/ken-carson.jpg","url":"https://open.spotify.com/artist/3gBZUcNeVumkeeJ19CY2sX"},"Nettspend":{"name":"Nettspend","listeners":1745199,"label":"1.7M","header":"artists/nettspend.jpg","url":"https://open.spotify.com/artist/2jl4qd6UbzeCmImT4nWbtA"},"Tana":{"name":"tana","listeners":1243905,"label":"1.2M","header":"artists/tana.jpg","url":"https://open.spotify.com/artist/1xgl9yxqIVq8PEEMai38uV"},"HXG":{"name":"HXG","formerly":"Homixide Gang","listeners":1141559,"label":"1.1M","header":"artists/hxg.jpg","url":"https://open.spotify.com/artist/6N2Q9haXoRiIiSQTRv9MSb"},"ApolloRed1":{"name":"ApolloRed1","listeners":762543,"label":"762.5K","header":"artists/apollored1.jpg","url":"https://open.spotify.com/artist/6woKompAdi85uFZpAcqPhP"},"diamond*":{"name":"diamond*","listeners":760879,"label":"760.9K","header":"artists/diamond.jpg","url":"https://open.spotify.com/artist/2U3bFzN7xGOhqdATusepqC"},"1300SAINT":{"name":"1300SAINT","listeners":248434,"label":"248.4K","header":"artists/1300saint.jpg","url":"https://open.spotify.com/artist/40VzC4fLTuY4YWFwKXK4Cv"}};
+const AR = {"Playboi Carti":{"name":"Playboi Carti","listeners":41587359,"label":"41.6M","header":"artists/playboi-carti.jpg","url":"https://open.spotify.com/artist/699OTQXzgjhIYAHMy9RyPD","headerWebp":"artists/playboi-carti.webp","headerSmall":"artists/playboi-carti-s.webp"},"Young Thug":{"name":"Young Thug","listeners":29268358,"label":"29.3M","header":"artists/young-thug.jpg","url":"https://open.spotify.com/artist/50co4Is1HCEo8bhOyUWKpn","headerWebp":"artists/young-thug.webp","headerSmall":"artists/young-thug-s.webp"},"NAV":{"name":"NAV","listeners":9893326,"label":"9.9M","header":"artists/nav.jpg","url":"https://open.spotify.com/artist/7rkW85dBwwrJtlHRDkJDAC","headerWebp":"artists/nav.webp","headerSmall":"artists/nav-s.webp"},"Ken Carson":{"name":"Ken Carson","listeners":6807819,"label":"6.8M","header":"artists/ken-carson.jpg","url":"https://open.spotify.com/artist/3gBZUcNeVumkeeJ19CY2sX","headerWebp":"artists/ken-carson.webp","headerSmall":"artists/ken-carson-s.webp"},"Nettspend":{"name":"Nettspend","listeners":1745199,"label":"1.7M","header":"artists/nettspend.jpg","url":"https://open.spotify.com/artist/2jl4qd6UbzeCmImT4nWbtA","headerWebp":"artists/nettspend.webp","headerSmall":"artists/nettspend-s.webp"},"Tana":{"name":"tana","listeners":1243905,"label":"1.2M","header":"artists/tana.jpg","url":"https://open.spotify.com/artist/1xgl9yxqIVq8PEEMai38uV","headerWebp":"artists/tana.webp","headerSmall":"artists/tana-s.webp"},"HXG":{"name":"HXG","formerly":"Homixide Gang","listeners":1141559,"label":"1.1M","header":"artists/hxg.jpg","url":"https://open.spotify.com/artist/6N2Q9haXoRiIiSQTRv9MSb","headerWebp":"artists/hxg.webp","headerSmall":"artists/hxg-s.webp"},"ApolloRed1":{"name":"ApolloRed1","listeners":762543,"label":"762.5K","header":"artists/apollored1.jpg","url":"https://open.spotify.com/artist/6woKompAdi85uFZpAcqPhP","headerWebp":"artists/apollored1.webp","headerSmall":"artists/apollored1-s.webp"},"diamond*":{"name":"diamond*","listeners":760879,"label":"760.9K","header":"artists/diamond.jpg","url":"https://open.spotify.com/artist/2U3bFzN7xGOhqdATusepqC","headerWebp":"artists/diamond.webp","headerSmall":"artists/diamond-s.webp"},"1300SAINT":{"name":"1300SAINT","listeners":248434,"label":"248.4K","header":"artists/1300saint.jpg","url":"https://open.spotify.com/artist/40VzC4fLTuY4YWFwKXK4Cv","headerWebp":"artists/1300saint.webp","headerSmall":"artists/1300saint-s.webp"}};
 /* 480 loudness values per beat, measured on the real file: base 36, one character each */
 const PK = {"ayo":"fgffgffggffgffgggffffgggffgffggffgffgggffgffggffgffgggffffgnttstqvvjrvsusrsspttrvrlttsstrtusutrvlqsttststrquurvjttstrtvxyxxyzzlyzyxyxvxxxxyzwoxyxxxwxxyyxyzpuyzxyywxyxxyyzmyxxxyxwxyxxyzzlxzyxyxvxxyyxzxnxxxyxwxyxxxyzruyzxyywwxxxyxzmxxxxyxkfffgffgfffffeffffffffffffffegggffgfgggffgffggffgffgfffffffktusutsvjrutussttpsurvvjtususrstsutrvrmrvsststspuurvlrtstqtrtusutrvjrvttssstqsurvvjtusursrusutqvskrvsssstspuurwmptstrtuxyxyxyzmyzyxyxvwxxxyzzlyxxxywwxxxyyzxnyzxyxwwxxxxyzqtxxxyxl0000000","coke":"wxyiyxwxyjxwziyxtuttxxyiyxwxxjwxyiyxtwtivxziyxwwyjwxwhvuwvtuwwyiyxwwyjxwvhvuuwtvxxzizxwxyjyxzizxuutswxzizxwxyjxyzizxtxticbbbccbbcbxxziywtutsxxyiyxwxyjxxyiywtxvjwwzizxwwxjxwvhvvwvtuxxyiyxwwyixwvhvtuwtvxxzizxxxyiyxzizxtutsxxyizxwxyiyxzizxtyfcxwyhyxwwyjywziywtutsxwyiyxwxxiywyizwtwtixwzizxwxyiywwhvuwvtuxxzizxwwyiyxvhvuuwtvyxzizxwxyizxyizxuutsyxzizywxyizxzizxtxticbbbccbbcbzwziywtutsywziyxwxyizwyizwtxviywzizxwwyizwwhvvwvttywziyywxyizwvhvtuwtuywzizywxyizxzizxtutryxzizywxyizxzizxtyec","lucid":"ccccccccccccccccccbccccccccbccccbccccccccccccccccccccmujyuuyniyrvwpxmswrzrhwuqypxsmxqyvkmxozttwjyuuyniyrvvpxmtwrzrhwurzpwqmyqyvknxnztstizuuymjyrvwpxktwrzrhwuryoxqnyqyvkoxnztuvjzuvxmjyrwwpymuvszqhxvrypxroyqzpcbbbbbnujyuvxmjyqwvqwluvszrhxuryowonyqzvkoxnzsttjyuvxmjyqwvjcccccccccccccyqnypzujpwoysuvkytvxmjyqwvqxlvvryqgyusxoxpnypzujpxozsttjztwxljypwvpvkvurzqgyusynyonxpzujqwoysvtkytwxlkyqwvrylvvszqgzusyozqpxqzujqxozsuukytwxcbbbbbiwkvvszphytsyowopxqztjrwoyruskytwxlkypxvqwkwvszphyttxn","nether":"bbbbbwzxzyyyzzyyzyyxwyyxwyyyzyyyyyyyzxxwvxvjiyzxwyxyxxxyyxxzsxtovyyyxyxxxxxyyyxytwrtgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbgyzyzyyyyzxyyyxxwzxxwyzyyyyzyyyyxywxvxufnyyyxywxyxxzyxzxuwrpwyyxyyxxyywyyxzwvwpvytcjyyyynfyyyyxwxywwyncnxyyyjjyzyxxwzxvxyyyyyyyzyyzyzxxwyyvxzyzyyyyzyxzyxwvxwscvyyxxywxxxxyyxzvvxoqyzxxxzvxxwyzxxzuwuqnbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbrzxzyyyxyyxzxzxwxyxwxzyzyyyyzyyzyxwvwwlfzyyxxyxwxwzzxxztxuotyzxxyxxxxxyzxxzswtrxzgbvxzyzcqzxzxxxyxwxzceyyyyubwzyzwwxzxu","pragmatic":"cccccccccccccdddcccccccccddcdccccccccccccccddcccccccccccdccdvxuxvuxwvxwxxtwyyvyxvzwvwwxxuwyxuyxvywvwwxwswyxuzywyxvwxvxheuvtzywyxvxywurwxwtzyxzxvxywxuwxwszxvxwvyyyxswyxtyxvywvyyxxuwxwtywvwvvzyyxuxywtxvuxuwzyyzvxzyvxvuwwvyyyyuxzyvxwvywwxxyyuxywtxvuwvvyyzyvxzxuxvuxvwzxyyuxyxtwvtvuvzyzyvxzxvywvxwwxxxytwyxuxvuwwvxxxxtxzyvyxwzxvwwwxuwyxvyxwxwvwxxwtwyxvyyxyxwwxvwgfwvtzxxyxvyywvqwxvuzyxzxvzywxuwxvuzxwxwvyyxwsxywtzxwywwyyxxtwxwtxwvwuwzyyxtxywtxwvxuwzyzytxzyvxwvwvwyxyyuxzxvxwvywwxxyyuv","rush":"ccdcdccccccccccccccccccccccccccccccccccccccccccccccccoxrnjhgehytywuxsxutxslyutwqyvqljhfenxtzuxwrztwwqpyrwusytokhgedxwvyszuvxryvptwryswxsnjhgeiyuywvyrxvtxslyuuwqzvqligfepwtzuxwrxswvppyrxvsztokhgedyvxxtzuvwrzunuvrzsgcdcdccccccccccccccccccccccccccccccccccccccccccccccccjytokhgedzwvysztvwqzunuwryswxrnjhgejxuywvxryvuxslytuwpzvplihferxuzuywsytxwqqxryusysokhgedzuxxsztvwrzunvwsyswxrmjgfejytzvvxryuuxrlztvwpzvpligeerxuztywtytxvprwqyvjbcbcbbbbbbbbbcbbbbbbbbbbbbbbcbcbbbbbbbbbbbbbbbbbcbbbb","sausage":"ccccccccdccccddccccccccccccccccccccccccccccddccccccccdccccdcuxxxywyxxwyxyxyyyxyxwyyxxywxxxxzxyzyzzxwyyyyywxyxyxyxxxyxyyyxxxyywyxxxyxxxyxyxyzxzyxxyxyyywxxyyxyyxxxwxywxyyxyxzyxxyxxyyebcbbbbbbbbbbbbbcbcbbbbcbbcbcbwyyyyyzzyxyyyyxxzyxxxxyxxyyxyydcccbbbccccbcccvyzxyyzyyxxxxyxxyyxyxyyyxxyzyyyzzwxxyzyyyxxyzxxxxywyxxxyxxyzyyxxywyxxxyxxxxyyyyzyzyywyxyyywxyxyxyxxxxyyyyxxxyxwzxxxyxxxyxyxxzyzyxxyxzyywxyxyxzxxxxwyxxxyyxyxzyxxyyyyycbcbbbbbbbbbbbbbcbcbbbbcbbcbcbxyyyyyzzyxyxyyxxzyxxxxxxyyxxxx","smoke2":"cbcbbbbbbbcccbbbbbbbcccccbbbbbbcccbbbbbcccryyyzyxyyzyzyyzzyyxzyyzzyzzyyyyyzzyzzyyxzyzzzyzyyyyzyzzyyzzyyyyyzzyzzyyyyyzzyzzzyzyihtttttsssssttssstsssssttsstssssssttsststststttttssststttssssssttttstusssssttussttsssscbcbbbbbbbccbcbbbbbbbcbccbbbbcbcbcbbbbbbbctzyzzzyzyzyzyyzzyzxzyyzyyzzxyxzyzyyzzyyyzyzyzyyzxyyyyzzyzzyyyzyzzzyzzyzyzyzzyzzzyyyhiuutttsstttttstststststtsstsssstttstststststttttssstttutsststststtsstsssttsttsssttstrbbbbbbbbbcccbcbbbbbbbcbcbbbbbcccccbbbcbcccbbbbb00000000000","smontis":"jijkkkjhijkjjjjijhijjghjkijiijjjjkijjiijsrsuvvvzyuxxxwxvkxxmsrrvvuwyvwxwxxxsmzyxwrtyxuxxvxxwxxyxxxtwwqtywuxwuxvxwyxyyxqsqstwvuyyuxvxwywkvznsrsuwuvyxuwvxwxtkyzurrtvxuxxwvvwywxqnyuprrtvvuxxwvuwxyxopthxwruyxuywvyvxwyyyxyjytsvyvuxxvxwxwyxzwzrxutwyvwxxwxwxxywyxxsxssxytxxwxxwxxxxsgdigiiikhfhikkjihjhhiiifhiijgggjjjjihjhhkjsrtuxvvxyuwuxxyvlwyosrtvxuwywwvvywyslzhoxstyxuxwvxwuxxyyxxtwxquzwuxwvwuwxyxxyxrzvsvzwvzywyvxxzxzxzqztswzvvyywywxxzxzyiitrswxvxzwxyxzyyslzuosrswwvyzwxywyyypozzd0000"};
 const TR = PL.tracks, TID = Object.fromEntries(TR.map(t => [t.id, t]));
@@ -1165,6 +1167,11 @@ function go(i, o = {}) {
   const prev = S.i; S.i = i;
   if (prev === CONTI && i !== CONTI && S.vplay) { S.vplay = false; renderContent(true); }
   aw.style.setProperty('--td', o.ms ? o.ms + 'ms' : o.fast ? (SHOW_TD / 1000) + 's' : '.95s');
+  if (prev !== i && !NAT) {
+    const ms = o.ms || (o.fast ? SHOW_TD : 950);
+    aw.classList.add('mv'); strip.style.willChange = 'transform';
+    clearTimeout(go._t); go._t = setTimeout(() => { aw.classList.remove('mv'); if (SWP.lock !== 1) strip.style.willChange = ''; }, ms + 80);
+  }
   strip.style.setProperty('--i', i);
   if (NAT && !o.scrolled) natScrollTo(i);
   /* on a phone no plate is inert: the next one is already under the finger while the strip is still moving */
@@ -1568,8 +1575,11 @@ function startShow() {
   const b = BEATS[SHOW_BEAT];
   S.show = { k: -1, t: 0, last: now(), aLast: -1, stall: 0, synced: false, hold: false, loops: 0 };
   A.loop = true;
+  aw.classList.add('mv');                                        /* the covers stop running from the click */
+  showUI();
   switchTo(SHOW_BEAT, b.off, true);
-  showUI(); showStep(0); loop();
+  raf(() => raf(() => { if (S.show && S.show.k < 0) showStep(0); }));
+  loop();
 }
 /* stop walking and stay where we are; the beat is left alone (manual navigation, or the tour reaching its end) */
 function stopShow() {
@@ -1603,6 +1613,7 @@ function showClock(sh, t) {
 }
 function showTick() {
   const sh = S.show; if (!sh) return;
+  if (sh.k < 0) return;                                          /* not on its first plate yet */
   const bar = showBar(), t = showClock(sh, now()), want = Math.floor((t + SHOW_TD / 1000) / bar);
   const s = SEQ[sh.k], sec = PLATES[s.pl].sec, first = SEQ.findIndex(x => PLATES[x.pl].sec === sec), count = SEQ.filter(x => PLATES[x.pl].sec === sec).length;
   fzs[sec].style.setProperty('--sp', clamp((t / bar - first) / count, 0, 1).toFixed(3));
@@ -1718,7 +1729,7 @@ function logoFix() {
   if (!m) return;
   aw.style.setProperty('--cap', m.cap.toFixed(4)); aw.style.setProperty('--lw', m.lw.toFixed(4)); aw.style.setProperty('--lx', ((m.rb - m.lb) / 2).toFixed(4)); aw.style.setProperty('--lb', m.lb.toFixed(4)); aw.style.setProperty('--rb', m.rb.toFixed(4));
 }
-function logoReady() { logoFix(); aw.classList.add('fr'); logoBoxes(); setFly(FL.p); }
+function logoReady() { logoFix(); aw.classList.add('fr'); logoBoxes(); logoPlace(); }
 (() => {
   let done = false; const go1 = () => { if (!done) { done = true; logoReady(); } };
   try { if (D.fonts && D.fonts.load) D.fonts.load('400 1em "Archivo Black"').then(go1, go1); else go1(); } catch (e) { go1(); }
@@ -1726,44 +1737,63 @@ function logoReady() { logoFix(); aw.classList.add('fr'); logoBoxes(); setFly(FL
 })();
 
 /* ---------- one lockup, from the cover to the corner ----------
-   There is a single lockup in the page: the header's, at its real size. On the cover it is that same node, enlarged by
-   translate3d + scale from its top-left corner onto the box kept for it in the plate; leaving the cover, the transform
-   goes to none. Nothing is ever swapped, so nothing can jump on arrival; its text stays vector at every size (no
-   will-change, no opacity or size change at the end). FL.p: 0 on the cover, 1 in the corner. */
-const FL = { p: 0, tok: 0, big: null, small: null, fixed: false };
+   A single node, laid out at the cover's size. On the cover it is only moved (a whole-pixel translation, no scale, no
+   will-change: sharp everywhere). In the corner it is the same node, reduced by scale(k). Between the two it flies on a
+   CSS transition of transform (the compositor's job, not a script loop); will-change is set just before and removed when
+   it lands. Everything is measured before it starts. FL.p: 0 on the cover, 1 in the corner. */
+const FL = { p: 0, tok: 0, big: null, small: null, nat: null, fixed: false, flying: false, t: 0 };
 const lgEl = $('#logo .awl');
-const bez = (x1, y1, x2, y2) => t => {            /* cubic-bezier(x1,y1,x2,y2) as a function of time */
-  let u = t; for (let k = 0; k < 6; k++) { const x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t, dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2); if (Math.abs(dx) < 1e-6) break; u = clamp(u - x / dx, 0, 1); }
-  return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
-};
-const flyEase = bez(.2, .8, .2, 1), FLY_MS = 560;
+const FLY_MS = 560, FLY_EASE = 'cubic-bezier(.2,.8,.2,1)';
 function offsetBox(el, stop) { let x = 0, y = 0, e = el; while (e && e !== stop) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
-/* the two boxes, by offsets (plates in motion and transforms do not disturb them): the place kept on the cover, and the node's own */
+/* big: the place kept on the cover. nat: the node's own box, untransformed (cover size, at the corner's origin). small: that box once reduced. */
 function logoBoxes() {
   if (FL.fixed) return;
   const b = offsetBox($('.cv-logo'), plates[0]); b.x += st.offsetLeft; b.y += st.offsetTop;
-  FL.big = b; FL.small = offsetBox(lgEl, aw);
+  const L = offsetBox(lgEl, aw), ls = parseFloat(W.getComputedStyle(aw).getPropertyValue('--ls')) || 21, k = L.h ? ls * CROSS_H / L.h : 0;
+  FL.big = b; FL.nat = L; FL.small = { x: L.x, y: L.y, w: L.w * k, h: L.h * k };
 }
 function flyBox(p) { const B = FL.big, s = FL.small; return { x: B.x + (s.x - B.x) * p, y: B.y + (s.y - B.y) * p, w: B.w + (s.w - B.w) * p, h: B.h + (s.h - B.h) * p }; }
-function setFly(p) {
-  p = clamp(p, 0, 1); FL.p = p;
-  const ok = FL.big && FL.big.w && FL.small && FL.small.w;
-  if (p >= 1 || !ok) lgEl.style.transform = '';                 /* in the corner: no transform at all */
-  else { const b = flyBox(p), s = FL.small; lgEl.style.transform = `translate3d(${(b.x - s.x).toFixed(2)}px,${(b.y - s.y).toFixed(2)}px,0) scale(${(b.w / s.w).toFixed(5)})`; }
-  aw.classList.toggle('lg0', p === 0); aw.classList.toggle('lg1', p === 1);
-  $('#logo').toggleAttribute('inert', p !== 1);                 /* it is only a button (back to the cover) once in the corner */
+const logoOk = () => !!(FL.big && FL.big.w && FL.nat && FL.nat.w && FL.small.w);
+/* the transform that puts the node on its box at p; in flight both ends are written in the same form so the browser interpolates them directly */
+function flyForm(p) { const b = flyBox(p), L = FL.nat; return `translate3d(${(b.x - L.x).toFixed(2)}px,${(b.y - L.y).toFixed(2)}px,0) scale(${(b.w / FL.big.w).toFixed(5)})`; }
+function flyState(p, flying) {
+  FL.p = p; FL.flying = flying;
+  aw.classList.toggle('lg0', !flying && p === 0); aw.classList.toggle('lg1', !flying && p === 1);
+  $('#logo').toggleAttribute('inert', flying || p !== 1);       /* it is only a button (back to the cover) once in the corner */
 }
-/* go to the cover (0) or to the corner (1) from wherever the lockup is now */
+/* at rest: no will-change, no 3D layer. Cover: a whole-pixel move, no scale. Corner: the reduction, nothing else. */
+function setRest(p) {
+  clearTimeout(FL.t); lgEl.style.transition = 'none'; lgEl.style.willChange = '';
+  if (logoOk()) lgEl.style.transform = p === 0 ? `translate(${Math.round(FL.big.x - FL.nat.x)}px,${Math.round(FL.big.y - FL.nat.y)}px)` : `scale(${(FL.small.w / FL.nat.w).toFixed(5)})`;
+  flyState(p, false);
+}
+/* fly to the cover (0) or to the corner (1), from wherever the lockup is now */
 function flyTo(target, ms) {
-  const tok = ++FL.tok;
-  if (FL.p === 0 || FL.p === 1 || !FL.big) logoBoxes();
-  if (FL.p === target || !FL.big || !FL.big.w || !FL.small.w || reduced()) return setFly(target);
-  const from = FL.p, t0 = now(), dur = Math.max(1, ms || FLY_MS);
-  const step = () => { if (tok !== FL.tok) return; const q = clamp((now() - t0) / dur, 0, 1); setFly(q >= 1 ? target : from + (target - from) * flyEase(q)); if (q < 1) raf(step); };
-  step();
+  const tok = ++FL.tok, dur = Math.max(1, ms || FLY_MS);
+  if (!FL.flying) { if (FL.p === target) return setRest(target); logoBoxes(); }
+  if (!logoOk() || reduced()) return setRest(target);
+  clearTimeout(FL.t);
+  if (!FL.flying) { lgEl.style.transition = 'none'; lgEl.style.willChange = 'transform'; lgEl.style.transform = flyForm(FL.p); }   /* same picture, flight form */
+  flyState(FL.p, true);
+  const land = () => { if (tok === FL.tok) setRest(target); };
+  raf(() => raf(() => {                                         /* two frames, so the starting style is in before the transition */
+    if (tok !== FL.tok) return;
+    lgEl.style.transition = `transform ${dur}ms ${FLY_EASE}`; lgEl.style.transform = flyForm(target);
+    FL.t = setTimeout(land, dur + 120);
+  }));
+  FL.end = e => { if (e.target === lgEl && e.propertyName === 'transform') land(); };
 }
-/* a finger, or the scroll, is between the cover and the first plate: the lockup is wherever that is */
-function flyDrag(p) { ++FL.tok; if (FL.p === 0 || FL.p === 1 || !FL.big) logoBoxes(); setFly(p); }
+lgEl.addEventListener('transitionend', e => { if (FL.end) FL.end(e); });
+/* a finger, or the scroll, is between the cover and the first plate: the lockup is wherever that is (no transition) */
+function flyDrag(p) {
+  ++FL.tok; p = clamp(p, 0, 1);
+  if (!FL.flying) logoBoxes();
+  if (!logoOk() || p <= 0 || p >= 1) return setRest(p < .5 ? 0 : 1);
+  clearTimeout(FL.t); lgEl.style.transition = 'none'; lgEl.style.willChange = 'transform'; lgEl.style.transform = flyForm(p);
+  flyState(p, true);
+}
+/* boxes changed (resize, fonts): put the lockup back on its box */
+function logoPlace() { if (FL.flying) { ++FL.tok; setRest(FL.p < .5 ? 0 : 1); } else setRest(FL.p); }
 
 /* ---------- phone: the strip is the browser's own horizontal scroller ----------
    (pointer: coarse) and under 768px wide. No arrows, no home-made drag: the system scrolls, with its inertia, and snaps.
@@ -1816,7 +1846,7 @@ function setNat(on) {
   NS.prog = false; clearTimeout(NS.t); clearTimeout(NS.e);
   if (NAT) { plates.forEach(p => { clearTimeout(p._t); p.classList.add('on', 'still'); p.removeAttribute('inert'); }); strip.style.transform = ''; strip.style.transition = ''; st.scrollLeft = slotLeft(slotOf(S.i, S.band)); }
   else { st.scrollLeft = 0; plates.forEach((p, k) => { if (k !== S.i) p.classList.remove('on', 'still'); p.toggleAttribute('inert', k !== S.i); }); openBand(S.band); }
-  logoBoxes(); setFly(S.i === 0 ? 0 : 1); titleUI(); railUI(true);
+  logoBoxes(); setRest(S.i === 0 ? 0 : 1); titleUI(); railUI(true);
 }
 st.addEventListener('scrollend', () => { if (NAT) natSettle(); }, { passive: true });
 /* a finger on the strip takes over from any scroll we started, and from the tour */
@@ -1989,19 +2019,19 @@ D.addEventListener('keydown', e => {
   else if (k === 'b' || k === 'B') openBag(true);
   else if (k === '/' && S.i === BEATSI) { e.preventDefault(); $('#bq').focus(); }
 });
-W.addEventListener('resize', () => { logoFix(); logoBoxes(); setFly(FL.p); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(); });
-if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); setFly(FL.p); fit(); railUI(true); fillUnr(); });
+W.addEventListener('resize', () => { logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(); });
+if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); fillUnr(); });
 
 /* ---------- start ---------- */
 $('#dk').classList.add('cur');
 cue(P.b, BEATS[P.b].off);
 openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
-setFly(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(); fillUnr();
+setRest(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(); fillUnr();
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
   S, P, SEQ, SHOW_TD, showBar, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, SWP, FL, flyBox, flyTo, FLY_MS,
   /* tests only: give the two lockups boxes (jsdom has no layout) */
-  setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.fixed = true; setFly(FL.p); }, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
+  setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.nat = { x: small.x, y: small.y, w: big.w, h: big.h }; FL.fixed = true; logoPlace(); }, flyForm, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
   get A() { return A; }, get NAT() { return NAT; }, setNat, natScroll, natSettle, NS, get playing() { return PLAYING; }, get KITS() { return KITS; },
   setKits(k) { KITS = k; renderKits(); fit(); },
   /* tests only: grow the catalogue to check the navigator at scale */
