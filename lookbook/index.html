@@ -129,6 +129,7 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .cv-bio{margin:14px auto 0;width:33em;max-width:100%;font-size:15px;text-align:center}
 .bio{font-family:var(--ui);font-stretch:100%;font-weight:500;font-size:1em;line-height:1.45;color:rgba(243,241,236,.9);text-wrap:balance}
 .bio .nm{font-weight:800;color:var(--fg);text-decoration-color:rgba(243,241,236,.45)}
+.nw{white-space:nowrap}
 .co-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .co-links .btn{height:40px;padding:0 15px}
 .cv-row{position:relative;flex:none;display:flex;align-items:center;gap:10px}
@@ -909,7 +910,7 @@ const html = {
     const cs = []; TR.forEach(t => { if (cs.length < 16 && !cs.includes(t.cover)) cs.push(t.cover); });
     const run = cs.concat(cs).map(c => `<img src="${cov(c)}" alt="" width="240" height="240">`).join('');
     const names = ORDER.slice().sort((a, b) => b.length - a.length).join('|');
-    const bio = esc(MB.collective.bio).replace(new RegExp('\\+?\\b(' + names + ')\\b', 'g'), (m, n) => who(n));
+    const bio = esc(MB.collective.bio).replace(new RegExp('\\+?\\b(' + names + ')\\b([.,;:!?]*)', 'g'), (m, n, p) => `<span class="nw">${who(n)}${p}</span>`);
     const L = MB.collective.links;
     return `<div class="cv-run" aria-hidden="true"><div class="cv-tr">${run}</div></div>
     <div class="cv-in"><div class="cv-lk">
