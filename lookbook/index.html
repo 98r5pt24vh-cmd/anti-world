@@ -2,7 +2,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=block">
 <style>
 /* ANTIWORLD — lookbook. One horizontal strip of plates, a frieze of sections, a capsule player.
    One type family, the logo's own: Archivo. Extra-condensed black for names and titles, expanded caps for labels. */
@@ -29,9 +30,14 @@
 #aw :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 #aw .st{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* the lockup: its box is exactly as tall as the cross, and the letters sit on the cross's middle, so centring the box centres the word */
-.awl{font-family:"Archivo Black","Arial Black",Impact,sans-serif;font-weight:400;font-stretch:100%;line-height:1;letter-spacing:-.02em;display:inline-flex;align-items:center;height:1.615em;white-space:nowrap;text-transform:uppercase}
-.awl span{display:block;transform:translateY(.011em)}
+/* the lockup, exact for any font. Its box is the cross: 1.615em tall, the cross fills it. The letters hang from the
+   box's bottom edge by their baseline (align-items:baseline: the cross's baseline is its bottom) and are lifted by half
+   of what the cross has over the capitals, so the cross overshoots the capitals by the same amount above and below.
+   --cap is the real cap height of the font on screen (em), measured in the page; .69 is Archivo Black's. */
+.awl{font-family:"Archivo Black","Arial Black",Impact,sans-serif;font-weight:400;font-stretch:100%;line-height:1;letter-spacing:-.02em;display:inline-flex;align-items:baseline;height:1.615em;white-space:nowrap;text-transform:uppercase;transition:opacity .5s}
+.awl span{display:block;transform:translateY(calc((1.615em - var(--cap,.69) * 1em) / -2))}
+/* never shown in a fallback face: the lockup waits for its font (or a short timeout) */
+#aw:not(.fr) .awl{opacity:0}
 #aw .awl svg{height:1.615em;width:.66em;flex:none;margin:0;fill:currentColor}
 
 /* type roles */
@@ -120,10 +126,12 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .cv-tr img{width:min(240px,27vh);height:min(240px,27vh);margin-right:16px;border-radius:24px;object-fit:cover;filter:brightness(.4) saturate(1.1)}
 @keyframes run{to{transform:translate3d(-50%,0,0)}}
 .cv-in{position:relative;flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.cv-logo{font-size:min(13vw,calc((100vh - 608px) / 1.615));line-height:1;width:max-content;max-width:none;display:block}
+.cv-logo{font-size:1em;line-height:1;width:max-content;max-width:none;display:block}
 .cv-logo .awl{display:flex}
 /* everything under the lockup is as wide as the lockup: PRODUCER on its left edge, COLLECTIVE on its right edge */
-.cv-lk{display:flex;flex-direction:column;width:max-content;max-width:100%}
+/* the lockup's size is pure CSS, so it follows every resize: as wide as the plate (--lw = its measured width in em), unless the height of the plate asks for less.
+   The block is centred on the plate, then nudged by --lx (em) so the ink of the A and the ink of the D are at the same distance from the edges. */
+.cv-lk{display:flex;flex-direction:column;width:max-content;max-width:none;margin-inline:auto;position:relative;left:calc(var(--lx,0) * 1em);font-size:max(40px,min(calc((100vw - 2 * var(--px)) / var(--lw,6.53)),calc((100vh - 608px) / 1.615)))}
 .cv-tag{display:flex;justify-content:space-between;margin-top:26px;font-family:var(--sf);font-stretch:125%;font-weight:800;font-size:clamp(19px,3vw,44px);line-height:1;letter-spacing:.04em;text-transform:uppercase}
 /* the bio: a small centred column between the two words, starting just under their line; then the collective's two links */
 .cv-bio{margin:14px auto 0;width:33em;max-width:100%;font-size:15px;text-align:center}
@@ -544,9 +552,9 @@ a.ab-n:hover{opacity:.78}
   .pl .sc{flex:none;overflow:visible;padding-bottom:0;-webkit-mask-image:none;mask-image:none}
   .p-cover{overflow:hidden;padding-bottom:20px}
   .cv-run{inset:0 0 358px 0}
-  .cv-logo{font-size:13.4vw}
   .cv-tr img{width:min(200px,24vh);height:min(200px,24vh);margin-right:12px;border-radius:20px}
-  .cv-lk{width:100%}
+  .cv-lk{width:100%;font-size:max(40px,min(calc((100vw - 32px) / var(--lw,6.53)),calc((100vh - 624px) / 1.615)))}
+  .cv-lk>.px{align-self:center}
   .cv-tag{margin-top:16px;font-size:min(5.1vw,34px)}
   .cv-bio{margin:14px 0 0;width:auto;font-size:13.5px;text-align:left}
   .bio{text-wrap:pretty}
@@ -930,7 +938,7 @@ const html = {
     const L = MB.collective.links;
     return `<div class="cv-run" aria-hidden="true"><div class="cv-tr">${run}</div></div>
     <div class="cv-in"><div class="cv-lk">
-      <div class="px"><h1 class="cv-logo a" style="--d:0;--b:0" data-fit="fill" aria-label="ANTIWORLD">${LOGO}</h1></div>
+      <div class="px"><h1 class="cv-logo a" style="--d:0;--b:0" aria-label="ANTIWORLD">${LOGO}</h1></div>
       <p class="cv-tag a" style="--d:2;--b:2"><span>Producer</span><span>collective</span></p>
       <div class="cv-bio a" style="--d:3;--b:3">
         <p class="bio">${bio}</p>
@@ -1526,6 +1534,42 @@ function fit() {
   });
 }
 
+/* ---------- the lockup, measured on the font that is really on screen ----------
+   cap: cap height (em). lb / rb: empty space between the box and the ink of the A, and of the D (em, letter-spacing included).
+   lw: width of the whole lockup (em). From these, CSS does the rest: --cap places the letters so the cross overshoots them
+   equally above and below, --lw sizes the cover lockup to the plate, --lx centres its ink. */
+const LS = -.02, CROSS_W = .66, CROSS_H = 1.615;
+function logoMetrics(measure) {
+  const F = 200, n = measure('N', F), a = measure('AN', F), b = measure('IWORLD', F);
+  if (!n || !(n.actualBoundingBoxAscent > 0) || !(a.width > 0)) return null;
+  return {
+    cap: n.actualBoundingBoxAscent / F,
+    lb: -(a.actualBoundingBoxLeft || 0) / F,
+    rb: (b.width - (b.actualBoundingBoxRight || b.width)) / F + LS,
+    lw: a.width / F + 2 * LS + CROSS_W + b.width / F + 6 * LS
+  };
+}
+/* where everything lands, from the same numbers the CSS uses (px = side padding of the plate, hres = height kept for the rest of the cover) */
+function logoGeom(m, W0, H0, px, hres) {
+  const avail = W0 - 2 * px, fs = Math.max(40, Math.min(avail / m.lw, (H0 - hres) / CROSS_H)), boxW = m.lw * fs, lx = (m.rb - m.lb) / 2;
+  const boxL = px + (avail - boxW) / 2 + lx * fs, lift = (CROSS_H - m.cap) / 2 * fs;
+  return { fs, boxW, boxL, inkLeft: boxL + m.lb * fs, inkRight: W0 - (boxL + boxW - m.rb * fs), over: CROSS_H * fs - lift - m.cap * fs, under: lift };
+}
+function logoFix() {
+  let cx = null; try { cx = D.createElement('canvas').getContext('2d'); } catch (e) {}
+  if (!cx || !cx.measureText) return;
+  const el = $('.awl'), fam = (el && W.getComputedStyle(el).fontFamily) || '"Archivo Black","Arial Black",Impact,sans-serif';
+  const m = logoMetrics((s, F) => { cx.font = `400 ${F}px ${fam}`; cx.textBaseline = 'alphabetic'; return cx.measureText(s); });
+  if (!m) return;
+  aw.style.setProperty('--cap', m.cap.toFixed(4)); aw.style.setProperty('--lw', m.lw.toFixed(4)); aw.style.setProperty('--lx', ((m.rb - m.lb) / 2).toFixed(4));
+}
+function logoReady() { logoFix(); aw.classList.add('fr'); }
+(() => {
+  let done = false; const go1 = () => { if (!done) { done = true; logoReady(); } };
+  try { if (D.fonts && D.fonts.load) D.fonts.load('400 1em "Archivo Black"').then(go1, go1); else go1(); } catch (e) { go1(); }
+  setTimeout(go1, 2500);
+})();
+
 /* ---------- events ---------- */
 aw.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t || !aw.contains(t)) return;
@@ -1602,8 +1646,8 @@ D.addEventListener('keydown', e => {
   else if (k === 'b' || k === 'B') openBag(true);
   else if (k === '/' && S.i === BEATSI) { e.preventDefault(); $('#bq').focus(); }
 });
-W.addEventListener('resize', () => { fit(); listRender(true); waves(); railUI(true); fillUnr(); });
-if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { fit(); railUI(true); fillUnr(); });
+W.addEventListener('resize', () => { logoFix(); fit(); listRender(true); waves(); railUI(true); fillUnr(); });
+if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); fit(); railUI(true); fillUnr(); });
 
 /* ---------- start ---------- */
 $('#dk').classList.add('cur');
@@ -1611,7 +1655,7 @@ openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
 volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(); fillUnr();
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
-  S, P, SEQ, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, applyView, listRender, waveDots, fit,
+  S, P, SEQ, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
   get A() { return A; }, get KITS() { return KITS; },
   setKits(k) { KITS = k; renderKits(); fit(); },
   /* tests only: grow the catalogue to check the navigator at scale */
