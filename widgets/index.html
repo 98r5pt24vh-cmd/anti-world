@@ -322,7 +322,7 @@
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 96px),transparent);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 96px),transparent)}
 .aw.m .pb::-webkit-scrollbar{display:none}
 .aw.m .pb>*{flex:none}
-.aw.m .pb::after{content:"";display:block;height:104px;flex:none}
+.aw.m .pb::after{content:"";display:block;height:104px;flex:none;order:99}
 .aw.m .scroll{overflow:visible;-webkit-mask-image:none;mask-image:none}
 .aw.m .scroll::after{height:16px}
 .aw.m .sub{padding:16px 16px 0}
@@ -541,6 +541,10 @@ a.pr:hover .go{opacity:1;transform:none}
 .aw.m .bbr{--cols:28px minmax(0,1fr) 40px 36px 28px;order:2}
 .aw.m .bbr .a,.aw.m .bbr .du,.aw.m .bbr .c2{display:none}
 .aw.m .btb{flex-direction:column}
+.aw.m .srch{flex:none;height:44px}
+.aw.m .bbr .filt{flex-wrap:nowrap;flex:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:36px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 40px),transparent)}
+.aw.m .bbr .filt::-webkit-scrollbar{display:none}
+.aw.m .bbr .fp{flex:none}
 .aw.m .sorts{align-self:flex-start}
 .aw.m .bv{flex:none;height:420px}
 .aw.m .bd{width:auto;align-self:stretch}
