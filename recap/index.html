@@ -1408,8 +1408,8 @@ function go(v, o = {}) {
     const sc = $('.vs', el); if (sc) sc.scrollTop = 0;
     if (o.focus) { const f = $(o.focus, el); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} } }
   };
-  if (o.from && !RM.matches && o.from.getBoundingClientRect) flood(o.from, swOf(v), () => { o.snap = true; run(); });
-  else run();
+  if (o.from && !RM.matches && o.from.getBoundingClientRect) flood(o.from, swOf(v), () => { if (o.onCovered) o.onCovered(); o.snap = true; run(); });
+  else { if (o.onCovered) o.onCovered(); run(); }
 }
 function flood(fromEl, sw, then) {
   const f = $('#flood'), r = fromEl.getBoundingClientRect(), vw = W.innerWidth, vh = W.innerHeight;
@@ -1902,7 +1902,7 @@ D.addEventListener('click', e => {
     case 'go': go(t.dataset.v, { from: t.classList.contains('card') ? t : null }); break;
     case 'hub': go('hub'); break;
     case 'replay': if (SG.on) stClose(); openIntro(); break;
-    case 'enter': stClose(); go('hub', { from: t }); break;
+    case 'enter': { const fl = $('#flood'); fl.style.zIndex = '45'; go('hub', { from: t, onCovered: () => { story.style.transition = 'none'; stClose(); setTimeout(() => { story.style.transition = ''; }, 80); } }); setTimeout(() => { fl.style.zIndex = ''; }, 1300); break; }
     case 'play': if (P.b === bi) toggle(); else playBeat(bi); break;
     case 'pp': toggle(); break;
     case 'prev': step(-1); break;
