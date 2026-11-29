@@ -541,6 +541,8 @@ a.ab-n:hover{opacity:.78}
 #mu .i-mu{display:none}
 #aw.muted #mu .i-mu{display:block}
 #aw.muted #mu .i-vo{display:none}
+/* where the page cannot set the volume (iOS): no slider, the mute button stays */
+#aw.novol #vr{display:none}
 #get{margin-left:6px}
 
 /* the cover that follows the pointer */
@@ -1287,42 +1289,29 @@ function countUp(root) {
   });
 }
 
-/* ---------- audio: one element ----------
-   The click at the start of the show came from the old engine: play() was called before the file's metadata was there,
-   and the start position was then written (currentTime = first downbeat) once playback had begun: a seek 27 ms into a
-   playing file, at full gain, with a second muted player started beside it to "wake" it. Now there is a single player:
-   the beat is loaded as soon as the cover shows, the position is written before play() and only if it differs, play()
-   waits for canplay, the gain starts at 0 and rises in 120 ms, and it falls in 150 ms before any pause or change of beat.
-   element -> gain (fades) -> master gain (the one volume) -> out. Without Web Audio: element.volume = volume x fade. */
+/* ---------- audio: one <audio> element, played directly ----------
+   No Web Audio anywhere: once an element is routed through a Web Audio graph, Safari can leave that graph suspended or
+   interrupted and the element is then silent without any error. The element plays by itself; the volume and the fades
+   are its own `volume` (volume x fade). One element, one play() inside the gesture, the position written before it.
+   On iOS `volume` cannot be written: no fade is attempted there, the slider is hidden and mute is `muted`. */
 const A = new Audio();
 A.preload = 'metadata'; A._b = -1; A._at = null; A._fade = 0;
 const DECKS = [A];
 const P = { b: BI.nether };
 const FADE_IN = 120, FADE_OUT = 150;
-let AC = null, MG = null, DG = null, PLAYING = false, wantTok = 0, rampTok = 0;
+let PLAYING = false, wantTok = 0, rampTok = 0;
+/* can this browser set an element's volume? (write a value, read it back) */
+const VOLRO = (() => { try { const t = new Audio(); t.volume = .5; return Math.abs(t.volume - .5) > .01; } catch (e) { return true; } })();
 const outVol = () => (S.muted ? 0 : S.vol);
-function ctx() {
-  try {
-    if (!AC) {
-      const C = W.AudioContext || W.webkitAudioContext; if (!C) return;
-      AC = new C();
-      MG = AC.createGain(); MG.gain.value = outVol(); MG.connect(AC.destination);
-      DG = AC.createGain(); DG.gain.value = A._fade; AC.createMediaElementSource(A).connect(DG); DG.connect(MG); A.volume = 1;
-    }
-    if (AC.state === 'suspended' && AC.resume) AC.resume();
-  } catch (e) {}
-}
-function applyVol() {
-  if (MG && AC) { try { MG.gain.setTargetAtTime(outVol(), AC.currentTime, .02); } catch (e) { MG.gain.value = outVol(); } }
-  if (!DG) A.volume = clamp(outVol() * A._fade, 0, 1);
-}
-function setFade(v) { A._fade = v; if (DG) { try { DG.gain.value = v; } catch (e) {} } else A.volume = clamp(outVol() * v, 0, 1); }
-/* a gain ramp drawn frame by frame, so nothing ever starts or stops on a step */
+function applyVol() { A.muted = !!S.muted; if (!VOLRO) { try { A.volume = clamp(outVol() * A._fade, 0, 1); } catch (e) {} } }
+function setFade(v) { A._fade = v; if (!VOLRO) { try { A.volume = clamp(outVol() * v, 0, 1); } catch (e) {} } }
+/* a volume ramp drawn frame by frame, so nothing starts or stops on a step (where the volume cannot be set: straight to the end) */
 function ramp(to, ms, then) {
   const id = ++rampTok, from = A._fade, t0 = now();
+  if (VOLRO || !(ms > 0)) { setFade(to); if (then) then(); return; }
   const step = () => {
     if (id !== rampTok) return;
-    const k = ms > 0 ? clamp((now() - t0) / ms, 0, 1) : 1;
+    const k = clamp((now() - t0) / ms, 0, 1);
     setFade(from + (to - from) * k);
     if (k < 1) raf(step); else if (then) then();
   };
@@ -1339,26 +1328,28 @@ function place() {
   if (Math.abs((A.currentTime || 0) - A._at) > .001) { try { A.currentTime = A._at; } catch (e) {} }
   A._at = null;
 }
-/* start: one play(), called in the gesture itself (a phone refuses a play() that comes later). The position is written
-   before it and never after: if the file's metadata is not there yet, a start within the first tenth of a second simply
-   begins at 0 (the tour reads the clock from the file, so it stays on the bar lines); a real seek waits for the metadata.
-   The gain is at 0 when play() is called and rises in 120 ms once sound is really coming out. */
+/* play() was refused (autoplay policy, no gesture): say so, and put the interface back to paused */
+function playRefused(err, tok) {
+  if (err && err.name === 'AbortError') return;                  /* our own pause() arrived first: not a refusal */
+  try { W.console.error('[ANTIWORLD] audio.play() was refused:', err); } catch (e) {}
+  if (tok !== wantTok) return;
+  PLAYING = false; ++rampTok; if (S.show) stopShow(); sync();
+}
+/* start: play() is called here, synchronously, in the click that asked for it (Safari refuses a play() that has left the
+   gesture). The position is written before it when the file's metadata is there. If it is not: a start within the first
+   tenth of a second simply begins at 0, and a real seek is applied once, when the metadata arrives.
+   The volume is at 0 when play() is called and rises in 120 ms once sound is really coming out. */
 function start() {
   if (SP.open) spClose(true);          /* never two sounds: a beat takes the dock back from the preview */
-  ctx(); applyVol();
+  applyVol();
   if (S.vplay) { S.vplay = false; renderContent(true); }
   PLAYING = true; const tok = ++wantTok;
   if (!A.paused) { ramp(1, FADE_IN); sync(); loop(); return; }          /* it was fading out: come back up, no second play() */
-  const run = () => {
-    if (tok !== wantTok || !PLAYING || !A.paused) return;
-    place(); if (A._at != null && A._at < .1) A._at = null;
-    ++rampTok; setFade(0);
-    const up = () => { A.removeEventListener('playing', up); if (tok === wantTok && PLAYING) ramp(1, FADE_IN); };
-    A.addEventListener('playing', up); setTimeout(up, 400);
-    try { const pr = A.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
-  };
-  if (A.readyState >= 1 || A._at == null || A._at < .1) run();
-  else { const once = () => { A.removeEventListener('loadedmetadata', once); run(); }; A.addEventListener('loadedmetadata', once); setTimeout(once, 1500); }
+  place(); if (A._at != null && A._at < .1) A._at = null;
+  ++rampTok; setFade(VOLRO ? 1 : 0);
+  const up = () => { A.removeEventListener('playing', up); if (tok === wantTok && PLAYING) ramp(1, FADE_IN); };
+  A.addEventListener('playing', up); setTimeout(up, 400);
+  try { const pr = A.play(); if (pr && pr.catch) pr.catch(err => playRefused(err, tok)); } catch (err) { playRefused(err, tok); }
   sync(); loop();
 }
 /* stop: fade to silence, then pause */
@@ -1401,7 +1392,8 @@ function seek(f) {
   else { const t = f * dur(); try { A.currentTime = t; } catch (e) { A._at = t; } }
   frame();
 }
-A.addEventListener('loadedmetadata', place);
+/* a seek asked before the metadata was there is applied now, once (starts near 0 never are: see start) */
+A.addEventListener('loadedmetadata', () => { if (A._at != null && !A.paused && A._at >= .1) { try { A.currentTime = A._at; } catch (e) {} A._at = null; } else place(); });
 A.addEventListener('canplay', place);
 A.addEventListener('play', () => { sync(); loop(); });
 A.addEventListener('pause', () => { if (PLAYING && !A.ended) { /* paused from outside (headphones, the system): follow it */ PLAYING = false; } sync(); });
@@ -1410,7 +1402,7 @@ function setVol(v) { S.vol = clamp(v, 0, 1); if (S.vol > 0) S.muted = false; sto
 function volUI() {
   const v = S.muted ? 0 : Math.round(S.vol * 100), r = $('#vr');
   r.value = v; r.style.setProperty('--v', v + '%'); r.setAttribute('aria-valuetext', S.muted ? 'Muted' : v + '%');
-  aw.classList.toggle('muted', S.muted || S.vol === 0);
+  aw.classList.toggle('muted', S.muted || S.vol === 0); aw.classList.toggle('novol', VOLRO);
   $('#mu').setAttribute('aria-label', S.muted ? 'Unmute' : 'Mute');
 }
 
@@ -2236,6 +2228,7 @@ W.__aw = {
   /* tests only: give the two lockups boxes (jsdom has no layout) */
   setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.nat = { x: small.x, y: small.y, w: big.w, h: big.h }; FL.fixed = true; logoPlace(); }, flyForm, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
   SP, SPT, spPlay, spClose, spToggle, spSeek, spStep, spUpdate,
+  VOLRO, get fade() { return A._fade; },
   get A() { return A; }, get NAT() { return NAT; }, setNat, natScroll, natSettle, NS, get playing() { return PLAYING; }, get KITS() { return KITS; },
   setKits(k) { KITS = k; renderKits(); fit(); },
   /* tests only: grow the catalogue to check the navigator at scale */
