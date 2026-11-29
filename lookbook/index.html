@@ -1501,8 +1501,11 @@ function spEnsure() {
     if (SP.box !== box) { try { ctl.destroy(); } catch (e) {} return; }      /* another list was asked for meanwhile */
     SP.ctl = ctl;
     ctl.addListener('playback_update', e => spUpdate((e && e.data) || {}));
-    ctl.addListener('ready', () => { SP.rdy = true; if (SP.open && SP.want && !SP.playing && !SP.asked) spAsk(); });
+    ctl.addListener('ready', () => { SP.rdy = true; if (SP.open && SP.want && !SP.playing && !SP.asked) spAsk(); else spPre(); });
   });
+  /* Spotify marks its iframe loading="lazy": off screen it would never load and the warm-up would warm nothing */
+  const eager = () => { const f = $('iframe', box); if (f && f.loading !== 'eager') f.loading = 'eager'; return !!f; };
+  if (!eager() && W.MutationObserver) { const mo = new W.MutationObserver(() => { if (eager()) mo.disconnect(); }); mo.observe(box, { childList: true, subtree: true }); }
   spPlace();
 }
 function spAsk() {
@@ -1512,8 +1515,13 @@ function spAsk() {
 /* hover or touch of a placement, nothing playing: have a controller ready in that list */
 function spWarm(row) {
   if (SP.open || S.show) return;
+  SP.hov = row.dataset.sp; clearTimeout(SP.hovT); SP.hovT = setTimeout(spPre, 120);   /* the title under the pointer is loaded ahead: the click only has to play */
   if (SP.box) { if (SP.box.parentElement === row.parentElement || now() - SP.madeAt < 1500) return; spKill(); }
   SP.warm = row; spEnsure();
+}
+function spPre() {
+  if (SP.open || S.show || !SP.ctl || !SP.rdy || !SP.hov || SP.uri === SP.hov || !SPT[SP.hov]) return;
+  try { SP.ctl.loadUri(spUri(SP.hov)); SP.uri = SP.hov; } catch (e) {}
 }
 function spKill() {
   if (SP.ctl) { try { SP.ctl.pause(); } catch (e) {} try { SP.ctl.destroy(); } catch (e) {} }
@@ -1524,6 +1532,7 @@ function spPlay(id, from) {
   if (!id || !SPT[id]) return;
   const row = (from && from.closest && from.closest('[data-sp]')) || SP.row; if (!row) return;
   if (SP.open && SP.id === id && SP.row === row) { spToggle(); return; }     /* the title that is there: play / pause, nothing reloaded */
+  clearTimeout(SP.hovT);
   if (S.show) stopShow();
   if (S.vplay) { S.vplay = false; renderContent(true); }
   halt();                                             /* the beat fades out (150 ms) and pauses */
@@ -1804,7 +1813,7 @@ function filmScroll(d) {
 }
 
 /* ---------- the tour: one beat, NETHER, from the first bar to the last; the lookbook walks on its bar lines ----------
-   Each producer one bar, Placements two, each unreleased artist half a bar, then Content, Kits and Beats one bar each, and
+   Each producer one bar, Placements two, the five biggest unreleased artists one bar each and the others half a bar, then Content, Kits and Beats one bar each, and
    back to the cover, where it ends and the beat plays on. The grid is the beat's measured one (grid.bpm, first downbeat at
    grid.first), not its label. Every change STARTS on its bar line (or half-bar line): the slide is at its fastest in its
    first frames and the change of artist is instant, so the start is what the eye reads as the hit. Clock: the player's
@@ -1817,7 +1826,7 @@ const SEQ = (() => {
   const L = [], add = (o, bars) => { const p = L[L.length - 1]; L.push(Object.assign(o, { bars, from: p ? p.from + p.bars : 0 })); };
   MEM.forEach((m, k) => add({ pl: LOOK0 + k }, 1));
   add({ pl: CATI }, 1); add({ pl: CATI }, 1);
-  UG.forEach((g, k) => add({ pl: UNRI, band: k }, .5));           /* each artist half a bar: on the beat, twice as quick */
+  UG.forEach((g, k) => add({ pl: UNRI, band: k }, k < 5 ? 1 : .5));   /* the five biggest artists a bar each, the others half a bar */
   add({ pl: CONTI }, 1); add({ pl: KITSI }, 1); add({ pl: BEATSI }, 1);
   return L;
 })();
