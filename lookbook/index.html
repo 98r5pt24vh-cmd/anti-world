@@ -1268,7 +1268,7 @@ function go(i, o = {}) {
     raf(() => raf(() => { if (S.i === i) { np.classList.add('on'); if (PLATES[i].k === 'cat' && !o.show) countUp(np); } }));
   }
   const p = PLATES[i];
-  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || FLY_MS);   /* on a phone the lockup follows the scroll itself */
+  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || (o.fast ? Math.max(SHOW_TD, FLY_FAST) : FLY_MS));   /* on a phone the lockup follows the scroll itself */
   tourUI();
   const wasProd = aw.classList.contains('prod');
   if (p.k === 'look') S.look = i - LOOK0;
@@ -2087,7 +2087,9 @@ function logoReady() { logoFix(); aw.classList.add('fr'); logoBoxes(); logoPlace
    it lands. Everything is measured before it starts. FL.p: 0 on the cover, 1 in the corner. */
 const FL = { p: 0, tok: 0, big: null, small: null, nat: null, fixed: false, flying: false, t: 0 };
 const lgEl = $('#logo .awl');
-const FLY_MS = 560, FLY_EASE = 'cubic-bezier(.2,.8,.2,1)';
+/* the lockup flies with the strip: same duration, same curve (--io), so it never gets ahead of the plates; in the tour, where
+   the plates change at once, it is there in a blink */
+const FLY_MS = 950, FLY_FAST = 160, FLY_EASE = 'cubic-bezier(.76,0,.24,1)';
 function offsetBox(el, stop) { let x = 0, y = 0, e = el; while (e && e !== stop) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
 /* big: the place kept on the cover. nat: the node's own box, untransformed (cover size, at the corner's origin). small: that box once reduced. */
 function logoBoxes() {
