@@ -1268,7 +1268,7 @@ function go(i, o = {}) {
     raf(() => raf(() => { if (S.i === i) { np.classList.add('on'); if (PLATES[i].k === 'cat' && !o.show) countUp(np); } }));
   }
   const p = PLATES[i];
-  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || (o.fast ? SHOW_TD : FLY_MS));   /* in the tour (SHOW_TD 0) the lockup does not fly: it is there with the plate */   /* on a phone the lockup follows the scroll itself */
+  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || (o.fast ? (i === 0 ? FLY_BACK : SHOW_TD) : FLY_MS));   /* end of the tour: the cover is there at once, the lockup flies back to it */   /* on a phone the lockup follows the scroll itself */
   tourUI();
   const wasProd = aw.classList.contains('prod');
   if (p.k === 'look') S.look = i - LOOK0;
@@ -1864,7 +1864,9 @@ const SHOW_BEAT = BI.nether, SHOW_TD = 0;
 const showGrid = () => { const b = BEATS[SHOW_BEAT]; return b.grid || { bpm: b.bpm, first: b.off }; };
 const SEQ = (() => {
   const L = [], add = (o, bars) => { const p = L[L.length - 1]; L.push(Object.assign(o, { bars, from: p ? p.from + p.bars : 0 })); };
-  MEM.forEach((m, k) => add({ pl: LOOK0 + k }, 1));
+  /* NETHER opens with one bar of tag, then drops: that bar is the walk from the cover to the first producer, made as by hand
+     (the strip slides, the lockup flies); the beat drops on a plate that is in place, and the first producer keeps its bar */
+  MEM.forEach((m, k) => add({ pl: LOOK0 + k, walk: k === 0 }, k === 0 ? 2 : 1));
   add({ pl: CATI }, 1); add({ pl: CATI }, 1);
   UG.forEach((g, k) => add({ pl: UNRI, band: k }, k < 5 ? 1 : .5));   /* the five biggest artists a bar each, the others half a bar */
   add({ pl: CONTI }, 1); add({ pl: KITSI }, 1); add({ pl: BEATSI }, 1);
@@ -1932,7 +1934,7 @@ function showStep(k) {
   if (!s) { stopShow(); return go(0, { fast: true }); }
   sh.k = k;
   if (NAT && s.band != null) S.band = s.band;      /* on a phone each artist is a plate of the strip */
-  if (S.i !== s.pl) go(s.pl, { show: true, fast: true });
+  if (S.i !== s.pl) go(s.pl, s.walk ? { show: true } : { show: true, fast: true });
   if (s.band != null) { if (NAT) { natScrollTo(UNRI, s.band); setBand(s.band); } else openBand(s.band); }
 }
 /* the tour's time in seconds since the first downbeat */
@@ -2089,7 +2091,7 @@ const FL = { p: 0, tok: 0, big: null, small: null, nat: null, fixed: false, flyi
 const lgEl = $('#logo .awl');
 /* the lockup flies with the strip: same duration, same curve (--io), so it never gets ahead of the plates; in the tour, where
    the plates change at once, it does not fly at all */
-const FLY_MS = 950, FLY_EASE = 'cubic-bezier(.76,0,.24,1)';
+const FLY_MS = 950, FLY_BACK = 560, FLY_EASE = 'cubic-bezier(.76,0,.24,1)';
 function offsetBox(el, stop) { let x = 0, y = 0, e = el; while (e && e !== stop) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; }
 /* big: the place kept on the cover. nat: the node's own box, untransformed (cover size, at the corner's origin). small: that box once reduced. */
 function logoBoxes() {
