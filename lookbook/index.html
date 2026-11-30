@@ -1854,7 +1854,7 @@ function filmScroll(d) {
 }
 
 /* ---------- the tour: one beat, POLLUTION, from the first bar to the last; the lookbook walks on its bar lines ----------
-   Each producer one bar, Placements one, the five biggest unreleased artists one bar each and the others half a bar, then Content, Kits and Beats one bar each, and
+   Each producer one bar, Placements two, the five biggest unreleased artists one bar each and the others half a bar, then Content, Kits and Beats one bar each, and
    back to the cover, where it ends and the beat plays on. The grid is the beat's measured one (grid.bpm, first downbeat at
    grid.first), not its label. Every change STARTS on its bar line (or half-bar line): the slide is at its fastest in its
    first frames and the change of artist is instant, so the start is what the eye reads as the hit. Clock: the player's
@@ -1870,7 +1870,7 @@ const SEQ = (() => {
   const walk = .95 / (240 / showGrid().bpm);               /* the slide by hand lasts .95 s: that much of a bar */
   add({ pl: 0 }, 1 - walk);                               /* the tag begins on the cover; the walk leaves so as to LAND on the drop */
   MEM.forEach((m, k) => add({ pl: LOOK0 + k, walk: k === 0 }, k === 0 ? 1 + walk : 1));
-  add({ pl: CATI }, 1);
+  add({ pl: CATI }, 2);
   UG.forEach((g, k) => add({ pl: UNRI, band: k }, k < 5 ? 1 : .5));   /* the five biggest artists a bar each, the others half a bar */
   add({ pl: CONTI }, 1); add({ pl: KITSI }, 1); add({ pl: BEATSI }, 1);
   return L;
