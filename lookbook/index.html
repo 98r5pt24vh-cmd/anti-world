@@ -1240,6 +1240,8 @@ function setWash(c) {
   wash[washK].classList.remove('on');
   if (c) { washK = 1 - washK; wash[washK].style.backgroundImage = `url(${cov(c)})`; wash[washK].classList.add('on'); }
 }
+/* Placements: the wash is the cover of the first title of the list as it is filtered (All: the most streamed) */
+function catWash() { const t = S.flt === 'all' ? null : TR.find(x => (x.credits || []).includes(S.flt)); return (t || TOP).cover; }
 function go(i, o = {}) {
   i = clamp(i | 0, 0, N - 1);
   if (!o.show && !o.scrolled && S.show) stopShow();
@@ -1272,7 +1274,7 @@ function go(i, o = {}) {
   $('#pv').disabled = i === 0; $('#nx').disabled = i === N - 1;
   $('#pv').setAttribute('aria-label', i > 0 ? 'Previous: ' + plateName(PLATES[i - 1]) : 'Previous');
   $('#nx').setAttribute('aria-label', i < N - 1 ? 'Next: ' + plateName(PLATES[i + 1]) : 'Next');
-  setWash(p.w || null);
+  setWash(p.k === 'cat' ? catWash() : p.w || null);
   peekOff();
   if (p.k === 'cat' && prev !== i && S.flt === 'all') $('#catl').classList.remove('whole');   /* a fresh arrival on the full list may stagger again */
   if ((p.k === 'cat' || p.k === 'look') && !S.show) idle(() => { if (!S.show) spApi(); });
@@ -1497,7 +1499,7 @@ function spEnsure() {
   box.className = 'sp-box'; box.setAttribute('role', 'presentation'); box.innerHTML = '<div class="sp-in"></div>';
   if (W.getComputedStyle(zone).position === 'static') zone.classList.add('sp-z');
   zone.appendChild(box); SP.box = box; SP.made = 1; SP.madeAt = now(); SP.rdy = false; SP.uri = id;
-  SP.api.createController($('.sp-in', box), { uri: spUri(id), width: '100%', height: 80, theme: 'dark' }, ctl => {
+  SP.api.createController($('.sp-in', box), { uri: spUri(id), width: '100%', height: 80 }, ctl => {
     if (SP.box !== box) { try { ctl.destroy(); } catch (e) {} return; }      /* another list was asked for meanwhile */
     SP.ctl = ctl;
     ctl.addListener('playback_update', e => spUpdate((e && e.data) || {}));
@@ -2286,6 +2288,7 @@ aw.addEventListener('click', e => {
   else if (a === 'band') { const k = +t.dataset.k; if (S.show) stopShow(); if (NAT) { natScrollTo(UNRI, k); setBand(k); } else openBand(k); }
   else if (a === 'flt') {
     S.flt = t.dataset.f;
+    if (S.i === CATI) setWash(catWash());
     $$('.flt .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === S.flt)));
     /* The first twelve lines of the full list carry the plate's entrance animation (a delay by rank). A line that comes back
        from display:none restarts its animation: those twelve, the most streamed ones, arrived up to a second after the rest.
