@@ -227,8 +227,10 @@ def main():
     known, _ = merged(known, {t['id']: t.get('streams') for p in PAGES[1:] for t in inline(pages[p], 'PL')[1]['tracks']})
     offline = '--offline' in ARGS
     full = '--full' in ARGS or os.environ.get('REFRESH_FULL') in ('1', 'true') or not os.path.exists(STREAMS)
-    # once a day everything is read again whatever the sentinels say, for the tracks Spotify updates late
-    full = full or (os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and datetime.datetime.utcnow().hour == 6)
+    # Spotify moves its counters late in the evening, Paris time (seen on 1-3 Dec 2026: after 21:30, after 22:30, not
+    # yet at 20:00). The sentinels catch that moment; once a night, around 3 in the morning in Paris (02:17 UTC), every
+    # counter is read again whatever they say, for what was missed or updated late.
+    full = full or (os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and datetime.datetime.utcnow().hour == 2)
 
     ups = 0
     if not offline and '--no-streams' not in ARGS:

@@ -1,6 +1,7 @@
 # Keeps antiworldmusic.com current on its own: Spotify play counts and the members' YouTube videos.
 # Every run reads two sentinel tracks and the four channels (about a minute); every counter is read only when
-# Spotify has moved, once a day in any case, or when the run is started by hand.
+# Spotify has moved (late in the evening, Paris time), once a night in any case (02:17 UTC, about 3 in the morning in
+# Paris), or when the run is started by hand.
 name: Refresh streams and videos
 
 on:
