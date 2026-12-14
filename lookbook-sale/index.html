@@ -112,6 +112,12 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
    with no colour): a neighbour then touches the window, which is what makes a browser paint it ahead. The slide to the next
    plate starts on a plate that is already painted instead of waiting for it. Not on a phone, where the strip scrolls natively. */
 #aw:not(.nat) .pl.on,#aw:not(.nat) .pl.near{will-change:transform;box-shadow:0 0 0 3px rgba(0,0,0,0)}
+/* During the tour, once the walk from the cover is done, nothing in a plate is a layer of its own: its lists do not scroll
+   and the producer's name does not drift, so all of it is painted with the plate, ahead, while it is the next one. A browser
+   does not paint ahead the layers of a plate that is not on screen yet: left as layers, WebKit painted them when the plate
+   came in, on the beat (measured: slow frames of the tour from 47 to 31, those over 40 ms from 19 to 9). */
+#aw.flat .sc{overflow:hidden}
+#aw.flat .p-look .px{transform:none;transition:none}
 /* entrances are animations, so they never fight an element's own hover transitions.
    Browsing: a quick stagger. In the show: one step per beat of the track that is playing. */
 .a{opacity:0}
@@ -192,13 +198,12 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 #aw .hero-f .pp.sm svg,#aw .hero-f .sp-x svg{width:11px;height:11px}
 .cat{display:flex;flex-direction:column;min-height:0;min-width:0}
 .flt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px;flex:none}
-.row{position:relative;z-index:0;display:flex;align-items:center;gap:14px;height:58px;padding:0 10px 0 4px;border-radius:18px}
-/* The highlight under the pointer is a layer of its own that fades (opacity only). A background fading on the line itself
-   had the whole line, its text and its cover, painted again at every frame of the fade, on every line the pointer had just
-   crossed: that is what dragged when the pointer ran down the list. */
-.row::before,.br::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(243,241,236,.07);opacity:0;transition:opacity .3s;pointer-events:none}
-.row:hover::before,.br:hover::before{opacity:1}
-.row.cur::before,.row.spo::before,.br.sel::before{display:none}
+/* The highlight under the pointer is the line's own background, fading. Measured in WebKit (Safari's engine): it costs
+   nothing while the pointer runs down the list. Do NOT give the lines a position or a z-index to put the highlight on a
+   layer of its own: each of the hundred lines then becomes a layer when the first twelve animate in, and arriving on
+   Placements took 120 to 190 ms instead of 40 (tried and measured on 14 Dec 2026, sources/outils/perf-wk.mjs). */
+.row{display:flex;align-items:center;gap:14px;height:58px;padding:0 10px 0 4px;border-radius:18px;transition:background-color .3s}
+.row:hover{background:rgba(243,241,236,.07)}
 #catl.whole .row{animation:none;opacity:1}
 .row .rk{flex:none;width:30px;font-size:11.5px;font-weight:600;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
 .row>img{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--glass)}
@@ -383,8 +388,8 @@ a.ab-n:hover{opacity:.78}
 #aw.listen .pcs.solo .wv{order:-1;flex:1 1 auto;width:100%;height:auto;min-height:84px;max-height:220px;align-self:stretch}
 #aw.listen .pcs.solo .tp .pp{align-self:flex-start}
 /* a compact beat line: the same object, closed. Used by the navigator (hundreds of lines) and in a producer's column. */
-.br{display:grid;grid-template-columns:36px minmax(0,1fr) 70px 46px 70px 36px;align-items:center;gap:12px;height:50px;padding:0 8px 0 7px;border-radius:16px;position:relative;z-index:0}
-.br::before{transition-duration:.25s}
+.br{display:grid;grid-template-columns:36px minmax(0,1fr) 70px 46px 70px 36px;align-items:center;gap:12px;height:50px;padding:0 8px 0 7px;border-radius:16px;transition:background-color .25s}
+.br:hover{background:rgba(243,241,236,.07)}
 .br.sel{background:rgba(243,241,236,.11)}
 /* listening build: each line is a small player, title, waveform, tempo */
 .p-look .br.ls{grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr) auto;height:56px}
@@ -1328,8 +1333,8 @@ function titleUI() {
 
 /* ---------- waveforms: his dotted matrix, redrawn whenever a box changes size ---------- */
 const WPATH = new Map();
-/* is this waveform on the plate being looked at (or next to it on a phone, where the neighbour is already sliding in)? the dock and the bag always are */
-const waveNear = el => { const pl = el.closest('.pl'); if (!pl) return true; const k = +pl.dataset.k; return NAT ? Math.abs(k - S.i) <= 1 : k === S.i; };
+/* is this waveform on the plate being looked at or on one next to it? (the neighbours are drawn ahead, at a quiet moment: see nearUI) the dock and the bag always are */
+const waveNear = el => { const pl = el.closest('.pl'); if (!pl) return true; return Math.abs(+pl.dataset.k - S.i) <= 1; };
 function drawWave(el) {
   const b = BEATS[+el.dataset.b]; if (!b || !waveNear(el)) return;
   const w = el.clientWidth || +el.dataset.w || 0, h = el.clientHeight || +el.dataset.h || 0; if (!w || !h) return;
@@ -1413,11 +1418,18 @@ function setTd(v) {
 function nearUI() {
   if (NAT) return;
   const nx = S.show ? (SEQ[S.show.k + 1] || {}).pl : null;
+  aw.classList.toggle('flat', !!(S.show && S.show.k >= 1));    /* the tour, once the walk from the cover is done: see #aw.flat in the styles */
   plates.forEach((p, k) => {
     const near = Math.abs(k - S.i) === 1;
     p.classList.toggle('near', near);
     if (k !== S.i && !p.classList.contains('on')) p.classList.toggle('still', k === nx && near);
   });
+  /* and they are made ready: their waveforms drawn, their unreleased columns sized. Done on arrival, that work fell in the
+     very frames where the plate comes in (in the tour: on the beat). The tour's next plate is readied at once, so that it is
+     painted whole and final; the others when the page has a moment. */
+  const ready = k => { const p = plates[k]; if (!p || k === S.i) return; waves(p); if (PLATES[k].k === 'look') fillUnr(p); };
+  if (nx != null && Math.abs(nx - S.i) === 1) ready(nx);
+  clearTimeout(nearUI._t); nearUI._t = setTimeout(() => idle(() => { if (!aw.classList.contains('mv')) { ready(S.i - 1); ready(S.i + 1); } }), 250);
 }
 function go(i, o = {}) {
   i = clamp(i | 0, 0, N - 1);
@@ -1476,6 +1488,7 @@ st.addEventListener('scroll', () => { if (!NAT) { st.scrollLeft = 0; st.scrollTo
 function countUp(root) {
   $$('[data-cu]', root).forEach((el, k) => {
     const to = +el.dataset.cu, t0 = now() + k * 120, dur = 1400;
+    cuEnd = Math.max(cuEnd, t0 + dur + 60);            /* until then the page is not at rest (see calm) */
     const id = (el._cu = (el._cu || 0) + 1);
     const step = () => {
       if (el._cu !== id) return;
@@ -1713,10 +1726,27 @@ function spAsk() {
   try { if (SP.uri !== SP.id) { SP.ctl.loadUri(spUri(SP.id)); SP.uri = SP.id; } SP.ctl.play(); } catch (e) {}
   SP.asked = true; spArm();
 }
-/* hover or touch of a placement, nothing playing: have a controller ready in that list */
+/* Spotify's player lives in an iframe, and in Safari an iframe runs in the page's own thread: making a player, or loading
+   a title in it, holds the whole page for 50 to 150 ms (measured in WebKit). So nothing is asked of it while something
+   moves: the pointer, the strip, the numbers counting up. calm() says when the page is at rest. */
+let ptrT = 0, cuEnd = 0;
+aw.addEventListener('pointermove', () => { ptrT = now(); }, { passive: true, capture: true });
+const calm = () => now() - ptrT > 85 && !aw.classList.contains('mv') && now() > cuEnd;
+/* hover or touch of a placement, nothing playing: once the pointer has come to rest on it, a controller is made ready in
+   that list and the title under the pointer is loaded ahead, so that the click only has to play. A pointer that runs down
+   the list asks nothing: each title it crossed used to be loaded, and each load held the page. */
 function spWarm(row) {
   if (SP.open || S.show) return;
-  SP.hov = row.dataset.sp; clearTimeout(SP.hovT); SP.hovT = setTimeout(spPre, 120);   /* the title under the pointer is loaded ahead: the click only has to play */
+  SP.hov = row.dataset.sp; SP.hovRow = row; clearTimeout(SP.hovT); SP.hovT = setTimeout(spRest, 90);
+}
+function spRest() {
+  const row = SP.hovRow;
+  if (SP.open || S.show || !row || !row.isConnected) return;
+  if (now() - ptrT < 85) { SP.hovT = setTimeout(spRest, 60); return; }      /* still moving */
+  spMake(row); spPre();
+}
+/* a controller ready in the list of that line (the one kept for that list, or a new one) */
+function spMake(row) {
   spFor(row.parentElement);
   if (SP.box) return;
   SP.warm = row; spEnsure();
@@ -1745,8 +1775,10 @@ function spFor(zone) {
 function spWarmPlate(i, n = 0) {
   if (NAT || S.show || SP.open || S.i !== i) return;
   if (!SP.api) { spApi(); if (n < 8) setTimeout(() => spWarmPlate(i, n + 1), 500); return; }   /* Spotify's script is not there yet */
+  if (!calm()) { if (n < 120) setTimeout(() => spWarmPlate(i, n + 1), 150); return; }           /* something moves: a little later */
   const zones = []; $$('[data-sp]', plates[i]).forEach(r => { if (!r.hidden && zones.length < 2 && !zones.some(z => z.parentElement === r.parentElement)) zones.push(r); });
-  zones.reverse().forEach(r => spWarm(r));          /* the list last: it is the current one */
+  zones.reverse().forEach(r => spMake(r));          /* the list last: it is the current one */
+  if (zones[0] && !SP.hov) SP.hov = zones[0].dataset.sp;
 }
 function spPre() {
   if (SP.open || S.show || !SP.ctl || !SP.rdy || !SP.hov || SP.uri === SP.hov || !SPT[SP.hov]) return;
@@ -1872,6 +1904,8 @@ function spUI() {
 }
 /* warm-up on the first hover or touch of a placement */
 ['pointerover', 'touchstart'].forEach(ev => aw.addEventListener(ev, e => { const r = e.target.closest && e.target.closest('[data-sp]'); if (r) spWarm(r); }, { passive: true }));
+/* leaving the placements: nothing is waiting to be loaded any more */
+aw.addEventListener('pointerover', e => { if (SP.hovRow && !(e.target.closest && e.target.closest('[data-sp]'))) { clearTimeout(SP.hovT); SP.hovRow = null; } }, { passive: true });
 /* dragging on the dock's bar seeks in the preview */
 (() => {
   const bar = $('#spb'); let down = false;
@@ -1983,16 +2017,19 @@ function shareUnr(H, gap, hs) {
   let prev = 2; const s = t.map((x, k) => { prev = Math.min(prev, clamp(Math.floor((x - (hs[k] - NH)) / NH * 4) / 4, 1, 2)); return prev; });
   return { fill, t, s };
 }
-function fillUnr(root) {
+function fillUnr(root, force) {
   $$('.col.u', root || aw).forEach(col => {
     const sc = $('.sc', col), cards = $$('.un', sc); if (cards.length < 2) return;
+    /* measured once for a size of window: arriving on a plate does not lay it out again (it is ready, see nearUI) */
+    const key = (W.innerWidth || 0) + 'x' + (W.innerHeight || 0) + ':' + cards.length; if (!force && col._fk === key) return;
     const setS = (c, s) => { c.style.setProperty('--s', s); c.style.setProperty('--se', $$('.un-e>li', c).length > 1 ? 1 : s); };   /* several entries: their lines stay at the smallest size */
     cards.forEach(c => { c.style.height = ''; c.style.removeProperty('--s'); c.style.removeProperty('--se'); });
     sc.classList.remove('nf');
     const narrow = (W.innerWidth || 0) < 1080;
     if (narrow) cards.forEach((c, k) => setS(c, k === 0 ? 1.5 : k === 1 ? 1.25 : 1));       /* stacked: same hierarchy, by rank */
     else sc.classList.add('nf');
-    const H = narrow ? 0 : sc.clientHeight, hs = cards.map(c => c.offsetHeight); if (!hs[0]) { sc.classList.remove('nf'); return; }
+    const H = narrow ? 0 : sc.clientHeight, hs = cards.map(c => c.offsetHeight); if (!hs[0]) { sc.classList.remove('nf'); col._fk = null; return; }
+    col._fk = key;
     const r = shareUnr(H, 8, hs);
     if (!r.fill) sc.classList.remove('nf');
     let cap = 2;
@@ -2183,7 +2220,7 @@ function startShow() {
 }
 /* stop walking and stay where we are; the beat is left alone (manual navigation, or the tour reaching its end) */
 function stopShow() {
-  if (!S.show) return; S.show = null; A.loop = false;
+  if (!S.show) return; S.show = null; A.loop = false; aw.classList.remove('flat');
   showUI(); fzs.forEach(b => b.style.removeProperty('--sp')); sync();
 }
 /* End tour: stop walking, fade the beat out then pause it, and go back to the cover */
@@ -2666,7 +2703,7 @@ D.addEventListener('keydown', e => {
   else if (k === '/' && S.i === KITSI && $('#kq')) { e.preventDefault(); $('#kq').focus(); }
 });
 W.addEventListener('resize', () => { NS.w = 0; curEls = null; softFit(); logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); idle(() => fillUnr()); });
-if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); idle(() => fillUnr()); });
+if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); idle(() => fillUnr(null, true)); });
 
 /* ---------- start ---------- */
 $('#dk').classList.add('cur');
