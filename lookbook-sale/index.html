@@ -74,8 +74,9 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 
 /* ambient wash: the colours of the cover the plate is about */
 #ws{position:absolute;inset:-12%;z-index:0;pointer-events:none}
-#ws i{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(90px) saturate(1.35);opacity:0;transition:opacity 1.5s var(--out)}
-#ws i.on{opacity:.26}
+/* each is the cover blurred once on a small canvas, stretched by its transform (see soften in the script): no blur is left to compute when it fades */
+#ws canvas{position:absolute;left:0;top:0;transform-origin:0 0;filter:saturate(1.35);opacity:0;transition:opacity 1.5s var(--out);will-change:opacity}
+#ws canvas.on{opacity:.26}
 
 /* ---------- header: logo, frieze, show, bag ---------- */
 #hd{position:absolute;z-index:6;top:var(--sat);left:0;right:0;height:var(--hh);display:flex;align-items:center;gap:16px;padding:0 28px}
@@ -103,8 +104,14 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 /* ---------- stage, strip, plates ---------- */
 #st{position:absolute;z-index:1;top:calc(var(--sat) + var(--hh) + var(--fh));left:0;right:0;bottom:calc(var(--sab) + var(--dh));overflow:hidden;transition:transform .8s var(--out),opacity .6s}
 #sp{display:flex;height:100%;transform:translate3d(calc(var(--i,0) * -100%),0,0);transition:transform var(--td) var(--io)}
+/* in the tour, from a plate to the next: the slide leaves at full speed on the bar line and settles */
+#aw.ts #sp,#aw.ts #rlp,#aw.ts #arp,#aw.ts .rl{transition-timing-function:cubic-bezier(.16,1,.3,1)}   /* the capsule of the rail of names goes with the plate */
 /* a plate lets the browser scroll it up and down; sideways is the strip's own gesture */
-.pl{position:relative;flex:0 0 100%;min-width:0;height:100%;padding:6px var(--px) 24px;overflow:hidden;touch-action:pan-y;contain:layout paint}
+.pl{position:relative;flex:0 0 100%;min-width:0;height:100%;padding:6px var(--px) 24px;overflow:hidden;touch-action:pan-y;contain:layout paint;--td:.95s;--i:0}   /* --td and --i belong to the strip: a plate does not hand them down, or each change of plate would restyle everything in every plate */
+/* the plate on screen and its two neighbours are layers of their own, and each reaches three pixels past its edges (a shadow
+   with no colour): a neighbour then touches the window, which is what makes a browser paint it ahead. The slide to the next
+   plate starts on a plate that is already painted instead of waiting for it. Not on a phone, where the strip scrolls natively. */
+#aw:not(.nat) .pl.on,#aw:not(.nat) .pl.near{will-change:transform;box-shadow:0 0 0 3px rgba(0,0,0,0)}
 /* entrances are animations, so they never fight an element's own hover transitions.
    Browsing: a quick stagger. In the show: one step per beat of the track that is playing. */
 .a{opacity:0}
@@ -128,8 +135,8 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .p-cover{display:flex;flex-direction:column;padding-bottom:7px}
 .cv-run{position:absolute;inset:0 0 370px 0;display:flex;align-items:center;overflow:hidden;opacity:0;transition:opacity 2s var(--out);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .pl.on .cv-run{opacity:1}
-.cv-tr{display:flex;flex:none;animation:run 150s linear infinite}
-.cv-tr img{width:min(240px,27vh);height:min(240px,27vh);margin-right:16px;border-radius:24px;object-fit:cover;filter:brightness(.4) saturate(1.1)}
+.cv-tr{display:flex;flex:none;animation:run 150s linear infinite;filter:brightness(.4) saturate(1.1)}   /* one filter on the strip, not one on each of its 32 covers: the same pixels */
+.cv-tr img{width:min(240px,27vh);height:min(240px,27vh);margin-right:16px;border-radius:24px;object-fit:cover}
 @keyframes run{to{transform:translate3d(-50%,0,0)}}
 #aw.mv .cv-tr,#aw:not(.cov) .cv-tr{animation-play-state:paused}
 .cv-in{position:relative;flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
@@ -175,7 +182,7 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .heroes{display:flex;flex-direction:column;justify-content:center;gap:min(48px,4vh);min-height:0;min-width:0}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center}
 .hero-c{position:relative;width:min(200px,23vh);height:min(200px,23vh);flex:none}
-.hero-c::before{content:"";position:absolute;inset:6%;border-radius:50%;background:var(--im) center/cover;filter:blur(38px) saturate(1.5);opacity:.75}
+.hero-g{position:absolute;left:0;top:0;transform-origin:0 0;filter:saturate(1.5);opacity:.75;pointer-events:none}
 .hero-c img{position:relative;width:100%;height:100%;border-radius:24px;object-fit:cover}
 .hero h2{font-family:var(--sf);font-stretch:68%;font-weight:900;font-size:clamp(30px,min(3.9vw,6.4vh),58px);line-height:.92;letter-spacing:0;margin:10px 0 8px;overflow-wrap:break-word}
 .hero .ar{color:var(--mut);font-size:14px}
@@ -185,8 +192,13 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 #aw .hero-f .pp.sm svg,#aw .hero-f .sp-x svg{width:11px;height:11px}
 .cat{display:flex;flex-direction:column;min-height:0;min-width:0}
 .flt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px;flex:none}
-.row{display:flex;align-items:center;gap:14px;height:58px;padding:0 10px 0 4px;border-radius:18px;transition:background-color .3s}
-.row:hover{background:rgba(243,241,236,.07)}
+.row{position:relative;z-index:0;display:flex;align-items:center;gap:14px;height:58px;padding:0 10px 0 4px;border-radius:18px}
+/* The highlight under the pointer is a layer of its own that fades (opacity only). A background fading on the line itself
+   had the whole line, its text and its cover, painted again at every frame of the fade, on every line the pointer had just
+   crossed: that is what dragged when the pointer ran down the list. */
+.row::before,.br::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(243,241,236,.07);opacity:0;transition:opacity .3s;pointer-events:none}
+.row:hover::before,.br:hover::before{opacity:1}
+.row.cur::before,.row.spo::before,.br.sel::before{display:none}
 #catl.whole .row{animation:none;opacity:1}
 .row .rk{flex:none;width:30px;font-size:11.5px;font-weight:600;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
 .row>img{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--glass)}
@@ -198,14 +210,26 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .row .cr{flex:none;display:flex;gap:4px}
 .row .sn{flex:none;font-size:13.5px;font-weight:600;min-width:88px;text-align:right;font-variant-numeric:tabular-nums}
 
-/* unreleased: a run of full-frame artist banners. One band per artist; the open one is wide, the others stand as spines. */
-.p-unr{display:flex;gap:8px;--sw:clamp(56px,calc((100vw - 2 * var(--px)) * .52 / (var(--nb,10) - 1)),84px);--ow:max(340px,calc(100vw - 2 * var(--px) - (var(--nb,10) - 1) * (var(--sw) + 8px)));overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+/* unreleased: a run of full-frame artist banners. One band per artist; the open one is wide, the others stand as spines.
+   Opening a band changes no size, so nothing is laid out or painted again while it moves: only translations, which the
+   browser plays on its own. A band is a slot of the width of a spine (--sw), fixed, and in it:
+     .ab-w  a window of the open width (--ow) whose RIGHT edge is the band's right edge. It moves right by D = --ow - --sw
+            when the band is open, and when the band stands after the open one (.aft);
+     .ab-c  a second window, in the first, whose LEFT edge is the band's left edge: D to the right while the band is closed;
+     .ab-f  the band itself at its open size (picture, shade, name, entries), kept centred in what the two windows show.
+   The three moves have one duration and one curve, so the edges, the gaps and the picture stay together at every frame. */
+.p-unr{display:flex;gap:8px;--sw:clamp(56px,calc((100vw - 2 * var(--px)) * .52 / (var(--nb,10) - 1)),84px);--ow:max(340px,calc(100vw - 2 * var(--px) - (var(--nb,10) - 1) * (var(--sw) + 8px)));--od:calc(var(--ow) - var(--sw));overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .p-unr::-webkit-scrollbar{display:none}
-.ab{position:relative;flex:0 0 var(--sw);min-width:0;border-radius:28px;overflow:hidden;background:#141413;transition:flex-grow .9s var(--out),flex-basis .9s var(--out)}
-.ab.open{flex:1 0 var(--ow)}
-.ab>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
-#aw .ab>img.av,#aw .un>img.av{object-position:center 20%}
-.ab::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.12) 0,rgba(6,6,6,.2) 38%,rgba(6,6,6,.94) 100%);pointer-events:none}
+.p-unr::after{content:"";flex:0 0 calc(var(--od) - 8px)}   /* the room the open band takes beyond its slot */
+.ab{position:relative;flex:0 0 var(--sw);min-width:0;pointer-events:none}
+.ab-w{position:absolute;top:0;bottom:0;right:0;width:var(--ow);overflow:hidden;border-radius:28px;transform:translate3d(0,0,0);transition:transform .9s var(--out)}
+.ab.open .ab-w,.ab.aft .ab-w{transform:translate3d(var(--od),0,0)}
+.ab-c{position:absolute;inset:0;overflow:hidden;border-radius:28px;background:#141413;transform:translate3d(var(--od),0,0);transition:transform .9s var(--out)}
+.ab-f{position:absolute;inset:0;pointer-events:auto;transform:translate3d(calc(var(--od) / -2),0,0);transition:transform .9s var(--out)}
+.ab.open .ab-c,.ab.open .ab-f{transform:translate3d(0,0,0)}
+.ab-f>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;transform:translateZ(0)}   /* a layer of its own: the decoded picture is shown as it is instead of being painted into the band */
+#aw .ab-f>img.av,#aw .un>img.av{object-position:center 20%}
+.ab-f::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.12) 0,rgba(6,6,6,.2) 38%,rgba(6,6,6,.94) 100%);pointer-events:none}
 .ab-k{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;line-height:1;flex:none;background:rgba(6,6,6,.55);box-shadow:inset 0 0 0 1px rgba(243,241,236,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ab-k svg{width:14px;height:14px}
 .ab-k0{display:none}
@@ -216,10 +240,10 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .ab-t>span:last-child{writing-mode:vertical-rl;font-size:12px;font-weight:600;line-height:1;color:var(--mut);white-space:nowrap}
 .ab-b{position:absolute;z-index:2;left:0;bottom:0;width:var(--ow);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .ab.open .ab-b{opacity:1;visibility:visible;transition:opacity .7s .35s var(--out),visibility 0s}
-/* the tour changes artist every half bar: no width is animated then (one layout per change instead of one per frame); the entering artist's picture fades in over 180 ms (opacity only; its text, which holds blurred chips, is simply there, so no backdrop-filter is ever animated) */
-#aw.show .ab{transition:none}
+/* the tour changes artist every half bar: the bands are simply in their new places; the entering artist's picture fades in over 180 ms (opacity only; its text, which holds blurred chips, is simply there, so no backdrop-filter is ever animated) */
+#aw.show .ab-w,#aw.show .ab-c,#aw.show .ab-f{transition:none}
 #aw.show .ab .ab-b{transition:none}
-#aw.show .ab.open>img{animation:abin .18s linear}
+#aw.show .ab.open .ab-f>img{animation:abin .18s linear}
 @keyframes abin{from{opacity:.25}to{opacity:1}}
 .ab-in{padding:30px 32px 30px}
 .ab-n{display:block;font-family:var(--sf);font-stretch:62%;font-weight:900;font-size:min(24vh,calc((var(--ow) - 64px) / (var(--n) * .6)));line-height:.82;letter-spacing:-.005em;text-transform:uppercase;text-shadow:0 2px 30px rgba(0,0,0,.35)}
@@ -333,6 +357,7 @@ a.ab-n:hover{opacity:.78}
 .wv.scrub{cursor:grabbing}
 #aw .wv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #aw .wv-a{fill:rgba(255,255,255,.52)}
+/* --p is written on the waveform itself, and only when the playhead has moved by a pixel (see putP in the script) */
 #aw .wv-b{fill:rgba(255,255,255,.92);-webkit-clip-path:inset(0 calc(100% - var(--p,0) * 100%) 0 0);clip-path:inset(0 calc(100% - var(--p,0) * 100%) 0 0)}
 .wv-h{position:absolute;top:0;bottom:0;left:calc(var(--p,0) * 100%);width:1px;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
 .wv-h::before{content:"";position:absolute;top:-3px;left:-3px;width:7px;height:7px;border-radius:50%;background:#fff}
@@ -358,8 +383,8 @@ a.ab-n:hover{opacity:.78}
 #aw.listen .pcs.solo .wv{order:-1;flex:1 1 auto;width:100%;height:auto;min-height:84px;max-height:220px;align-self:stretch}
 #aw.listen .pcs.solo .tp .pp{align-self:flex-start}
 /* a compact beat line: the same object, closed. Used by the navigator (hundreds of lines) and in a producer's column. */
-.br{display:grid;grid-template-columns:36px minmax(0,1fr) 70px 46px 70px 36px;align-items:center;gap:12px;height:50px;padding:0 8px 0 7px;border-radius:16px;transition:background-color .25s}
-.br:hover{background:rgba(243,241,236,.07)}
+.br{display:grid;grid-template-columns:36px minmax(0,1fr) 70px 46px 70px 36px;align-items:center;gap:12px;height:50px;padding:0 8px 0 7px;border-radius:16px;position:relative;z-index:0}
+.br::before{transition-duration:.25s}
 .br.sel{background:rgba(243,241,236,.11)}
 /* listening build: each line is a small player, title, waveform, tempo */
 .p-look .br.ls{grid-template-columns:36px minmax(0,1fr) minmax(0,1.2fr) auto;height:56px}
@@ -583,8 +608,10 @@ a.ab-n:hover{opacity:.78}
 #pk.on{opacity:1}
 #pk b{position:absolute;inset:0;display:block;transform:scale(.82);transition:transform .7s var(--out)}
 #pk.on b{transform:none}
-#pk i{position:absolute;inset:-14%;border-radius:50%;background:center/cover;filter:blur(40px) saturate(1.5);opacity:.7}
-#pk img{position:relative;width:100%;height:100%;border-radius:26px;object-fit:cover;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+/* three layers: the glow (the cover blurred once, see soften), the shadow, painted once and never again, and the cover, drawn from the line's own picture */
+#pk .pk-g{position:absolute;left:0;top:0;transform-origin:0 0;filter:saturate(1.5);opacity:.7}
+#pk i{position:absolute;inset:0;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:translateZ(0)}
+#pk .pk-c{position:relative;display:block;width:100%;height:100%;border-radius:26px}
 
 /* bag */
 #scrim{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.52);opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
@@ -658,7 +685,7 @@ a.ab-n:hover{opacity:.78}
    and the entries at the bottom. The Unreleased plate itself has no box there: its ten artists are children of the strip. */
 #aw.nat .p-unr{display:contents}
 #aw.nat .ab,#aw.nat .ab.open{flex:0 0 100%;min-width:0;height:100%;margin:0;border-radius:0;scroll-snap-align:start;scroll-snap-stop:normal}
-#aw.nat .ab::after{background:linear-gradient(180deg,rgba(6,6,6,.62) 0,rgba(6,6,6,.12) 20%,rgba(6,6,6,.22) 46%,rgba(6,6,6,.96) 100%)}
+#aw.nat .ab-f::after{background:linear-gradient(180deg,rgba(6,6,6,.62) 0,rgba(6,6,6,.12) 20%,rgba(6,6,6,.22) 46%,rgba(6,6,6,.96) 100%)}
 #aw.nat .ab-b{position:absolute;left:0;right:0;bottom:0;width:auto;padding:0}
 #aw.nat .ab-in{padding:20px 18px 26px}
 #aw.nat .ab-k0{display:grid;margin-bottom:14px}
@@ -734,7 +761,11 @@ a.ab-n:hover{opacity:.78}
   .tt .crt{display:inline}
   .row .sn{min-width:0;font-size:12.5px}
   .p-unr{display:block}
-  .ab,.ab.open{flex:none;margin-bottom:10px;border-radius:24px}
+  .p-unr::after{content:none}
+  /* stacked cards: a band is one plain box again; its windows are not boxes at all */
+  .ab-w,.ab-c,.ab-f{display:contents}
+  .ab-f>img{transform:none}
+  .ab,.ab.open{flex:none;margin-bottom:10px;border-radius:24px;overflow:hidden;background:#141413;pointer-events:auto}
   .ab-t{display:none}
   .ab-b{position:relative;width:auto;opacity:1;visibility:visible;padding-top:min(34vw,220px)}
   .ab-in{padding:18px 18px 16px}
@@ -856,7 +887,7 @@ a.ab-n:hover{opacity:.78}
 
 </style>
 <div id="aw">
-  <div id="ws" aria-hidden="true"><i></i><i></i></div>
+  <div id="ws" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
   <header id="hd">
     <button type="button" id="logo" data-act="go" data-i="0" aria-label="ANTIWORLD, back to the cover"><span class="awl" aria-hidden="true"><span>AN</span><svg viewBox="0 0 956 2340"><rect x="320" y="0" width="316" height="2340"/><rect x="0" y="250" width="956" height="340"/><rect x="0" y="1750" width="956" height="340"/></svg><span>IWORLD</span></span></button>
     <nav id="fzw" aria-label="Sections"><p id="fzc" aria-hidden="true"></p><div id="fz"></div></nav>
@@ -884,7 +915,7 @@ a.ab-n:hover{opacity:.78}
     </div>
     <button type="button" class="btn sm" id="get" data-act="np"><span id="get-t"></span></button>
   </footer>
-  <div id="pk" aria-hidden="true"><b><i></i><img alt="" width="220" height="220"></b></div>
+  <div id="pk" aria-hidden="true"><b><canvas class="pk-g"></canvas><i></i><canvas class="pk-c" width="440" height="440"></canvas></b></div>
   <div id="scrim" data-act="close"></div>
   <aside id="bag" role="dialog" aria-label="Bag">
     <div class="bg-h"><h2>Bag</h2><button type="button" class="ic" id="bgx" data-act="close" aria-label="Close the bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
@@ -1124,7 +1155,7 @@ const bigRow = t => `<li class="big" data-c="${t.cover}"${spAttr(t)} style="--n:
 function hero(t, label, d, b) {
   const main = t.title.split(' (')[0];
   return `<article class="hero a"${spAttr(t)} style="--d:${d};--b:${b}">
-    <div class="hero-c" style="--im:url(${cov(t.cover)})"><img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="200" height="200"></div>
+    <div class="hero-c" data-g="${t.cover}"><canvas class="hero-g" aria-hidden="true"></canvas><img src="${cov(t.cover)}" alt="" loading="lazy" decoding="async" width="200" height="200"></div>
     <div><p class="lb">${label}</p><h2>${esc(main)}</h2><p class="ar">${esc(t.artists)}</p>
       <p class="num" data-cu="${t.streams}">${nf(t.streams)}</p><p class="lb">Streams</p>
       <div class="hero-f">${spBtn(t)}${(t.credits || []).map(whoTag).join('')}${ext(t.url, 'tag', 'Listen' + I.ext)}</div></div>
@@ -1191,7 +1222,7 @@ const html = {
   unr() {
     return byArtist(MB.unreleased).map((g, k) => {
       const a = art(g.a), nm = esc(a.name);
-      return `<section class="ab a" data-ab="${k}" style="--d:${k};--b:${k * 2};--n:${longest(a.name)}">
+      return `<section class="ab a" data-ab="${k}" style="--d:${k};--b:${k * 2};--n:${longest(a.name)}"><div class="ab-w"><div class="ab-c"><div class="ab-f">
       ${a.header ? `<img src="${esc(a.headerSmall || a.header)}"${a.headerWebp ? ` srcset="${esc(a.headerSmall)} 780w, ${esc(a.headerWebp)} 1400w" sizes="(max-width:767px) 50vw, 46vw"` : ''} alt="" class="bnr${a.headerIsAvatar ? ' av' : ''}" loading="lazy" decoding="async" width="1600" height="900">` : ''}
       <button type="button" class="ab-t" data-act="ab" data-k="${k}" aria-expanded="false" aria-label="${nm}"><span class="ab-k">${I.lock}</span><b>${nm}</b><span>${listeners(a)}</span></button>
       <div class="ab-b"><div class="ab-in">
@@ -1200,7 +1231,7 @@ const html = {
         <p class="ab-m">${listeners(a)}</p>
         <ul class="ab-l">${g.l.map(u => `<li><span class="ab-k">${I.lock}</span>${unrEntry(u, null)}</li>`).join('')}</ul>
       </div></div>
-    </section>`; }).join('');
+    </div></div></div></section>`; }).join('');
   },
   look(p) {
     const m = p.m, beats = BEATS.filter(b => b.by.includes(m.id)), kits = kitsOf(m.id);
@@ -1302,6 +1333,7 @@ const waveNear = el => { const pl = el.closest('.pl'); if (!pl) return true; con
 function drawWave(el) {
   const b = BEATS[+el.dataset.b]; if (!b || !waveNear(el)) return;
   const w = el.clientWidth || +el.dataset.w || 0, h = el.clientHeight || +el.dataset.h || 0; if (!w || !h) return;
+  el._w = w;
   const key = b.i + ':' + w + 'x' + h; if (el._k === key) return; el._k = key;
   let d = WPATH.get(key); if (d == null) { d = waveDots(b.pk, w, h); WPATH.set(key, d); }
   $$('svg', el).forEach(s => { s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.firstChild.setAttribute('d', d); });
@@ -1311,34 +1343,106 @@ function waves(root) { $$('.wv', root || aw).forEach(el => { if (RO && !el._ro) 
 /* work that can wait for a quiet moment */
 const idle = f => (W.requestIdleCallback ? W.requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
 
+/* ---------- a picture, blurred once ----------
+   A large CSS blur is a filter the browser works out again every time what it covers changes: for the wash that is the
+   whole window, at each frame of a fade, and Safari does part of it on the main thread. Here the picture is drawn small on
+   a canvas and softened there, by halving it and doubling it back three times (drawing only: no pixel is ever read, so any
+   picture will do), and the browser only stretches that small bitmap. Same look; nothing left to work out when it shows.
+   o: { w, h } the box the blurred picture fills, in CSS pixels; blur, the radius of the CSS blur it stands for; round, an
+   ellipse instead of a rectangle. The canvas covers that box and what the blur spills around it, and is put over it by a
+   transform (its own layout size stays that of the small bitmap, so no engine ever paints it large). */
+const SOFT_L = 3, SOFT_PX = 4.4, softTmp = [];
+function soften(cv, im, o) {
+  const cx = cv.getContext ? cv.getContext('2d') : null, iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+  if (!cx || !iw || !ih || !(o.w > 0) || !(o.h > 0)) return false;
+  const q = 1 << SOFT_L, s = SOFT_PX / o.blur, pad = o.blur * 2.6;
+  const W = Math.ceil((o.w + 2 * pad) * s / q) * q, H = Math.ceil((o.h + 2 * pad) * s / q) * q;
+  /* the picture is first drawn at a scale where it is at most halved (a plain reduction further than that would skip pixels) */
+  const k0 = Math.max(o.w * s / iw, o.h * s / ih), n = clamp(Math.ceil(Math.log2(.5 / k0)), 0, 4), up = 1 << n;
+  const T = [], size = (j, w, h) => { const c = softTmp[j] || (softTmp[j] = D.createElement('canvas')); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; return (T[j] = { c, x, w, h }); };
+  const a = size(0, W * up, H * up), bw = o.w * s * up, bh = o.h * s * up, k = k0 * up;
+  a.x.save(); a.x.beginPath();
+  if (o.round) a.x.ellipse(a.w / 2, a.h / 2, bw / 2, bh / 2, 0, 0, 7); else a.x.rect((a.w - bw) / 2, (a.h - bh) / 2, bw, bh);
+  a.x.clip(); a.x.drawImage(im, (a.w - iw * k) / 2, (a.h - ih * k) / 2, iw * k, ih * k); a.x.restore();
+  for (let j = 1; j <= n + SOFT_L; j++) { const p = T[j - 1], t = size(j, p.w / 2, p.h / 2); t.x.drawImage(p.c, 0, 0, t.w, t.h); }
+  /* back up: the last step lands on the canvas that is shown */
+  let p = T[n + SOFT_L];
+  for (let j = 1; j < SOFT_L; j++) { const t = size(n + SOFT_L + j, p.w * 2, p.h * 2); t.x.drawImage(p.c, 0, 0, t.w, t.h); p = t; }
+  if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+  cx.clearRect(0, 0, W, H); cx.imageSmoothingEnabled = true; cx.drawImage(p.c, 0, 0, W, H);
+  cv.style.transform = `translate3d(${((o.w - W / s) / 2 + (o.x || 0)).toFixed(2)}px,${((o.h - H / s) / 2 + (o.y || 0)).toFixed(2)}px,0) scale(${(1 / s).toFixed(4)})`;
+  return true;
+}
+/* a cover as a picture that can be drawn: loaded once, kept */
+const covIm = {};
+function covPic(c, then) {
+  let im = covIm[c];
+  if (!im) { im = covIm[c] = new W.Image(); im.decoding = 'async'; im._w = []; im.onload = () => { const w = im._w; im._w = null; w.forEach(f => f(im)); }; im.onerror = () => { im._w = null; }; im.src = cov(c); }
+  if (im._w) im._w.push(then); else if (im.naturalWidth) then(im);
+}
+
 /* ---------- navigation ---------- */
-const wash = $$('#ws i'); let washK = 0, washC = null;
+const wsBox = $('#ws'), wash = $$('canvas', wsBox); let washK = 0, washC = null;
+/* the wash: the cover, blurred, over the whole window and a little beyond (see soften) */
+function washDraw(k) { const cv = wash[k]; if (cv._im) soften(cv, cv._im, { w: wsBox.clientWidth, h: wsBox.clientHeight, blur: 90 }); }
 function setWash(c) {
   if (c === washC) return; washC = c;
   wash[washK].classList.remove('on');
-  if (c) { washK = 1 - washK; wash[washK].style.backgroundImage = `url(${cov(c)})`; wash[washK].classList.add('on'); }
+  if (!c) return;
+  const k = washK = 1 - washK;
+  covPic(c, im => { if (washC !== c || washK !== k) return; wash[k]._im = im; washDraw(k); wash[k].classList.add('on'); });
 }
+/* the glow behind the two featured covers of Placements: the cover, blurred once, as a disc a little smaller than it */
+function heroGlow() {
+  $$('.hero-c[data-g]').forEach(el => { const z = el.clientWidth; if (!z || el._z === z) return; covPic(el.dataset.g, im => { if (soften($('.hero-g', el), im, { w: z * .88, h: z * .88, x: z * .06, y: z * .06, blur: 38, round: true })) el._z = z; }); });
+}
+/* after a resize the blurred pictures are drawn again for their new boxes */
+function softFit() { wash.forEach((cv, k) => { if (cv._im) washDraw(k); }); heroGlow(); }
 /* Placements: the wash is the cover of the first title of the list as it is filtered (All: the most streamed) */
 function catWash() { const t = S.flt === 'all' ? null : TR.find(x => (x.credits || []).includes(S.flt)); return (t || TOP).cover; }
+/* How long the strip takes to slide. The value is written on the few elements that use it (the strip, the cover's logo, the
+   two rails of names) and only when it changes: on the root it would have every element of the page restyled at each change
+   of plate. The plates do not hand it down (see .pl in the styles). */
+let tdV = null, tdEls = null, pxEls = null;
+function setTd(v) {
+  if (v === tdV) return; tdV = v;
+  (tdEls || (tdEls = [strip, rail, arail].concat($$('.px')))).forEach(el => el.style.setProperty('--td', v));
+}
+/* the plates next to the one on screen are marked: they are kept painted, so the slide to a neighbour starts on a plate that
+   is already there (see .pl.near in the styles). During the tour the next plate is also shown whole in advance. */
+function nearUI() {
+  if (NAT) return;
+  const nx = S.show ? (SEQ[S.show.k + 1] || {}).pl : null;
+  plates.forEach((p, k) => {
+    const near = Math.abs(k - S.i) === 1;
+    p.classList.toggle('near', near);
+    if (k !== S.i && !p.classList.contains('on')) p.classList.toggle('still', k === nx && near);
+  });
+}
 function go(i, o = {}) {
   i = clamp(i | 0, 0, N - 1);
   if (!o.show && !o.scrolled && S.show) stopShow();
   const prev = S.i; S.i = i;
   if (prev === CONTI && i !== CONTI && S.vplay) { S.vplay = false; renderContent(true); }
-  aw.style.setProperty('--td', o.ms ? o.ms + 'ms' : o.fast ? (SHOW_TD / 1000) + 's' : '.95s');
+  /* by hand: .95 s. In the tour: TOUR_MS from one plate to the next, starting on the bar line; SHOW_TD for a jump */
+  const ms = o.ms || (o.tour ? TOUR_MS : o.fast ? SHOW_TD : 950), whole = !!(o.fast || o.tour);
+  setTd(ms + 'ms'); aw.classList.toggle('ts', !!o.tour);
   if (prev !== i && !NAT) {
-    const ms = o.ms || (o.fast ? SHOW_TD : 950);
     aw.classList.add('mv'); strip.style.willChange = 'transform';
     clearTimeout(go._t); go._t = setTimeout(() => { aw.classList.remove('mv'); if (SWP.lock !== 1) strip.style.willChange = ''; }, ms + 80);
   }
   strip.style.setProperty('--i', i);
   if (NAT && !o.scrolled) natScrollTo(i);
   /* on a phone no plate is inert: the next one is already under the finger while the strip is still moving */
-  plates.forEach((p, k) => { p.style.setProperty('--o', clamp(k - i, -1, 1)); p.toggleAttribute('inert', k !== i && !NAT); p.setAttribute('aria-hidden', String(k !== i)); });
-  if (prev !== i && !NAT) { const pp = plates[prev]; clearTimeout(pp._t); pp._t = setTimeout(() => { if (S.i !== prev) pp.classList.remove('on', 'still'); }, o.fast ? 400 : 950); }
+  /* which side of the plate on screen each plate is on, for the names that drift as the strip slides: written on the
+     drifting element itself (on the plate, its whole content would be restyled), and only when it changes */
+  (pxEls || (pxEls = $$('.px').map(el => ({ el, k: +el.closest('.pl').dataset.k, v: null })))).forEach(x => { const v = clamp(x.k - i, -1, 1); if (x.v !== v) { x.v = v; x.el.style.setProperty('--o', v); } });
+  plates.forEach((p, k) => { p.toggleAttribute('inert', k !== i && !NAT); const h = String(k !== i); if (p.getAttribute('aria-hidden') !== h) p.setAttribute('aria-hidden', h); });
+  if (prev !== i && !NAT) { const pp = plates[prev]; clearTimeout(pp._t); pp._t = setTimeout(() => { if (S.i !== prev) pp.classList.remove('on', 'still'); nearUI(); }, o.tour ? TOUR_MS + 80 : o.fast ? 400 : 950); }
+  else if (!NAT) nearUI();
   const np = plates[i]; clearTimeout(np._t);
   if (!np.classList.contains('on')) {
-    np.scrollTop = 0; np.classList.toggle('still', !!o.fast);
+    np.scrollTop = 0; np.classList.toggle('still', whole);
     raf(() => raf(() => { if (S.i === i) { np.classList.add('on'); if (PLATES[i].k === 'cat' && !o.show) countUp(np); } }));
   }
   const p = PLATES[i];
@@ -1360,6 +1464,7 @@ function go(i, o = {}) {
   if (p.k === 'beats') listRender(true);
   /* the Content plate's pictures (YouTube) are not fetched when the page opens: only from the plate before it */
   if (Math.abs(i - CONTI) <= 1) $$('#vsi img, #vfilm img').forEach(im => { im.loading = 'eager'; });
+  if (!NAT && Math.abs(i - UNRI) <= 1) idle(unrWarm);
   if (p.k === 'content') filmUI();
   if (p.k === 'look') fillUnr(np);
   waves(np); if (NAT) { if (plates[i - 1]) waves(plates[i - 1]); if (plates[i + 1]) waves(plates[i + 1]); }
@@ -1515,8 +1620,8 @@ function sync() {
   $$('[data-pc]').forEach(el => {
     const i = +el.dataset.pc, cur = i === P.b, bt = BEATS[i]; if (!bt) return;
     const id = bt.id, inb = S.bag[id], l = el.classList.contains('bi') ? inb : selOf(i);
+    if (el.classList.contains('cur') !== cur) { curEls = null; if (!cur) $$('.wv', el).forEach(x => { if (x._p != null) { x._p = null; x.style.removeProperty('--p'); } }); }
     el.classList.toggle('cur', cur); el.classList.toggle('playing', cur && on);
-    if (!cur) el.style.removeProperty('--p');
     $$('.pp', el).forEach(p => p.setAttribute('aria-label', (cur && on ? 'Pause ' : 'Play ') + bt.t));
     if (el.classList.contains('br')) {
       el.classList.toggle('sel', i === S.det && !!el.closest('#bli'));
@@ -1532,16 +1637,26 @@ function sync() {
     if (ad) { ad.innerHTML = inb === l ? I.check + 'In the bag' : inb != null ? 'Update bag' : 'Add to bag'; ad.classList.toggle('pri', inb !== l); }
   });
 }
-let lastEl = -1;
+let lastEl = -1, curEls = null;
+/* The played part and the playhead of a waveform. The position is written on the waveform itself,
+   and only when it has moved by one pixel of the screen on that waveform: the wide one of the dock some twenty times a
+   second, the small one of a line once or twice, instead of every one of them at every frame, each time with its restyle
+   and its repaint. What is seen is the same: nothing drawn here is finer than a pixel. */
+function putP(x, p) {
+  if (x.classList.contains('scrub')) return;         /* the pointer holds it */
+  const w = (x._w || (x._w = x.clientWidth) || 1) * (W.devicePixelRatio || 1), v = (Math.round(p * w) / w).toFixed(5);
+  if (x._p !== v) { x._p = v; x.style.setProperty('--p', v); }
+}
 function frame() {
   if (SP.open) return;                 /* the dock is the preview's: its clock comes from Spotify */
   const p = clamp(pos() / dur(), 0, 1), el = Math.floor(pos());
   if (el !== lastEl && !SCRUB) {
-    lastEl = el; const s = fmt(el);
+    lastEl = el; curEls = null; const s = fmt(el);
     $('#tm').textContent = s; $$('.cur [data-el]').forEach(x => { x.textContent = s; });
     $$('.cur .wv').forEach(x => { x.setAttribute('aria-valuenow', Math.round(p * 100)); x.setAttribute('aria-valuetext', s + ' of ' + fmt(dur())); });
   }
-  $$('.cur').forEach(x => x.style.setProperty('--p', p.toFixed(4)));
+  if (!curEls) curEls = $$('.cur .wv');
+  curEls.forEach(x => putP(x, p));
 }
 let looping = false;
 function loop() {
@@ -1738,6 +1853,7 @@ function spClose(quiet) {
 function spUI() {
   const on = SP.open, t = on ? SPT[SP.id] : null;
   aw.classList.toggle('spm', on);
+  curEls = null;
   $$('[data-sp]').forEach(el => { const cur = on && el.dataset.sp === SP.id; el.classList.toggle('cur', cur); el.classList.toggle('playing', cur && SP.playing); el.classList.toggle('ld', cur && el === SP.row && SP.want && !SP.playing); });
   $('#vol').title = on ? 'Volume is set in Spotify' : ''; $('#vr').disabled = on; $('#mu').disabled = on;
   /* the block takes the player's colour; paused after it has sounded, Spotify shows its dark notice: the block goes back to neutral */
@@ -1775,7 +1891,7 @@ function spUI() {
     el.style.setProperty('--p', f.toFixed(4));
     if (+el.dataset.b === P.b) { const s = fmt(f * dur()); $('#tm').textContent = s; $$('.cur [data-el]').forEach(x => { x.textContent = s; }); }
   };
-  const done = () => { if (!d) return; const el = d.el; d = null; SCRUB = null; el.classList.remove('scrub'); el.style.removeProperty('--p'); lastEl = -1; };
+  const done = () => { if (!d) return; const el = d.el; d = null; SCRUB = null; el.classList.remove('scrub'); el.style.removeProperty('--p'); el._p = null; lastEl = -1; frame(); };   /* the waveform takes the beat's own position back at once */
   aw.addEventListener('pointerdown', e => {
     const el = e.target.closest && e.target.closest('.wv[data-act="seek"]');
     if (!el || (e.button != null && e.button > 0) || e.isPrimary === false || (SP.open && el.id === 'dw')) return;
@@ -1836,11 +1952,18 @@ function openBeat(i, quiet) {
   }
 }
 
-/* ---------- unreleased: one band per artist; the open one is wide ---------- */
+/* ---------- unreleased: one band per artist; the open one is wide ----------
+   Nothing changes size when a band opens. Each band is a narrow slot that never moves, holding its whole picture at its open
+   size behind two windows; opening one, closing another and pushing the ones in between are only translations (see .ab-w,
+   .ab-c, .ab-f in the styles), which the browser plays without laying the plate out or painting it again. "aft" marks the
+   bands after the open one: they stand further right by the width the open band takes. */
 function openBand(k) {
   S.band = k;
-  $$('.ab').forEach(el => { const on = +el.dataset.ab === k; el.classList.toggle('open', on); $('.ab-t', el).setAttribute('aria-expanded', String(on)); });
+  $$('.ab').forEach(el => { const i = +el.dataset.ab, on = i === k; el.classList.toggle('open', on); el.classList.toggle('aft', i > k); $('.ab-t', el).setAttribute('aria-expanded', String(on)); });
 }
+/* the banners are fetched and decoded when the plate is next: the first opening of a band does not wait for its picture */
+let unrWarmed = false;
+function unrWarm() { if (unrWarmed) return; unrWarmed = true; $$('.ab img.bnr').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }
 /* ---------- a producer's unreleased column always reaches the bottom ----------
    The banners share the real height of the column: each keeps at least its natural height, the rest is split by weight
    (1 + its number of entries), and its content steps up with the room it gets (quarter steps, up to 2x). If even the
@@ -1992,7 +2115,7 @@ function filmScroll(d) {
    position, read at every frame while the beat really plays (between two steps of currentTime, which Safari moves by tens
    of milliseconds, the time since the last step is added); only after a full second without any progress does a wall
    clock at the same tempo carry on, and the player's position takes over again as soon as it moves. */
-const SHOW_BEAT = BI.pollution, SHOW_TD = 0;
+const SHOW_BEAT = BI.pollution, SHOW_TD = 0, tourBtn = $('#tour');
 const showGrid = () => { const b = BEATS[SHOW_BEAT]; return b.grid || { bpm: b.bpm, first: b.off }; };
 const SEQ = (() => {
   const L = [], add = (o, bars) => { const p = L[L.length - 1]; L.push(Object.assign(o, { bars, from: p ? p.from + p.bars : 0 })); };
@@ -2010,10 +2133,12 @@ const SEQ = (() => {
 })();
 const SEQ_BARS = SEQ.reduce((a, s) => a + s.bars, 0);
 const showBar = () => 240 / showGrid().bpm;
+/* the slide between two plates of the tour: a beat and a half. It leaves on the bar line at full speed and settles (see #aw.ts in the styles) */
+const TOUR_MS = Math.round(1.5 * 60000 / showGrid().bpm);
 function showUI() {
   const on = !!S.show;
   aw.classList.toggle('show', on);
-  if (!on) aw.style.removeProperty('--pp');
+  if (!on) tourBtn.style.removeProperty('--pp');
   /* one button: "Quick tour" on the cover, "End tour" for as long as the tour runs, at the same place on the screen */
   const b = $('#tour'), txt = on ? 'End tour' : 'Quick tour';
   if (b.dataset.t !== txt) {
@@ -2031,7 +2156,7 @@ function tourUI() {
 }
 function startShow() {
   /* the banners are decoded now, well before the Unreleased sequence: no decode may fall during a change of artist */
-  $$('.ab>img').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); });
+  unrWarm();
   $$('#vsi img').forEach(im => { im.loading = 'eager'; });   /* and the picture of the Content plate is fetched */
   if (SP.open) spClose(true);          /* the tour's beat takes over */
   const b = BEATS[SHOW_BEAT];
@@ -2071,7 +2196,10 @@ function showStep(k) {
   if (!s) { stopShow(); return go(0, { fast: true }); }
   sh.k = k;
   if (NAT && s.band != null) S.band = s.band;      /* on a phone each artist is a plate of the strip */
-  if (S.i !== s.pl) go(s.pl, s.walk ? { show: true } : { show: true, fast: true });
+  /* from one plate to its neighbour the strip slides, as it does by hand, but shorter (TOUR_MS) and leaving on the bar line;
+     a phone keeps its own way of moving */
+  if (S.i !== s.pl) go(s.pl, s.walk ? { show: true } : !NAT && Math.abs(s.pl - S.i) === 1 ? { show: true, tour: true } : { show: true, fast: true });
+  else nearUI();
   if (s.band != null) { if (NAT) { natScrollTo(UNRI, s.band); setBand(s.band); } else openBand(s.band); }
 }
 /* the tour's time in seconds since the first downbeat */
@@ -2095,7 +2223,7 @@ function showTick() {
   const bar = showBar(), t = showClock(sh, now()), at = t / bar, lead = SHOW_TD / 1000 / bar;
   const s = SEQ[sh.k], sec = PLATES[s.pl].sec, inSec = SEQ.filter(x => PLATES[x.pl].sec === sec), f0 = inSec[0].from, len = inSec.reduce((a, x) => a + x.bars, 0);
   fzs[sec].style.setProperty('--sp', clamp((at - f0) / len, 0, 1).toFixed(3));
-  aw.style.setProperty('--pp', clamp(at / SEQ_BARS, 0, 1).toFixed(4));
+  tourBtn.style.setProperty('--pp', clamp(at / SEQ_BARS, 0, 1).toFixed(4));   /* on the button itself: on the root, the whole page would be restyled at every frame */
   /* each change starts SHOW_TD before its bar line (or half-bar line), to land on it */
   const nx = SEQ[sh.k + 1], due = nx ? nx.from : SEQ_BARS;
   if (at + lead >= due) showStep(sh.k + 1);
@@ -2145,8 +2273,22 @@ function openBag(on) {
 aw.addEventListener('load', e => { const t = e.target; if (t && t.classList && t.classList.contains('bnr') && t.naturalHeight > t.naturalWidth * 1.05) t.classList.add('av'); }, true);
 
 /* ---------- the cover that follows the pointer ---------- */
-const pk = $('#pk'); let pkT = null, pkX = 0, pkY = 0, pkTX = 0, pkTY = 0, pkR = 0, pkRun = false;
+const pk = $('#pk'); let pkT = null, pkX = 0, pkY = 0, pkTX = 0, pkTY = 0, pkR = 0, pkRun = false, pkBox = null;
 function peekOff() { pkT = null; pk.classList.remove('on'); }
+/* the cover and its glow are drawn at once from the line's own picture, which is already there: nothing is fetched, no
+   filter runs, and the picture cannot lag one line behind the pointer */
+const pkC = $('.pk-c', pk), pkG = $('.pk-g', pk);
+function peekDraw(r) {
+  const cx = pkC.getContext ? pkC.getContext('2d') : null; if (!cx) return;
+  const put = im => {
+    if (pkT !== r) return;
+    const iw = im.naturalWidth, ih = im.naturalHeight, k = Math.max(440 / iw, 440 / ih);
+    cx.clearRect(0, 0, 440, 440); cx.drawImage(im, (440 - iw * k) / 2, (440 - ih * k) / 2, iw * k, ih * k);
+    soften(pkG, im, { w: 281.6, h: 281.6, x: -30.8, y: -30.8, blur: 40, round: true });
+  };
+  const own = $('img', r);
+  if (own && own.complete && own.naturalWidth) put(own); else { cx.clearRect(0, 0, 440, 440); covPic(r.dataset.c, put); }
+}
 function peekLoop() {
   if (pkRun) return; pkRun = true;
   const run = () => {
@@ -2161,10 +2303,10 @@ st.addEventListener('pointermove', e => {
   if (e.pointerType && e.pointerType !== 'mouse') return;
   const r = e.target.closest ? e.target.closest('.row[data-c]') : null;
   if (!r) return peekOff();
-  const box = aw.getBoundingClientRect();
+  const box = pkT && pkBox ? pkBox : (pkBox = aw.getBoundingClientRect());   /* measured when the cover appears, not at every move */
   const x = e.clientX - box.left, y = e.clientY - box.top, right = x + 262 <= box.width;
   pkTX = clamp(right ? x + 30 : x - 250, 12, box.width - 232); pkTY = clamp(y - 110, 12, box.height - 232);
-  if (pkT !== r) { if (!pkT) { pkX = pkTX; pkY = pkTY + 14; } pkT = r; const c = r.dataset.c; $('img', pk).src = cov(c); $('i', pk).style.backgroundImage = `url(${cov(c)})`; pk.classList.add('on'); }
+  if (pkT !== r) { if (!pkT) { pkX = pkTX; pkY = pkTY + 14; } pkT = r; peekDraw(r); pk.classList.add('on'); }
   peekLoop();
 });
 st.addEventListener('pointerleave', peekOff);
@@ -2390,12 +2532,12 @@ function swipeEnd(cancelled) {
   strip.style.transition = `transform ${ms}ms cubic-bezier(.22,1,.36,1)`;
   $('#rlp').style.transition = '';
   const from = S.i;
-  if (goOn) go(target, { ms }); else { aw.style.setProperty('--td', ms + 'ms'); railUI(); flyTo(S.i === 0 ? 0 : 1, ms); }
+  if (goOn) go(target, { ms }); else { setTd(ms + 'ms'); railUI(); flyTo(S.i === 0 ? 0 : 1, ms); }
   strip.style.transform = '';                                   /* back to the rule: the strip eases from where the finger left it */
   setTimeout(() => {
     strip.style.transition = ''; strip.style.willChange = '';
     s.near.forEach(k => { if (k !== S.i) plates[k].classList.remove('on', 'still'); });
-    s.near = []; if (!goOn && S.i === from) aw.style.setProperty('--td', '.95s');
+    s.near = []; if (!goOn && S.i === from) setTd('950ms');
   }, ms + 40);
 }
 st.addEventListener('pointerdown', e => {
@@ -2523,7 +2665,7 @@ D.addEventListener('keydown', e => {
   else if (k === '/' && S.i === BEATSI) { e.preventDefault(); $('#bq').focus(); }
   else if (k === '/' && S.i === KITSI && $('#kq')) { e.preventDefault(); $('#kq').focus(); }
 });
-W.addEventListener('resize', () => { NS.w = 0; logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); idle(() => fillUnr()); });
+W.addEventListener('resize', () => { NS.w = 0; curEls = null; softFit(); logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); idle(() => fillUnr()); });
 if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); idle(() => fillUnr()); });
 
 /* ---------- start ---------- */
@@ -2537,10 +2679,10 @@ cue(P.b, BEATS[P.b].off);
   setTimeout(() => idle(() => { $$('#catl .row>img, .p-look .row>img, .big>img').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }), 1200);
 })();
 openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
-setRest(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => fillUnr());
+setRest(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => { fillUnr(); heroGlow(); });
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
-  S, P, SEQ, SEQ_BARS, SHOW_TD, showBar, showGrid, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
+  S, P, SEQ, SEQ_BARS, SHOW_TD, TOUR_MS, showBar, showGrid, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
   /* tests only: give the two lockups boxes (jsdom has no layout) */
   setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.nat = { x: small.x, y: small.y, w: big.w, h: big.h }; FL.fixed = true; logoPlace(); }, flyForm, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
   SP, SPT, spPlay, spClose, spWarm, spPlace, spToggle, spSeek, spStep, spUpdate,
