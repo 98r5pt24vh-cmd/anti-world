@@ -1,0 +1,37 @@
+# The robot's own clock. GitHub's scheduler (the "schedule:" of refresh.yml) may start late or skip runs: on the day this
+# was installed it had not started a single one in six hours. This workflow does not depend on it.
+# Each run waits half an hour without using any machine (the wait timer of the "clock" environment of this repository),
+# then starts its own next run and the refresh. One chain only: a run that finds another one alive starts no third.
+# If the chain ever breaks, any run of the refresh starts it again.
+name: Clock
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    environment: clock
+    timeout-minutes: 5
+    steps:
+      - name: The next tick, then the refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          others=$(gh api "repos/$REPO/actions/workflows/clock.yml/runs?per_page=20" --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $RUN)] | length")
+          if [ "$others" -gt 0 ]; then
+            echo "another clock run is alive ($others): this one starts no other"
+          else
+            for k in 1 2 3; do gh workflow run clock.yml -R "$REPO" && break || sleep 20; done
+          fi
+          for k in 1 2 3; do gh workflow run refresh.yml -R "$REPO" -f full=false && break || sleep 20; done

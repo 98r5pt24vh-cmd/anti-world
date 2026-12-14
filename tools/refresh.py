@@ -228,11 +228,16 @@ def main():
     offline = '--offline' in ARGS
     full = '--full' in ARGS or os.environ.get('REFRESH_FULL') in ('1', 'true') or not os.path.exists(STREAMS)
     # Spotify moves its counters late in the evening, Paris time (seen on 1-3 Dec 2026: after 21:30, after 22:30, not
-    # yet at 20:00). The sentinels catch that moment; once a night, around 3 in the morning in Paris (02:17 UTC), every
-    # counter is read again whatever they say, for what was missed or updated late.
-    full = full or (os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and datetime.datetime.utcnow().hour == 2)
+    # yet at 20:00). The sentinels catch that moment; once a night, at the first run after 3 in the morning in Paris
+    # (02:00 UTC), every counter is read again whatever they say, for what was missed or updated late. Whatever started
+    # the run (GitHub's schedule or the clock): the day of the last such read is kept in data/streams.json.
+    utc = datetime.datetime.utcnow()
+    today = utc.strftime('%Y-%m-%d')
+    nightly = not offline and utc.hour in (2, 3) and st.get('fullOn') != today
+    full = full or nightly
 
     ups = 0
+    read_all = False
     if not offline and '--no-streams' not in ARGS:
         sent = [i for i in SENTINELS if i in ids]
         got = read_counts(sent)
@@ -245,12 +250,15 @@ def main():
             got.update(rest)
             if len(got) < len(ids) * .7:
                 log('spotify: only %d of %d pages read' % (len(got), len(ids)))
+            else:
+                read_all = True
         else:
             log('spotify: unchanged')
         known, ups = merged(known, got)
     counts = {i: known.get(i) for i in ids}
-    if counts != st.get('counts'):
-        save(STREAMS, {'checkedAt': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ') if ups else st.get('checkedAt'), 'counts': counts})
+    full_on = today if (nightly and read_all) else st.get('fullOn')
+    if counts != st.get('counts') or full_on != st.get('fullOn'):
+        save(STREAMS, {'checkedAt': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ') if ups else st.get('checkedAt'), 'fullOn': full_on, 'counts': counts})
     log('spotify: %d counters went up' % ups)
 
     vd = load(VIDEOS, None)
