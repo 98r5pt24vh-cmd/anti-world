@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style><meta property="og:title" content="ANTIWORLD"><meta property="og:description" content="Producer collective"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"></head><body><title>ANTIWORLD</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#060606"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style><meta property="og:title" content="ANTIWORLD"><meta property="og:description" content="Producer collective"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"></head><body><title>ANTIWORLD</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,9 +44,6 @@
 #aw .awl svg{height:1.615em;width:.66em;flex:none;margin:0;fill:currentColor}
 
 /* type roles */
-.dsp{font-family:var(--sf);font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;line-height:.84}
-.ttl{font-family:var(--sf);font-stretch:75%;font-weight:800;letter-spacing:0;line-height:1.02}
-.fig{font-family:var(--sf);font-stretch:75%;font-weight:800;letter-spacing:0;line-height:1;font-variant-numeric:tabular-nums}
 .lb{font-size:11px;font-weight:700;font-stretch:112%;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);line-height:1.2}
 
 /* shared controls: everything is a pill or a circle, and its content is centred on both axes */
@@ -56,7 +53,6 @@
 .btn.pri{background:var(--fg);color:var(--bg);box-shadow:none}
 .btn.pri:hover{background:#fff}
 .btn.sm{height:44px;padding:0 18px;font-size:13px;gap:8px}
-.btn.lg{height:58px;padding:0 30px;font-size:16px}
 .btn svg{width:16px;height:16px}
 .ic{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;flex:none;line-height:1;background:var(--glass);box-shadow:inset 0 0 0 1px var(--hair);transition:background-color .3s,color .3s,transform .4s var(--out),opacity .3s}
 .ic:hover{background:rgba(243,241,236,.13)}
@@ -273,7 +269,7 @@ a.ab-n:hover{opacity:.78}
 .un-m{font-size:calc(12px * min(var(--s,1),1.45));font-weight:600;margin-top:calc(5px * min(var(--s,1),1.6))}
 .un-e{margin-top:calc(6px * min(var(--s,1),1.6))}
 /* an entry is one tight line: title, who with, LEAKED and Listen together (--se: its own scale, 1 as soon as there are several) */
-.un-e li{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-height:calc(24px * min(var(--se,1),1.35));font-size:calc(12.5px * min(var(--se,1),1.4))}
+.un-e li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:calc(24px * min(var(--se,1),1.35));font-size:calc(12.5px * min(var(--se,1),1.4))}
 .un-e li>b{font-family:var(--ui);font-stretch:100%;font-weight:800;font-size:calc(13.5px * min(var(--se,1),1.3));line-height:1.2;letter-spacing:0;text-transform:none;white-space:nowrap;flex:none}
 .un-e .by{color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .un-e .tag{height:calc(20px * min(var(--se,1),1.3));padding:0 7px;font-size:calc(10px * min(var(--se,1),1.2));color:var(--fg);box-shadow:inset 0 0 0 1px rgba(243,241,236,.4)}
@@ -496,10 +492,11 @@ a.ab-n:hover{opacity:.78}
 .vfilm li{flex:none}
 .vt{display:block;width:var(--tw);text-align:left}
 .vt-i{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;transition:transform .5s var(--out)}
-.vt-i::before{content:"";position:absolute;inset:4%;border-radius:16px;background:var(--im) center/cover;filter:blur(20px) saturate(1.5);opacity:0;transition:opacity .4s}
+/* the glow behind a thumbnail is its own picture: asked for at the hover only, or every one would be fetched when the page opens */
+.vt-i::before{content:"";position:absolute;inset:4%;border-radius:16px;background:center/cover;filter:blur(20px) saturate(1.5);opacity:0;transition:opacity .4s}
 .vt-i img{position:relative;width:100%;height:100%;border-radius:16px;object-fit:cover}
 .vt:hover .vt-i,.vt:focus-visible .vt-i{transform:scale(1.05)}
-.vt:hover .vt-i::before,.vt:focus-visible .vt-i::before{opacity:.85}
+.vt:hover .vt-i::before,.vt:focus-visible .vt-i::before{background-image:var(--im);opacity:.85}
 .vt b{display:block;margin-top:9px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vt-d{display:block;margin-top:3px;font-size:12px;line-height:1.25;color:var(--mut)}
 .vfa{position:absolute;z-index:3;top:calc(10px + var(--tw) * 9 / 32 - 22px);background:rgba(6,6,6,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--line)}
@@ -815,9 +812,43 @@ a.ab-n:hover{opacity:.78}
   #aw.bag #st{transform:scale(.95)}
   #pk{display:none}
 }
+/* Tablets and narrow windows (768 to 1079px wide): the stacked layout above was drawn for a phone and came out giant on
+   them (a name half a screen high, kit covers 480px wide, one banner in view). Same plates, same order, set in two columns. */
+@media (min-width:768px) and (max-width:1079px){
+  /* a producer: the name keeps its place without taking the screen; unreleased on the left, placements then beats on the right */
+  .lk-name{margin:12px 0 22px;--fs:min(17vh,150px,calc((100vw - 32px) / (var(--n) * .6)))}
+  .lk-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 28px;align-items:start}
+  .lk-cols>.col.u{grid-column:1;grid-row:1 / span 3}
+  .lk-cols>.col.u~.col{grid-column:2}
+  /* placements: the two featured cards stay in view on the left while the list runs on the right */
+  .p-cat{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:none;gap:0 28px;align-items:start}
+  .heroes{position:sticky;top:0;margin-bottom:0}
+  .hero{grid-template-columns:minmax(0,1fr);gap:12px}
+  .hero h2{font-size:min(34px,4.2vw)}
+  /* unreleased: the banners two by two */
+  .p-unr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;overflow-x:hidden;overflow-y:auto}
+  .ab,.ab.open{margin-bottom:0}
+  .ab-b{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:min(15vw,150px)}
+  .ab-n{font-size:min(76px,calc((50vw - 62px) / (var(--n) * .6)))}
+  /* kits: three covers a row; the open kit below them, its cover beside its name */
+  .kt-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kd header{grid-template-columns:auto minmax(0,1fr);gap:22px}
+  .kd header img{width:min(220px,26vw);height:min(220px,26vw);aspect-ratio:auto}
+  .kd-c{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* content: the stage is a screen, not a poster, and leaves the strip of videos in view under it */
+  .vs,.vs.play{aspect-ratio:auto;height:min(50vh,calc((100vw - 32px) * 9 / 16))}
+  .vs-o{padding:24px 26px}
+  .vs-o h2{font-size:min(5vw,46px);-webkit-line-clamp:3}
+}
 /* small phones: the creator and the price no longer fit side by side on a kit cover; the price goes to the bottom corner */
 @media (max-width:599px){.kt-c .kt-pr{top:auto;bottom:10px}}
 @media (hover:none){#pk{display:none}}
+/* touch screens: the small links and buttons (Listen, a producer's tag, the small play of a featured card) get a wider area
+   to hit; nothing changes to the eye */
+@media (pointer:coarse){
+  a.tag:not(.vs-ch),button.tag,.hero-f .pp.sm{position:relative}
+  a.tag:not(.vs-ch)::after,button.tag::after,.hero-f .pp.sm::after{content:"";position:absolute;inset:-10px -5px}
+}
 @media (prefers-reduced-motion:reduce){
   #aw *,#aw *::before,#aw *::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
   .pl .a{opacity:1}
@@ -1119,10 +1150,10 @@ const beatHome = b => b.by.find(isMem) || ORDER[0];
 /* the creator of a kit: the collective, or a member under his own name */
 const creator = k => k.creator || (isMem(k.by) ? dn(k.by) : k.by);
 const creatorH = k => (!k.creator && isMem(k.by) ? dnh(k.by) : `<span class="keep">${esc(creator(k))}</span>`);
-/* the members' YouTube channels, in the members' order. "All" deals the latest video of each channel in turn, so every channel is on the first screen */
+/* the members' YouTube channels, in the members' order. "All" is every video, the newest first (two videos of the same day keep the channels' order) */
 const CHN = ORDER.map(n => (CT.channels || []).find(c => c.by === n)).filter(Boolean);
 const chOf = n => CHN.find(c => c.by === n) || CHN[0];
-const VALL = (() => { const q = CHN.map(c => CT.videos.filter(v => v.by === c.by)), out = []; for (let k = 0; q.some(l => l[k]); k++) q.forEach(l => { if (l[k]) out.push(l[k]); }); return out; })();
+const VALL = CHN.flatMap(c => CT.videos.filter(v => v.by === c.by)).sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
 const vids = () => (S.vch === 'all' ? VALL : CT.videos.filter(v => v.by === S.vch));
 /* the kinds of kit, for the filter: only the ones some kit has */
 const KTYPES = [['drums', 'Drum kits'], ['presets', 'Presets'], ['loops', 'Loops']];
@@ -1327,6 +1358,8 @@ function go(i, o = {}) {
   if ((p.k === 'cat' || p.k === 'look') && !S.show) idle(() => { if (!S.show) { spApi(); setTimeout(() => spWarmPlate(i), 700); } });
   if (SP.open) raf(spPlace);
   if (p.k === 'beats') listRender(true);
+  /* the Content plate's pictures (YouTube) are not fetched when the page opens: only from the plate before it */
+  if (Math.abs(i - CONTI) <= 1) $$('#vsi img, #vfilm img').forEach(im => { im.loading = 'eager'; });
   if (p.k === 'content') filmUI();
   if (p.k === 'look') fillUnr(np);
   waves(np); if (NAT) { if (plates[i - 1]) waves(plates[i - 1]); if (plates[i + 1]) waves(plates[i + 1]); }
@@ -1909,6 +1942,7 @@ function stageImage(v) {
   const old = imgs[vsK]; vsK = 1 - vsK; const im = imgs[vsK];
   const fb = () => { if (im.dataset.fb !== v.id) { im.dataset.fb = v.id; im.src = v.thumb; } };
   im.onerror = fb; im.onload = () => { if (im.naturalWidth && im.naturalWidth < 200) fb(); };
+  im.loading = S.show || (!NAT && Math.abs(S.i - CONTI) <= 1) ? 'eager' : 'lazy';   /* far from the plate: the browser waits */
   im.dataset.fb = ''; im.src = maxres(v);
   im.classList.add('on'); old.classList.remove('on');
 }
@@ -1998,6 +2032,7 @@ function tourUI() {
 function startShow() {
   /* the banners are decoded now, well before the Unreleased sequence: no decode may fall during a change of artist */
   $$('.ab>img').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); });
+  $$('#vsi img').forEach(im => { im.loading = 'eager'; });   /* and the picture of the Content plate is fetched */
   if (SP.open) spClose(true);          /* the tour's beat takes over */
   const b = BEATS[SHOW_BEAT];
   S.show = { k: -1, t: 0, last: now(), aLast: -1, aT: 0, aV: 0, stall: 0, synced: false, hold: false, loops: 0 };
