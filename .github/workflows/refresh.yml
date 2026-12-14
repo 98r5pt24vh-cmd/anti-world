@@ -1,0 +1,46 @@
+# Keeps antiworldmusic.com current on its own: Spotify play counts and the members' YouTube videos.
+# Every run reads two sentinel tracks and the four channels (about a minute); every counter is read only when
+# Spotify has moved, once a day in any case, or when the run is started by hand.
+name: Refresh streams and videos
+
+on:
+  schedule:
+    - cron: '7,37 18-23 * * *'   # Spotify updates in the evening (Europe): every half hour
+    - cron: '7,37 0-1 * * *'
+    - cron: '17 2-17 * * *'      # the rest of the day: every hour, for new videos
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Read every play counter
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh
+        env:
+          REFRESH_FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full && '1' || '0' }}
+        run: python3 tools/refresh.py
+      - name: Publish
+        run: |
+          git add lookbook/index.html lookbook-sale/index.html data
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Refresh: play counts and videos ($(date -u '+%F %H:%M') UTC)"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
