@@ -98,14 +98,14 @@ button.tag:hover,a.tag:hover{background:var(--fg);color:var(--bg);box-shadow:non
 .fz{position:relative;height:40px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:700;line-height:1;letter-spacing:.01em;color:var(--mut);white-space:nowrap;transition:color .3s,background-color .5s var(--out)}
 .fz:hover{color:var(--fg);background:rgba(243,241,236,.09)}
 .fz[aria-current]{background:var(--fg);color:var(--bg)}
-.fz::after{content:"";position:absolute;left:13px;right:13px;bottom:6px;height:2px;border-radius:2px;background:var(--bg);transform-origin:0 50%;transform:scaleX(var(--sp,0));opacity:0;transition:opacity .3s}
-#aw.show .fz[aria-current]::after{opacity:.85}
+/* the tour's bars: the script gives where they stand (--sp, --pp) and how long they have to be full (--spd, --ppd); the
+   browser moves them (see tourBars) */
+.fz::after{content:"";position:absolute;left:13px;right:13px;bottom:6px;height:2px;border-radius:2px;background:var(--bg);transform-origin:0 50%;transform:scaleX(var(--sp,0));opacity:0;transition:opacity .3s,transform var(--spd,0s) linear}
+#aw.show .fz[aria-current]::after{opacity:.85;will-change:transform}
 
 /* ---------- stage, strip, plates ---------- */
 #st{position:absolute;z-index:1;top:calc(var(--sat) + var(--hh) + var(--fh));left:0;right:0;bottom:calc(var(--sab) + var(--dh));overflow:hidden;transition:transform .8s var(--out),opacity .6s}
 #sp{display:flex;height:100%;transform:translate3d(calc(var(--i,0) * -100%),0,0);transition:transform var(--td) var(--io)}
-/* in the tour, from a plate to the next: the slide leaves at full speed on the bar line and settles */
-#aw.ts #sp,#aw.ts #rlp,#aw.ts #arp,#aw.ts .rl{transition-timing-function:cubic-bezier(.16,1,.3,1)}   /* the capsule of the rail of names goes with the plate */
 /* a plate lets the browser scroll it up and down; sideways is the strip's own gesture */
 .pl{position:relative;flex:0 0 100%;min-width:0;height:100%;padding:6px var(--px) 24px;overflow:hidden;touch-action:pan-y;contain:layout paint;--td:.95s;--i:0}   /* --td and --i belong to the strip: a plate does not hand them down, or each change of plate would restyle everything in every plate */
 /* the plate on screen and its two neighbours are layers of their own, and each reaches three pixels past its edges (a shadow
@@ -360,7 +360,7 @@ a.ab-n:hover{opacity:.78}
 /* the waveform: his app's matrix of fine dots. Whole shape at 52% white, played part at 92%, a 1px playhead with a round knob. */
 .wv{position:relative;flex:1;min-width:0;align-self:center;height:64px;cursor:pointer;border-radius:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .wv.scrub{cursor:grabbing}
-#aw .wv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#aw .wv svg,#aw .wv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}   /* a canvas where the browser can draw one (see drawWave): the waveform as a picture */
 #aw .wv-a{fill:rgba(255,255,255,.52)}
 /* --p is written on the waveform itself, and only when the playhead has moved by a pixel (see putP in the script) */
 #aw .wv-b{fill:rgba(255,255,255,.92);-webkit-clip-path:inset(0 calc(100% - var(--p,0) * 100%) 0 0);clip-path:inset(0 calc(100% - var(--p,0) * 100%) 0 0)}
@@ -662,7 +662,8 @@ a.ab-n:hover{opacity:.78}
 #aw #tour svg{width:16px;height:16px}
 #tour::before,#tour::after{content:"";position:absolute;left:26px;right:26px;bottom:10px;height:2px;border-radius:2px;opacity:0;transition:opacity .4s}
 #tour::before{background:rgba(243,241,236,.22)}
-#tour::after{background:var(--fg);transform-origin:0 50%;transform:scaleX(var(--pp,0))}
+#tour::after{background:var(--fg);transform-origin:0 50%;transform:scaleX(var(--pp,0));transition:opacity .4s,transform var(--ppd,0s) linear}
+#aw.show #tour::after{will-change:transform}
 #aw.show #tour{background:rgba(20,20,19,.74);color:var(--fg);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(243,241,236,.55),0 14px 44px rgba(0,0,0,.5)}
 #aw.show #tour:hover{background:rgba(40,40,38,.82)}
 #aw.show #tour::before,#aw.show #tour::after{opacity:1}
@@ -1335,13 +1336,36 @@ function titleUI() {
 const WPATH = new Map();
 /* is this waveform on the plate being looked at or on one next to it? (the neighbours are drawn ahead, at a quiet moment: see nearUI) the dock and the bag always are */
 const waveNear = el => { const pl = el.closest('.pl'); if (!pl) return true; return Math.abs(+pl.dataset.k - S.i) <= 1; };
+/* A waveform is thousands of dots. Left as a drawing (an SVG path), every one of them was drawn again each time the
+   browser painted that part of the page: at each step of the playhead, some twenty times a second while a beat plays, and
+   for each of a plate's beats when the plate comes in. Here the same path (waveDots, unchanged) is drawn once on a canvas,
+   at the screen's own resolution, and what is painted afterwards is that picture. Without a canvas (the tests' browser)
+   the SVG stays. */
+const WAVE_CV = (() => { try { const c = D.createElement('canvas'); return !!(W.Path2D && c.getContext && c.getContext('2d')); } catch (e) { return false; } })();
+const WPIC = new Map();
+function wavePic(d, w, h, cw, ch) {
+  const key = d.length + ':' + w + 'x' + h + ':' + cw + 'x' + ch + ':' + d.slice(0, 64);
+  let c = WPIC.get(key);
+  if (!c) {
+    if (WPIC.size > 80) WPIC.clear();
+    c = D.createElement('canvas'); c.width = cw; c.height = ch;
+    /* placed as the SVG placed it: one scale for both directions, centred */
+    const x = c.getContext('2d'), k = Math.min(cw / w, ch / h); x.setTransform(k, 0, 0, k, (cw - w * k) / 2, (ch - h * k) / 2); x.fillStyle = '#fff'; x.fill(new W.Path2D(d));
+    WPIC.set(key, c);
+  }
+  return c;
+}
 function drawWave(el) {
   const b = BEATS[+el.dataset.b]; if (!b || !waveNear(el)) return;
   const w = el.clientWidth || +el.dataset.w || 0, h = el.clientHeight || +el.dataset.h || 0; if (!w || !h) return;
   el._w = w;
-  const key = b.i + ':' + w + 'x' + h; if (el._k === key) return; el._k = key;
-  let d = WPATH.get(key); if (d == null) { d = waveDots(b.pk, w, h); WPATH.set(key, d); }
-  $$('svg', el).forEach(s => { s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.firstChild.setAttribute('d', d); });
+  const dp = WAVE_CV ? Math.min(3, W.devicePixelRatio || 1) : 1, pk = b.i + ':' + w + 'x' + h, key = pk + '@' + dp; if (el._k === key) return; el._k = key;
+  let d = WPATH.get(pk); if (d == null) { d = waveDots(b.pk, w, h); WPATH.set(pk, d); }
+  if (!WAVE_CV) { $$('svg', el).forEach(s => { s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.firstChild.setAttribute('d', d); }); return; }
+  /* the two passes (the whole shape, and the played part over it) are two canvases in the place of the two SVGs */
+  const cvs = el._cv || (el._cv = $$('svg', el).map(sv => { const c = D.createElement('canvas'); c.setAttribute('class', sv.getAttribute('class')); c.setAttribute('aria-hidden', 'true'); sv.replaceWith(c); return c; }));
+  const r = el.getBoundingClientRect(), cw = Math.max(1, Math.round((r.width || w) * dp)), ch = Math.max(1, Math.round((r.height || h) * dp)), pic = d ? wavePic(d, w, h, cw, ch) : null;
+  cvs.forEach((c, k) => { c.width = cw; c.height = ch; if (!pic) return; const x = c.getContext('2d'); x.globalAlpha = k ? .92 : .52; x.drawImage(pic, 0, 0); });
 }
 const RO = W.ResizeObserver ? new W.ResizeObserver(es => es.forEach(e => drawWave(e.target))) : null;
 function waves(root) { $$('.wv', root || aw).forEach(el => { if (RO && !el._ro) { el._ro = 1; RO.observe(el); } drawWave(el); }); }
@@ -1436,9 +1460,9 @@ function go(i, o = {}) {
   if (!o.show && !o.scrolled && S.show) stopShow();
   const prev = S.i; S.i = i;
   if (prev === CONTI && i !== CONTI && S.vplay) { S.vplay = false; renderContent(true); }
-  /* by hand: .95 s. In the tour: TOUR_MS from one plate to the next, starting on the bar line; SHOW_TD for a jump */
+  /* by hand: .95 s. In the tour: TOUR_MS from one plate to the next, landing on the bar line; SHOW_TD for a jump */
   const ms = o.ms || (o.tour ? TOUR_MS : o.fast ? SHOW_TD : 950), whole = !!(o.fast || o.tour);
-  setTd(ms + 'ms'); aw.classList.toggle('ts', !!o.tour);
+  setTd(ms + 'ms');
   if (prev !== i && !NAT) {
     aw.classList.add('mv'); strip.style.willChange = 'transform';
     clearTimeout(go._t); go._t = setTimeout(() => { aw.classList.remove('mv'); if (SWP.lock !== 1) strip.style.willChange = ''; }, ms + 80);
@@ -1450,7 +1474,7 @@ function go(i, o = {}) {
      drifting element itself (on the plate, its whole content would be restyled), and only when it changes */
   (pxEls || (pxEls = $$('.px').map(el => ({ el, k: +el.closest('.pl').dataset.k, v: null })))).forEach(x => { const v = clamp(x.k - i, -1, 1); if (x.v !== v) { x.v = v; x.el.style.setProperty('--o', v); } });
   plates.forEach((p, k) => { p.toggleAttribute('inert', k !== i && !NAT); const h = String(k !== i); if (p.getAttribute('aria-hidden') !== h) p.setAttribute('aria-hidden', h); });
-  if (prev !== i && !NAT) { const pp = plates[prev]; clearTimeout(pp._t); pp._t = setTimeout(() => { if (S.i !== prev) pp.classList.remove('on', 'still'); nearUI(); }, o.tour ? TOUR_MS + 80 : o.fast ? 400 : 950); }
+  if (prev !== i && !NAT) { const pp = plates[prev]; clearTimeout(pp._t); pp._t = setTimeout(() => { if (S.i !== prev) pp.classList.remove('on', 'still'); nearUI(); }, o.tour ? ms + 80 : o.fast ? 400 : 950); }
   else if (!NAT) nearUI();
   const np = plates[i]; clearTimeout(np._t);
   if (!np.classList.contains('on')) {
@@ -1463,7 +1487,7 @@ function go(i, o = {}) {
   const wasProd = aw.classList.contains('prod');
   if (p.k === 'look') S.look = i - LOOK0;
   railUI(!wasProd);
-  fzs.forEach((b, s) => { if (s === p.sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.style.removeProperty('--sp'); });
+  fzs.forEach((b, s) => { if (s === p.sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.style.removeProperty('--sp'); b.style.removeProperty('--spd'); });
   titleUI();
   $('#pv').disabled = i === 0; $('#nx').disabled = i === N - 1;
   $('#pv').setAttribute('aria-label', i > 0 ? 'Previous: ' + plateName(PLATES[i - 1]) : 'Previous');
@@ -2170,12 +2194,36 @@ const SEQ = (() => {
 })();
 const SEQ_BARS = SEQ.reduce((a, s) => a + s.bars, 0);
 const showBar = () => 240 / showGrid().bpm;
-/* the slide between two plates of the tour: a beat and a half. It leaves on the bar line at full speed and settles (see #aw.ts in the styles) */
-const TOUR_MS = Math.round(1.5 * 60000 / showGrid().bpm);
+/* The slide between two plates of the tour is the slide made by hand (same curve), over two beats, and it leaves early so as
+   to LAND on its bar line, as the walk from the cover lands on the drop: it leaves on the third beat, is at full speed on
+   the fourth and is in place on the one. (A first version left on the line at full speed and settled: three quarters of
+   the way was done in a tenth of a second, and on a screen that dropped a frame there, no slide was seen at all.) */
+const TOUR_MS = Math.round(2 * 60000 / showGrid().bpm);
+const tourSlides = (a, b) => !NAT && !!b && !b.walk && Math.abs(b.pl - a.pl) === 1;
+/* how long that slide lasts, in seconds: two beats, but never more than half of the time of what it leaves. After an artist
+   of two beats the slide to Content takes one: the artist stands still for a beat, then the plate goes. */
+const tourLead = (a, b) => (tourSlides(a, b) ? Math.min(TOUR_MS / 1000, a.bars * showBar() / 2) : 0);
+/* The two progress bars of the tour, under the section's name and in the button. The script does not move them frame by
+   frame: that had the header and the button painted again at every frame, 120 times a second on a fast screen, and the
+   bars stuttered with every hiccup of the page. At each step it says where each bar stands and when it must be full, and
+   the browser draws the way in between by itself (a linear transition of a transform, which runs on whatever the page is
+   doing). Said again at every step, from the music's own clock: they cannot drift. */
+function tourBars() {
+  const sh = S.show; if (!sh || sh.k < 0) return;
+  const bar = showBar(), at = sh.t / bar, s = SEQ[sh.k], sec = PLATES[s.pl].sec;
+  const inSec = SEQ.filter(x => PLATES[x.pl].sec === sec), f0 = inSec[0].from, len = inSec.reduce((a, x) => a + x.bars, 0);
+  const run = (el, v, d, from, left) => {
+    el.style.setProperty(d, '0s'); el.style.setProperty(v, clamp(from, 0, 1).toFixed(4));
+    void el.offsetWidth;                                                         /* where it stands is taken in before the way is given */
+    el.style.setProperty(d, Math.max(0, left).toFixed(3) + 's'); el.style.setProperty(v, '1');
+  };
+  run(fzs[sec], '--sp', '--spd', (at - f0) / len, (f0 + len - at) * bar);
+  run(tourBtn, '--pp', '--ppd', at / SEQ_BARS, (SEQ_BARS - at) * bar);
+}
 function showUI() {
   const on = !!S.show;
   aw.classList.toggle('show', on);
-  if (!on) tourBtn.style.removeProperty('--pp');
+  if (!on) { tourBtn.style.removeProperty('--pp'); tourBtn.style.removeProperty('--ppd'); }
   /* one button: "Quick tour" on the cover, "End tour" for as long as the tour runs, at the same place on the screen */
   const b = $('#tour'), txt = on ? 'End tour' : 'Quick tour';
   if (b.dataset.t !== txt) {
@@ -2221,7 +2269,7 @@ function startShow() {
 /* stop walking and stay where we are; the beat is left alone (manual navigation, or the tour reaching its end) */
 function stopShow() {
   if (!S.show) return; S.show = null; A.loop = false; aw.classList.remove('flat');
-  showUI(); fzs.forEach(b => b.style.removeProperty('--sp')); sync();
+  showUI(); fzs.forEach(b => { b.style.removeProperty('--sp'); b.style.removeProperty('--spd'); }); sync();
 }
 /* End tour: stop walking, fade the beat out then pause it, and go back to the cover */
 function endShow() {
@@ -2230,14 +2278,16 @@ function endShow() {
 }
 function showStep(k) {
   const sh = S.show, s = SEQ[k]; if (!sh) return;
-  if (!s) { stopShow(); return go(0, { fast: true }); }
+  /* the end: the cut to the cover is made at once, on its bar line. What ending the tour changes in the rest of the page
+     (a lot: every rule that depends on the tour) waits a moment, so that it does not hold that cut back. */
+  if (!s) { sh.done = true; go(0, { show: true, fast: true }); setTimeout(() => { if (S.show === sh) stopShow(); }, 90); return; }
   sh.k = k;
   if (NAT && s.band != null) S.band = s.band;      /* on a phone each artist is a plate of the strip */
-  /* from one plate to its neighbour the strip slides, as it does by hand, but shorter (TOUR_MS) and leaving on the bar line;
-     a phone keeps its own way of moving */
-  if (S.i !== s.pl) go(s.pl, s.walk ? { show: true } : !NAT && Math.abs(s.pl - S.i) === 1 ? { show: true, tour: true } : { show: true, fast: true });
+  /* from one plate to its neighbour the strip slides as it does by hand (TOUR_MS); a phone keeps its own way of moving */
+  if (S.i !== s.pl) go(s.pl, s.walk ? { show: true } : tourSlides(SEQ[k - 1], s) ? { show: true, tour: true, ms: Math.round(tourLead(SEQ[k - 1], s) * 1000) } : { show: true, fast: true });
   else nearUI();
   if (s.band != null) { if (NAT) { natScrollTo(UNRI, s.band); setBand(s.band); } else openBand(s.band); }
+  tourBars();
 }
 /* the tour's time in seconds since the first downbeat */
 function showClock(sh, t) {
@@ -2256,14 +2306,16 @@ function showClock(sh, t) {
 }
 function showTick() {
   const sh = S.show; if (!sh) return;
-  if (sh.k < 0) return;                                          /* not on its first plate yet */
-  const bar = showBar(), t = showClock(sh, now()), at = t / bar, lead = SHOW_TD / 1000 / bar;
-  const s = SEQ[sh.k], sec = PLATES[s.pl].sec, inSec = SEQ.filter(x => PLATES[x.pl].sec === sec), f0 = inSec[0].from, len = inSec.reduce((a, x) => a + x.bars, 0);
-  fzs[sec].style.setProperty('--sp', clamp((at - f0) / len, 0, 1).toFixed(3));
-  tourBtn.style.setProperty('--pp', clamp(at / SEQ_BARS, 0, 1).toFixed(4));   /* on the button itself: on the root, the whole page would be restyled at every frame */
-  /* each change starts SHOW_TD before its bar line (or half-bar line), to land on it */
-  const nx = SEQ[sh.k + 1], due = nx ? nx.from : SEQ_BARS;
-  if (at + lead >= due) showStep(sh.k + 1);
+  if (sh.k < 0 || sh.done) return;                               /* not on its first plate yet, or over */
+  const bar = showBar(), t = showClock(sh, now()), at = t / bar;
+  /* Nothing is written in the page here: this runs at every frame and only watches the clock (the bars: see tourBars).
+     A plate that slides in leaves early, by the time its slide takes (tourLead), to land on its bar line. Everything else
+     changes on its line. */
+  for (let n = 0; n < 3 && S.show === sh; n++) {
+    const s = SEQ[sh.k], nx = SEQ[sh.k + 1], due = nx ? nx.from : SEQ_BARS;
+    const lead = tourSlides(s, nx) ? tourLead(s, nx) / bar : SHOW_TD / 1000 / bar;
+    if (at + lead >= due) showStep(sh.k + 1); else break;
+  }
 }
 
 /* ---------- bag ---------- */
@@ -2707,7 +2759,7 @@ if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { l
 
 /* ---------- start ---------- */
 $('#dk').classList.add('cur');
-if (!SELL) { aw.classList.add('listen'); const sb = $('#bge [data-act="beats"]'); if (sb) sb.textContent = 'See the kits'; }
+if (!SELL) { aw.classList.add('listen'); const sb = $('#bge [data-act="beats"]'); if (sb) sb.textContent = 'See the kits'; const lic = $('#bag .lic'); if (lic) lic.remove(); }   /* no beat is sold here: the bag shows no licence */
 cue(P.b, BEATS[P.b].off);
 (() => {
   let warm = false; const go2 = () => { if (warm) return; warm = true; A.preload = 'auto'; };
@@ -2719,7 +2771,7 @@ openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
 setRest(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => { fillUnr(); heroGlow(); });
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
-  S, P, SEQ, SEQ_BARS, SHOW_TD, TOUR_MS, showBar, showGrid, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
+  S, P, SEQ, SEQ_BARS, SHOW_TD, TOUR_MS, tourSlides, tourLead, showBar, showGrid, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
   /* tests only: give the two lockups boxes (jsdom has no layout) */
   setLogoBoxes(big, small) { FL.big = big; FL.small = small; FL.nat = { x: small.x, y: small.y, w: big.w, h: big.h }; FL.fixed = true; logoPlace(); }, flyForm, slotOf, fromSlot, slotLeft, screenEl, SLOTS, NBANDS, UG, logoMetrics, logoGeom, logoFix, applyView, listRender, waveDots, fit,
   SP, SPT, spPlay, spClose, spWarm, spPlace, spToggle, spSeek, spStep, spUpdate,
