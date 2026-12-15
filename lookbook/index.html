@@ -879,6 +879,23 @@ a.ab-n:hover{opacity:.78}
 }
 /* small phones: the creator and the price no longer fit side by side on a kit cover; the price goes to the bottom corner */
 @media (max-width:599px){.kt-c .kt-pr{top:auto;bottom:10px}}
+/* Serum uses the full space below the collective's header. The other plates keep their
+   usual height while sliding past, so their covers, lists and player do not reflow. */
+#aw .p-serum{padding:0;overflow:hidden;-webkit-mask-image:none;mask-image:none;touch-action:auto;background:var(--bg)}
+#serum-editor{display:block;width:100%;height:100%;border:0}
+#aw.serum{overflow:clip}
+#aw.serum #dk,#aw.serum .arr{display:none}
+#aw.serum #st{bottom:var(--sab)}
+#aw.serum #sp{height:calc(100% - var(--dh))}
+#aw.serum .p-serum{height:calc(100% + var(--dh))}
+/* Wait for the phone's snap to finish before preventing a drag inside the editor from
+   scrolling to Kits. Header navigation unlocks the strip before the next scroll. */
+#aw.nat.serum-settled #st{overflow-x:hidden}
+@media (min-width:1080px) and (max-width:1199px){#aw.listen .fz{padding-inline:10px}}
+@media (max-width:1079px) and (max-height:520px){
+  #aw.serum{--fh:30px}
+  #aw.serum #fzc{display:none}
+}
 @media (hover:none){#pk{display:none}}
 /* touch screens: the small links and buttons (Listen, a producer's tag, the small play of a featured card) get a wider area
    to hit; nothing changes to the eye */
@@ -1094,7 +1111,7 @@ let SCRUB = null;   /* a waveform being dragged: its playhead follows the pointe
 
 /* ---------- plates and sections ---------- */
 /* the listening build (SELL false) has no Beats plate: the beats live on the producers' plates, to be heard, not bought */
-const SECS = ['Cover', 'Producers', 'Placements', 'Unreleased', 'Content', 'Kits'].concat(SELL ? ['Beats'] : []);
+const SECS = ['Cover', 'Producers', 'Placements', 'Unreleased', 'Content', 'Kits', SELL ? 'Beats' : 'Serum Editor'];
 const PLATES = [
   { k: 'cover', sec: 0 },
   ...MEM.map(m => ({ k: 'look', sec: 1, m, w: m.placements[0] ? m.placements[0].cover : null })),
@@ -1102,9 +1119,11 @@ const PLATES = [
   { k: 'unr', sec: 3 },
   { k: 'content', sec: 4 },
   { k: 'kits', sec: 5 },
-  ...(SELL ? [{ k: 'beats', sec: 6 }] : [])
+  { k: SELL ? 'beats' : 'serum', sec: 6 }
 ];
 const N = PLATES.length, LOOK0 = 1, CATI = LOOK0 + MEM.length, UNRI = CATI + 1, CONTI = CATI + 2, KITSI = CATI + 3, BEATSI = SELL ? CATI + 4 : -1;
+const SERUMI = SELL ? -1 : KITSI + 1;
+const serumEntry = !SELL && new URLSearchParams(W.location.search).get('serum') === '1';
 const secPlate = s => (s === 0 ? 0 : s === 1 ? LOOK0 + S.look : CATI + (s - 2));
 const plateName = p => (p.k === 'look' ? dn(p.m.id) : SECS[p.sec]);
 
@@ -1275,6 +1294,7 @@ const html = {
     <div class="bn-d a" id="bd" style="--d:2"></div>`;
   },
   kits() { return '<div id="kw"></div>'; },
+  serum() { return ''; },
   content() {
     return `<div class="vs a" id="vs" style="--d:0">
       <div class="vs-i" id="vsi"><img alt="" decoding="async" width="1280" height="720"><img alt="" decoding="async" width="1280" height="720"></div>
@@ -1455,25 +1475,63 @@ function nearUI() {
   if (nx != null && Math.abs(nx - S.i) === 1) ready(nx);
   clearTimeout(nearUI._t); nearUI._t = setTimeout(() => idle(() => { if (!aw.classList.contains('mv')) { ready(S.i - 1); ready(S.i + 1); } }), 250);
 }
+/* Mount only on a visit, then keep the same document, including edits, when changing sections.
+   Never pass the site's other query parameters to the editor. Recipes belong in the fragment. */
+function serumUI(on) {
+  aw.classList.toggle('serum', on);
+  aw.classList.remove('serum-settled');
+  const page = new URL(W.location.href);
+  if (on) {
+    if (SP.open) spClose(true);
+    if (PLAYING) halt();
+    if (!$('#serum-editor')) {
+      const frame = D.createElement('iframe'), url = new URL('/serum-editor/', page);
+      if (serumEntry) {
+        for (const key of ['skin', 'lang']) {
+          if (page.searchParams.has(key)) url.searchParams.set(key, page.searchParams.get(key));
+        }
+        if (url.searchParams.has('skin') && page.hash.length <= 30000) url.hash = page.hash;
+      }
+      frame.id = 'serum-editor';
+      frame.title = 'Serum Editor';
+      frame.referrerPolicy = 'origin';
+      frame.src = url.pathname + url.search + url.hash;
+      plates[SERUMI].appendChild(frame);
+    }
+    page.searchParams.set('serum', '1');
+  } else {
+    page.searchParams.delete('serum');
+    if (serumEntry) {
+      page.searchParams.delete('skin');
+      page.searchParams.delete('lang');
+      page.hash = '';
+    }
+  }
+  if (W.location.href !== page.href) {
+    try { W.history.replaceState(W.history.state, '', page.href); } catch (e) { /* local preview */ }
+  }
+}
 function go(i, o = {}) {
   i = clamp(i | 0, 0, N - 1);
   if (!o.show && !o.scrolled && S.show) stopShow();
   const prev = S.i; S.i = i;
+  if (prev !== i && (i === SERUMI || prev === SERUMI)) serumUI(i === SERUMI);
   if (prev === CONTI && i !== CONTI && S.vplay) { S.vplay = false; renderContent(true); }
   /* by hand: .95 s. In the tour: TOUR_MS from one plate to the next, landing on the bar line; SHOW_TD for a jump */
-  const ms = o.ms || (o.tour ? TOUR_MS : o.fast ? SHOW_TD : 950), whole = !!(o.fast || o.tour);
+  const ms = o.instant ? 0 : o.ms || (o.tour ? TOUR_MS : o.fast ? SHOW_TD : 950), whole = !!(o.instant || o.fast || o.tour);
   setTd(ms + 'ms');
   if (prev !== i && !NAT) {
     aw.classList.add('mv'); strip.style.willChange = 'transform';
     clearTimeout(go._t); go._t = setTimeout(() => { aw.classList.remove('mv'); if (SWP.lock !== 1) strip.style.willChange = ''; }, ms + 80);
   }
   strip.style.setProperty('--i', i);
-  if (NAT && !o.scrolled) natScrollTo(i);
+  if (NAT && o.instant) { st.scrollLeft = slotLeft(slotOf(i, 0)); natSettle(); }
+  else if (NAT && !o.scrolled) natScrollTo(i);
   /* on a phone no plate is inert: the next one is already under the finger while the strip is still moving */
   /* which side of the plate on screen each plate is on, for the names that drift as the strip slides: written on the
      drifting element itself (on the plate, its whole content would be restyled), and only when it changes */
   (pxEls || (pxEls = $$('.px').map(el => ({ el, k: +el.closest('.pl').dataset.k, v: null })))).forEach(x => { const v = clamp(x.k - i, -1, 1); if (x.v !== v) { x.v = v; x.el.style.setProperty('--o', v); } });
-  plates.forEach((p, k) => { p.toggleAttribute('inert', k !== i && !NAT); const h = String(k !== i); if (p.getAttribute('aria-hidden') !== h) p.setAttribute('aria-hidden', h); });
+  plates.forEach((p, k) => { p.toggleAttribute('inert', k !== i && (!NAT || k === SERUMI)); const h = String(k !== i); if (p.getAttribute('aria-hidden') !== h) p.setAttribute('aria-hidden', h); });
   if (prev !== i && !NAT) { const pp = plates[prev]; clearTimeout(pp._t); pp._t = setTimeout(() => { if (S.i !== prev) pp.classList.remove('on', 'still'); nearUI(); }, o.tour ? ms + 80 : o.fast ? 400 : 950); }
   else if (!NAT) nearUI();
   const np = plates[i]; clearTimeout(np._t);
@@ -1482,7 +1540,8 @@ function go(i, o = {}) {
     raf(() => raf(() => { if (S.i === i) { np.classList.add('on'); if (PLATES[i].k === 'cat' && !o.show) countUp(np); } }));
   }
   const p = PLATES[i];
-  if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || (o.fast ? (i === 0 ? FLY_BACK : SHOW_TD) : FLY_MS));   /* end of the tour: the cover is there at once, the lockup flies back to it */   /* on a phone the lockup follows the scroll itself */
+  if (o.instant) flyTo(i === 0 ? 0 : 1, 0);
+  else if (!NAT) flyTo(i === 0 ? 0 : 1, o.ms || (o.fast ? (i === 0 ? FLY_BACK : SHOW_TD) : FLY_MS));   /* end of the tour: the cover is there at once, the lockup flies back to it */   /* on a phone the lockup follows the scroll itself */
   tourUI();
   const wasProd = aw.classList.contains('prod');
   if (p.k === 'look') S.look = i - LOOK0;
@@ -2543,8 +2602,18 @@ function natPill(k, btns, pill) {
   pill.style.transform = `translate3d(${(A0.l + (B0.l - A0.l) * f).toFixed(1)}px,${A0.t}px,0)`;
 }
 function natHere(x) { const c = fromSlot(clamp(Math.round(x), 0, SLOTS() - 1)); if (c.i !== S.i) go(c.i, { scrolled: true }); if (c.i === UNRI) setBand(c.b); }
+function natPosition() {
+  // Chromium can report the new scroll offset before resize invalidates the old width.
+  // A settled editor stays on the last slot until the header opens another section.
+  if (S.i === SERUMI && aw.classList.contains('serum-settled')) {
+    const slot = slotOf(SERUMI, 0), end = slotLeft(slot);
+    if (Math.abs(st.scrollLeft - end) >= 1) st.scrollLeft = end;
+    return slot;
+  }
+  return st.scrollLeft / natW();
+}
 function natScroll() {
-  const x = st.scrollLeft / natW();
+  const x = natPosition();
   flyDrag(x);                                                    /* the lockup is where the scroll is between the cover and the next screen */
   natPill(x - LOOK0, rls, $('#rlp')); natPill(x - UNRI, ars, $('#arp'));
   if (NS.prog) { if (Math.abs(st.scrollLeft - NS.target) < 2) return natSettle(); }
@@ -2554,14 +2623,20 @@ function natScroll() {
 function natSettle() {
   if (!NAT) return;
   clearTimeout(NS.t); clearTimeout(NS.e); NS.prog = false;
-  const x = st.scrollLeft / natW();
+  const x = natPosition();
   natHere(x); flyDrag(Math.abs(x - Math.round(x)) < .01 ? Math.round(x) : x);
+  const end = S.i === SERUMI ? slotLeft(slotOf(SERUMI, 0)) : null;
+  const locked = end !== null && Math.abs(st.scrollLeft - end) < 2;
+  aw.classList.toggle('serum-settled', locked);
+  // WebKit can stop one pixel short when overflow changes at the end of a snap.
+  if (locked && Math.abs(st.scrollLeft - end) >= 1) st.scrollLeft = end;
   $('#rlp').style.transition = ''; $('#arp').style.transition = ''; railUI(true);
 }
 function setNat(on) {
   NAT = !!on; aw.classList.toggle('nat', NAT); NS.w = 0;
   NS.prog = false; clearTimeout(NS.t); clearTimeout(NS.e);
-  if (NAT) { plates.forEach(p => { clearTimeout(p._t); p.classList.add('on', 'still'); p.removeAttribute('inert'); }); strip.style.transform = ''; strip.style.transition = ''; st.scrollLeft = slotLeft(slotOf(S.i, S.band)); }
+  aw.classList.toggle('serum-settled', NAT && S.i === SERUMI);
+  if (NAT) { plates.forEach((p, k) => { clearTimeout(p._t); p.classList.add('on', 'still'); p.toggleAttribute('inert', k === SERUMI && k !== S.i); }); strip.style.transform = ''; strip.style.transition = ''; st.scrollLeft = slotLeft(slotOf(S.i, S.band)); }
   else { st.scrollLeft = 0; plates.forEach((p, k) => { if (k !== S.i) p.classList.remove('on', 'still'); p.toggleAttribute('inert', k !== S.i); }); openBand(S.band); }
   logoBoxes(); setRest(S.i === 0 ? 0 : 1); titleUI(); railUI(true);
 }
@@ -2630,6 +2705,7 @@ function swipeEnd(cancelled) {
   }, ms + 40);
 }
 st.addEventListener('pointerdown', e => {
+  if (S.i === SERUMI) return;
   if (NAT || e.pointerType === 'mouse' || SWP.id != null || e.isPrimary === false) return;   /* on a phone the browser scrolls the strip itself */
   const box = aw.getBoundingClientRect(), w = box.width || W.innerWidth || 1, x = e.clientX - box.left;
   if (x < 20 || x > w - 20) return;                              /* the browser's own back / forward gesture */
@@ -2734,7 +2810,7 @@ D.addEventListener('keydown', e => {
   const t = e.target, tag = t && t.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const k = e.key, bagOn = aw.classList.contains('bag');
   if (k === 'Escape') { if (bagOn) openBag(false); else if (S.show) endShow(); else if (typing && t.id === 'bq' && t.value) { t.value = ''; S.bq = ''; applyView(); } else if (typing && t.id === 'kq' && t.value) { t.value = ''; S.kq = ''; kitView(); } return; }
-  if (typing) return;
+  if (typing || (S.i === SERUMI && !$('#hd').contains(t))) return;
   const sl = t && t.getAttribute && t.getAttribute('role') === 'slider';
   if (sl && (k === 'ArrowLeft' || k === 'ArrowRight')) {
     const b = t.dataset.b != null ? +t.dataset.b : P.b; e.preventDefault();
@@ -2768,7 +2844,9 @@ cue(P.b, BEATS[P.b].off);
   setTimeout(() => idle(() => { $$('#catl .row>img, .p-look .row>img, .big>img').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }), 1200);
 })();
 openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
-setRest(0); volUI(); bagUI(); showUI(); sync(); go(0); fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => { fillUnr(); heroGlow(); });
+setRest(0); volUI(); bagUI(); showUI(); sync();
+if (serumEntry) go(SERUMI, { instant: true }); else go(0);
+fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => { fillUnr(); heroGlow(); });
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
   S, P, SEQ, SEQ_BARS, SHOW_TD, TOUR_MS, tourSlides, tourLead, showBar, showGrid, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
