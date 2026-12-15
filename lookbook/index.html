@@ -879,15 +879,11 @@ a.ab-n:hover{opacity:.78}
 }
 /* small phones: the creator and the price no longer fit side by side on a kit cover; the price goes to the bottom corner */
 @media (max-width:599px){.kt-c .kt-pr{top:auto;bottom:10px}}
-/* Serum uses the full space below the collective's header. The other plates keep their
-   usual height while sliding past, so their covers, lists and player do not reflow. */
+/* Use the normal stage between the header and the live player, including safe areas. */
 #aw .p-serum{padding:0;overflow:hidden;-webkit-mask-image:none;mask-image:none;touch-action:auto;background:var(--bg)}
 #serum-editor{display:block;width:100%;height:100%;border:0}
 #aw.serum{overflow:clip}
-#aw.serum #dk,#aw.serum .arr{display:none}
-#aw.serum #st{bottom:var(--sab)}
-#aw.serum #sp{height:calc(100% - var(--dh))}
-#aw.serum .p-serum{height:calc(100% + var(--dh))}
+#aw.serum .arr{display:none}
 /* Wait for the phone's snap to finish before preventing a drag inside the editor from
    scrolling to Kits. Header navigation unlocks the strip before the next scroll. */
 #aw.nat.serum-settled #st{overflow-x:hidden}
@@ -1482,8 +1478,7 @@ function serumUI(on) {
   aw.classList.remove('serum-settled');
   const page = new URL(W.location.href);
   if (on) {
-    if (SP.open) spClose(true);
-    if (PLAYING) halt();
+    // The global player continues across sections, including Serum.
     if (!$('#serum-editor')) {
       const frame = D.createElement('iframe'), url = new URL('/serum-editor/', page);
       if (serumEntry) {
@@ -2810,7 +2805,7 @@ D.addEventListener('keydown', e => {
   const t = e.target, tag = t && t.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const k = e.key, bagOn = aw.classList.contains('bag');
   if (k === 'Escape') { if (bagOn) openBag(false); else if (S.show) endShow(); else if (typing && t.id === 'bq' && t.value) { t.value = ''; S.bq = ''; applyView(); } else if (typing && t.id === 'kq' && t.value) { t.value = ''; S.kq = ''; kitView(); } return; }
-  if (typing || (S.i === SERUMI && !$('#hd').contains(t))) return;
+  if (typing || (S.i === SERUMI && !$('#hd').contains(t) && t !== $('#dw') && t !== $('#spb'))) return;
   const sl = t && t.getAttribute && t.getAttribute('role') === 'slider';
   if (sl && (k === 'ArrowLeft' || k === 'ArrowRight')) {
     const b = t.dataset.b != null ? +t.dataset.b : P.b; e.preventDefault();
