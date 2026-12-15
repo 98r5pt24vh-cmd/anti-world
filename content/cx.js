@@ -20,6 +20,13 @@ const kind = v => {
   const t = v.t.replace(/\s+/g, ' ').replace(/^\s*(\[[^\]]*\]|\([^)]*\))\s*/, '').replace(/^HARD /i, '').trim(), by = /[”"’']{1,2} by (.+?) was made/i.exec(t), to = /^(how to .+?) for /i.exec(t);
   return (by ? by[1] + ', how it was made' : to ? to[1] : t.replace(/\s*-?\s*["“].*$/, '')).toLowerCase();
 };
+const MARK = {
+  youtube: { name: 'YouTube', w: 24, h: 17, red: '#f03',
+    body: 'M23.5 2.69A3.02 3.02 0 0 0 21.38.55C19.5.05 12 .05 12 .05s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 2.69C0 4.57 0 8.5 0 8.5s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 12.43 24 8.5 24 8.5s0-3.93-.5-5.81z', play: 'M9.55 12.07V4.93L15.82 8.5z' }
+};
+const markOf = by => MARK[(CX.channels.find(c => c.by === by) || {}).platform || 'youtube'];
+const mark = by => { const m = markOf(by); return `<svg class="yl" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${m.name}"><path fill="${m.red}" d="${m.body}"/><path fill="#fff" d="${m.play}"/></svg>`; };
+const markLink = c => `<a class="yla" href="${c.url}" target="_blank" rel="noopener" aria-label="${dn(c.by)} on ${markOf(c.by).name}">${mark(c.by)}</a>`;
 const PLAYI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8a1 1 0 0 0 1.5.86l11-6.9a1 1 0 0 0 0-1.7l-11-6.9A1 1 0 0 0 8 5.1z"/></svg>';
 const CROSS = '<svg viewBox="0 0 956 2340" aria-hidden="true"><rect x="320" y="0" width="316" height="2340"/><rect x="0" y="250" width="956" height="340"/><rect x="0" y="1750" width="956" height="340"/></svg>';
 let PT = 'mouse'; D.addEventListener('pointerdown', e => { PT = e.pointerType || 'mouse'; }, true);
@@ -82,7 +89,7 @@ V[1] = root => {
   CH.slice(0, 4).forEach((c, i) => {
     const q = el('section', `q q${i}`);
     q.innerHTML = `<canvas class="q-bg"></canvas><div class="q-b">${c.v.map(v => `<img src="${sqr(v)}" alt="" decoding="async">`).join('')}</div><div class="q-sh"></div>
-      <div class="q-t"><h2>${dn(c.by)}</h2><div class="q-c"><h3></h3><p class="mt q-kd"></p><p class="mt q-dt"></p></div>
+      <div class="q-t"><h2 class="nmr">${i % 2 ? markLink(c) + `<span>${dn(c.by)}</span>` : `<span>${dn(c.by)}</span>` + markLink(c)}</h2><div class="q-c"><h3></h3><p class="mt q-kd"></p><p class="mt q-dt"></p></div>
       <div class="q-x"><div class="q-th">${c.v.map((v, k) => `<button type="button" data-k="${k}" aria-label="${esc(v.t)}"><img src="${sqr(v)}" alt=""></button>`).join('')}</div>
       <div class="q-r"><button type="button" class="btn sm pri" data-play>${PLAYI}Play</button><a class="btn sm" href="${c.url}" target="_blank" rel="noopener">Channel ↗</a></div></div></div>`;
     st.append(q);
@@ -105,7 +112,9 @@ V[1] = root => {
     return [0, 1, 2, 3].map(i => { const r = i % 2, b = i > 1; return { x: r ? X + G / 2 : 0, y: b ? Y + G / 2 : 0, w: r ? WD - X - G / 2 : X - G / 2, h: b ? HT - Y - G / 2 : Y - G / 2 }; });
   }
   function place() {
-    const R = rects(act, play), B = Math.min(HT * .67, WD * .655 * .6), kk = PH ? .46 : Math.min(1, HT / 790, WD / 1480); QS.forEach(o => { o.nw = $('h2', o.q).offsetWidth; }); const NW = Math.max(...QS.map(o => o.nw));
+    const R = rects(act, play), B = Math.min(HT * .67, WD * .655 * .6), NW = Math.max(...QS.map(o => (o.nw = $('h2', o.q).offsetWidth)));
+    /* on a phone the names are as large as the longest allows */
+    const kk = PH ? Math.min(.5, (WD / 2 - G / 2 - 35) / NW) : Math.min(1, HT / 790, WD / 1480); st.style.setProperty('--k', kk.toFixed(3));
     QS.forEach((o, i) => {
       const r = R[i], rt = i % 2, bt = i > 1;
       o.q.style.clipPath = `inset(${r.y}px ${WD - r.x - r.w}px ${HT - r.y - r.h}px ${r.x}px round 26px)`;
@@ -130,7 +139,7 @@ V[1] = root => {
   }
   function stop() { clearTimeout(vt); if (vf) { vf.remove(); vf = null; } if (play) { play = false; st.classList.remove('play'); act = -2; set(-1); } }
   return {
-    layout() { WD = root.clientWidth; HT = root.clientHeight; PH = phone(root); if (WD) { st.style.setProperty('--k', PH ? .46 : Math.min(1, HT / 790, WD / 1480).toFixed(3)); place(); } },
+    layout() { WD = root.clientWidth; HT = root.clientHeight; PH = phone(root); if (WD) place(); },
     on() { clearInterval(tick); if (!CALM) tick = setInterval(() => { if (act >= 0 || play || D.hidden) return; const o = QS[turn++ % QS.length]; o.show(o.k + 1); }, 1400); },
     off() { clearInterval(tick); stop(); set(-1); }, stop, set, start, QS, fonts() { if (WD) place(); }
   };
@@ -143,7 +152,7 @@ V[2] = root => {
   const G = 8, DPR = Math.min(2, W.devicePixelRatio || 1), nR = CH.length, nC = Math.max(...CH.map(c => c.v.length));
   const ln = el('div', 'ln'), cv = el('canvas'), x = cv.getContext('2d'); let PH = false, LB = 188, TB = 0, nX = nC, nY = nR, GH = 0, WD = 0, HT = 0, GW = 0, f = null, pl = null, raf = 0, last = 0, TX = [], TY = [], X = [], Y = [], vf = null, vt = 0;
   ln.append(cv); root.append(ln);
-  const names = CH.map(c => { const a = el('a', 'ln-n', `<h2>${dn(c.by)}</h2>`); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', dn(c.by) + ' on YouTube'); ln.append(a); return a; });
+  const names = CH.map(c => { const a = el('a', 'ln-n', `<h2>${dn(c.by)}</h2>${mark(c.by)}`); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', dn(c.by) + ' on YouTube'); ln.append(a); return a; });
   const cells = []; CH.forEach((c, r) => c.v.forEach((v, k) => { const h = el('h3', 'ln-t'); h.textContent = v.n; ln.append(h); const o = { v, r, k, h, im: null, a: 1, w: 0, lw: 0 }; cells.push(o); pic(sqr(v), im => { o.im = im; go(); }); if (v.sq) pic(src(v)); }));
   const info = el('div', 'ln-i', `<p></p><em></em><span>${PLAYI}</span>`), tip = el('div', 'tip', '<div><h3></h3><p class="mt cx-kn"></p><p class="mt cx-dt"></p></div>'), bx = el('button', 'ln-x', '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'); bx.type = 'button'; bx.setAttribute('aria-label', 'Close the video'); ln.append(info, bx, tip);
   /* the shade under the names, drawn once */
@@ -174,7 +183,7 @@ V[2] = root => {
       const big = o === f && !pl, pad = PH ? 8 : 12, s = Math.min(big ? (PH ? .78 : 1.18) : PH ? .42 : .6, (w - (big ? (PH ? 24 : 40) : PH ? 14 : 22)) / o.lw), on = s > (PH ? .2 : .3) && h > (PH ? 34 : 84) && !(pl && o === pl);
       o.s = o.s == null ? s : o.s + (s - o.s) * e; o.h.style.opacity = on ? Math.min(1, o.a + .25) : 0; o.h.style.transform = `translate3d(${LB + l + (big ? pad + (PH ? 4 : 8) : pad)}px,${TB + u + h - (big ? (PH ? 34 : 48) : pad)}px,0) translateY(-100%) scale(${Math.max(.01, o.s).toFixed(3)})`;
     }
-    names.forEach((n, r) => { if (PH) { const w = X[r + 1] - X[r]; n.style.transform = `translate3d(${(X[r] + w / 2).toFixed(1)}px,${TB / 2}px,0) translate(-50%,-50%) scale(${Math.min(.5, w * .84 / 178).toFixed(3)})`; n.style.opacity = !act || act.r === r ? 1 : .34; return; } const h = Y[r + 1] - Y[r], s = Math.min(1, h * .6 / 54); n.style.transform = `translate3d(0,${(Y[r] + h / 2).toFixed(1)}px,0) translateY(-50%) scale(${s.toFixed(3)})`; n.style.opacity = !act || act.r === r ? 1 : .34; });
+    names.forEach((n, r) => { if (PH) { const w = X[r + 1] - X[r]; n.style.transform = `translate3d(${(X[r] + w / 2).toFixed(1)}px,${TB / 2}px,0) translate(-50%,-50%) scale(${Math.min(.5, w * .84 / 178).toFixed(3)})`; n.style.opacity = !act || act.r === r ? 1 : .34; return; } const h = Y[r + 1] - Y[r], s = Math.min(1, h * .66 / 88); n.style.transform = `translate3d(0,${(Y[r] + h / 2).toFixed(1)}px,0) translateY(-50%) scale(${s.toFixed(3)})`; n.style.opacity = !act || act.r === r ? 1 : .34; });
     if (f && !pl) { const [l, u, w, h] = f.b; info.style.transform = `translate3d(${LB + l}px,${TB + u}px,0)`; info.style.width = w + 'px'; info.style.height = h + 'px'; }
     if (m) raf = requestAnimationFrame(step);
   }
@@ -196,7 +205,7 @@ V[2] = root => {
   function stop() { clearTimeout(vt); if (vf) { vf.remove(); vf = null; } if (pl) { pl = null; f = null; tip.classList.remove('on'); aim(); } }
   bx.onclick = stop;
   return {
-    layout() { WD = root.clientWidth; HT = root.clientHeight; if (!WD) return; PH = phone(root); LB = PH ? 0 : 188; TB = PH ? 42 : 0; nX = PH ? nR : nC; nY = PH ? nC : nR; cells.forEach(o => { o.i = PH ? o.r : o.k; o.j = PH ? o.k : o.r; o.s = null; }); GW = WD - LB; GH = HT - TB; cv.width = GW * DPR; cv.height = GH * DPR; Object.assign(cv.style, { left: LB + 'px', top: TB + 'px', width: GW + 'px', height: GH + 'px' }); cells.forEach(o => { o.lw = o.h.offsetWidth || 100; }); if (vf) stop(); X = even(nX, GW); Y = even(nY, GH); aim(); },
+    layout() { WD = root.clientWidth; HT = root.clientHeight; if (!WD) return; PH = phone(root); LB = PH ? 0 : 188; TB = PH ? 64 : 0; nX = PH ? nR : nC; nY = PH ? nC : nR; cells.forEach(o => { o.i = PH ? o.r : o.k; o.j = PH ? o.k : o.r; o.s = null; }); GW = WD - LB; GH = HT - TB; cv.width = GW * DPR; cv.height = GH * DPR; Object.assign(cv.style, { left: LB + 'px', top: TB + 'px', width: GW + 'px', height: GH + 'px' }); cells.forEach(o => { o.lw = o.h.offsetWidth || 100; }); if (vf) stop(); X = even(nX, GW); Y = even(nY, GH); aim(); },
     on() { go(); }, off() { stop(); look(null); }, stop, fonts() { cells.forEach(o => { o.lw = o.h.offsetWidth || 100; }); go(); }, play, cells
   };
 };
@@ -207,7 +216,7 @@ V[3] = root => {
   root.classList.add('full');
   const xy = el('div', 'xy auto'), n = CH.length;
   xy.innerHTML = `<canvas class="xy-bg"></canvas><div class="xy-im">${CH.map(c => c.v.map(v => `<img src="${src(v)}" alt="" decoding="async">`).join('')).join('')}</div><div class="xy-sh"></div>
-    <div class="xy-n">${CH.map(c => `<h2>${dn(c.by)}</h2>`).join('')}</div><div class="xy-d"></div><div class="xy-c"><p class="mt"></p><h3></h3></div>
+    <div class="xy-n">${CH.map(c => `<h2 class="nmr"><span>${dn(c.by)}</span>${mark(c.by)}</h2>`).join('')}</div><div class="xy-d"></div><div class="xy-c"><p class="mt"></p><h3></h3></div>
     <div class="xy-v"></div><div class="xy-h"></div><div class="xy-k">${CROSS}<b>Play</b></div>`;
   root.append(xy);
   const bg = $('.xy-bg', xy), box = $('.xy-im', xy), ims = $$('.xy-im img', xy), nm = $$('.xy-n h2', xy), dt = $('.xy-d', xy), h3 = $('h3', xy), mt = $('.xy-c p', xy), lv = $('.xy-v', xy), lh = $('.xy-h', xy), kx = $('.xy-k', xy);
@@ -255,7 +264,7 @@ V[4] = root => {
   CH.forEach(c => {
     const d = el('section', 'cr-c');
     d.innerHTML = `<div class="cr-t"><h3></h3><p class="mt cr-kd"></p><p class="mt cr-dt"></p></div><div class="cr-s">${c.v.map(v => `<button type="button" tabindex="-1" aria-label="${esc(v.t)}"><img src="${sqr(v)}" alt="" decoding="async"><i></i></button>`).join('')}</div>
-      <div class="cr-p"><h2>${dn(c.by)}</h2><a href="${c.url}" target="_blank" rel="noopener">Channel ↗</a></div>`;
+      <div class="cr-p">${markLink(c)}<h2>${dn(c.by)}</h2><a class="cr-ch" href="${c.url}" target="_blank" rel="noopener">Channel ↗</a></div>`;
     cr.append(d);
     const o = { d, c, at: -1, b: $$('.cr-s button', d), s: $('.cr-s', d), h: $('h3', d), p: $('.cr-dt', d), kd: $('.cr-kd', d), Z: 0, S: 30, H: 0, back: 0 }; CS.push(o);
     o.set = k => {
@@ -275,7 +284,7 @@ V[4] = root => {
   });
   return {
     layout() {
-      const HT = root.clientHeight; if (!HT) return; const PH = phone(root), pan = PH ? 92 : clamp(HT * .214, 112, 172); cr.style.setProperty('--ph', pan + 'px'); { const cw = CS[0].d.clientWidth; cr.style.setProperty('--ts', (PH ? 14.5 : Math.min(46, (cw - 8) / 7.7)) + 'px'); cr.classList.toggle('nar', cw < 320); } cr.style.setProperty('--fs', Math.min(132, pan * .77, (CS[0].d.clientWidth - (PH ? 6 : 26)) / 2.62) + 'px');
+      const HT = root.clientHeight; if (!HT) return; const PH = phone(root), pan = PH ? 92 : clamp(HT * .236, 118, 190); cr.style.setProperty('--ph', pan + 'px'); { const cw = CS[0].d.clientWidth; cr.style.setProperty('--ts', (PH ? 14.5 : Math.min(46, (cw - 8) / 7.7)) + 'px'); cr.classList.toggle('nar', cw < 320); } cr.style.setProperty('--fs', Math.min(132, pan * .68, (CS[0].d.clientWidth - (PH ? 6 : 26)) / 2.62) + 'px');
       CS.forEach(o => { o.ph = PH; const w = o.d.clientWidth, top = PH ? 52 : w < 320 ? 128 : 122, foot = pan - 34; o.H = HT - top - foot; o.s.style.top = top + 'px'; o.s.style.height = o.H + 'px'; const m = o.c.v.length - 1; o.S = clamp((o.H - w * .9) / (m + .5), 18, 44); o.Z = Math.min(w, o.H - o.S * (m + .5)); o.b.forEach(b => { b.style.width = o.Z + 'px'; b.style.height = o.Z + 'px'; b.style.left = (w - o.Z) / 2 + 'px'; }); const k = Math.max(0, o.at); o.at = -1; o.set(k); });
     },
     on() {}, off() { closeVideo(true); }, stop() { closeVideo(); }, CS
@@ -288,13 +297,13 @@ V[5] = root => {
   root.classList.add('full');
   const wl = el('div', 'wl'), DPR = Math.min(2, W.devicePixelRatio || 1); let WD = 0, HT = 0, PS = [], who = 'all', zt = 1, hold = null, hot = null, gen = 0;
   const und = el('div', 'wl-u'), lg = $('#logo .awl'); if (lg) und.append(lg.cloneNode(true));
-  const f = el('div', 'wl-f', `<button type="button" data-w="all" aria-pressed="true">All</button>${CH.map(c => `<button type="button" data-w="${c.by}" aria-pressed="false">${dn(c.by)}</button>`).join('')}`);
+  const f = el('div', 'wl-f', `<button type="button" data-w="all" aria-pressed="true">All</button>${CH.map(c => `<button type="button" data-w="${c.by}" aria-pressed="false">${dn(c.by)}${mark(c.by)}</button>`).join('')}`);
   const tip = el('div', 'tip', `<div><h3></h3><p class="mt cx-kn"></p><p class="mt cx-dt"></p><p class="wl-h"><b>${PLAYI}Click</b><b>Drag to tear</b></p></div>`), re = el('button', 'wl-r', 'Paste back'); re.type = 'button'; re.dataset.re = '1'; f.append(re);
   wl.append(und, f, tip); root.append(wl); let vw = null, shown = false;
   /* the video: a panel on the wall, where the poster is. Everything around it can still be torn, and another poster clicked takes its place */
   function video(p) {
     shut(); hush(); const PH = WD < 700, mg = PH ? 12 : 84, w = PH ? WD - 24 : Math.min(WD * .5, 900, (HT - 120) * 16 / 9), h = w * 9 / 16 + 58, x = clamp(p.x + p.w / 2 - w / 2, mg, WD - w - mg), y = clamp(p.y + p.h / 2 - h / 2, 16, HT - h - 16);
-    vw = el('div', 'wl-v', `<header><h3>${esc(p.v.n)}</h3><p class="mt">${meta(p.v)}</p><button type="button" class="btn sm pri">Close</button></header>${frame(p.v)}`); Object.assign(vw.style, { width: w + 'px', height: h + 'px', left: x + 'px', top: y + 'px' }); wl.append(vw);
+    vw = el('div', 'wl-v', `<header><h3 class="nmr"><span>${esc(p.v.n)}</span>${mark(p.v.by)}</h3><p class="mt">${meta(p.v)}</p><button type="button" class="btn sm pri">Close</button></header>${frame(p.v)}`); Object.assign(vw.style, { width: w + 'px', height: h + 'px', left: x + 'px', top: y + 'px' }); wl.append(vw);
     $('button', vw).onclick = shut; if (!CALM) vw.animate([{ transform: `scale(1.16) rotate(${p.a}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
     f.classList.toggle('up', y + h > HT - 80 && x < 96 + f.offsetWidth);
   }
@@ -318,6 +327,9 @@ V[5] = root => {
       x.save(); x.clip(inS); x.imageSmoothingQuality = 'high'; x.drawImage(im, MG - 2, MG - 2, w + 4, h + 4); x.fillStyle = `rgba(6,6,6,${tone[0]})`; x.fillRect(0, 0, p.w, p.h);
       folds.forEach(g => { const fx = g[0] * p.w, fy = g[1] * p.h, l = x.createLinearGradient(fx, fy, fx + Math.cos(g[2]) * 13, fy + Math.sin(g[2]) * 13); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.45, `rgba(255,255,255,${.1 * g[3]})`); l.addColorStop(.55, `rgba(0,0,0,${.15 * g[3]})`); l.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = l; x.fillRect(0, 0, p.w, p.h); });
       x.globalAlpha = .7; x.fillStyle = x.createPattern(grain, 'repeat'); x.fillRect(0, 0, p.w, p.h); x.restore();
+      /* a sticker of the platform, die-cut, on each poster: it tears with it */
+      const m = markOf(v.by), k = clamp(WD / 1728, .62, 1) * 2.7, b = new Path2D(m.body); x.save(); x.translate(MG + 20 + 12 * k, MG + 20 + 9 * k); x.rotate(p.a * -.05 - .06); x.scale(k, k); x.translate(-m.w / 2, -m.h / 2);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 8 * DPR; x.shadowOffsetY = 2 * DPR; x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.lineJoin = 'round'; x.stroke(b); x.restore(); x.strokeStyle = '#fff'; x.lineWidth = 3.4; x.lineJoin = 'round'; x.stroke(b); x.fillStyle = m.red; x.fill(b); x.fillStyle = '#fff'; x.fill(new Path2D(m.play)); x.restore();
     });
     cv.style.transform = p.T = `translate3d(${p.x}px,${p.y}px,0) rotate(${p.a}deg)`; return p;
   }
@@ -361,7 +373,7 @@ V[5] = root => {
       if (hold.t) { hold.vx = hold.vx * .6 + (x - lx) * .4; hold.vy = hold.vy * .6 + (y - ly) * .4; hold.m = `translate3d(${hold.p.x + dx}px,${hold.p.y + dy}px,0) rotate(${hold.p.a + hold.s * Math.min(20, d * .07)}deg) scale(1.03)`; hold.t.q.style.transform = hold.m; }
       lx = x; ly = y; return;
     }
-    const p = hit(x, y); if (p !== hot) { hot = p; tip.classList.toggle('on', !!p); if (p) { $('h3', tip).textContent = p.v.n; $('.cx-kn', tip).textContent = kind(p.v); $('.cx-dt', tip).textContent = meta(p.v); } }
+    const p = hit(x, y); if (p !== hot) { hot = p; tip.classList.toggle('on', !!p); if (p) { $('h3', tip).innerHTML = `<span>${esc(p.v.n)}</span>${mark(p.v.by)}`; $('.cx-kn', tip).textContent = kind(p.v); $('.cx-dt', tip).textContent = meta(p.v); } }
     tip.classList.toggle('l', x > WD - 420); tip.classList.toggle('u', y > HT - 130); tip.style.transform = `translate3d(${x}px,${y}px,0)`;
   }
   wl.addEventListener('pointermove', e => { if (!hold && e.target.closest('.wl-f,.wl-v')) { mv = null; hot = null; tip.classList.remove('on'); return; } mv = xyOf(e); if (!raf1) { raf1 = true; requestAnimationFrame(upd); } });
