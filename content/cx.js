@@ -46,6 +46,9 @@ const markLink = p => `<a class="yla" href="${p.url}" target="_blank" rel="noope
 const tag = v => `<span class="tg ${v.k}">${ONE[v.k]}</span>`;
 const line = v => `<span class="nmr ln">${mark(v.by)}<b>${dn(v.by)}</b><em>${day(v.d)}</em></span>`;
 
+/* closes a video: round, white, on the upper right corner of the picture, clear of the player's own buttons */
+const XB = `<button type="button" class="xb" aria-label="Close the video">${XI}</button>`;
+
 /* ---------- pictures: loaded once, decoded ahead ---------- */
 const PIC = {};
 const pic = (u, then) => {
@@ -123,9 +126,9 @@ function Panel(root, done) {
     get v() { return v; },
     open(x, at) {
       const first = !e; if (e) e.remove(); hush(); v = x; const R = root.getBoundingClientRect(), PH = R.width < 700, w = PH ? R.width - 16 : Math.min(R.width * .54, 920, (R.height - 110) * 16 / 9), h = w * 9 / 16 + 62;
-      e = el('div', 'pn' + (first ? ' in' : ''), `<header>${tag(x)}<h3>${esc(full(x))}</h3>${line(x)}<button type="button" class="btn sm pri">Close</button></header><div>${frame(x)}</div>`);
+      e = el('div', 'pn' + (first ? ' in' : ''), `<header>${tag(x)}<h3>${esc(full(x))}</h3>${line(x)}</header><div>${frame(x)}</div>${XB}`);
       const L = at ? at.left - R.left + at.width / 2 : R.width / 2, T = at ? at.top - R.top + at.height / 2 : R.height / 2; e.style.width = w + 'px';
-      e.style.left = clamp(L - w / 2, PH ? 8 : 20, R.width - w - (PH ? 8 : 20)) + 'px'; e.style.top = clamp(T - h / 2, 12, Math.max(12, R.height - h - 14)) + 'px'; root.append(e); $('.btn', e).onclick = () => A.close();
+      e.style.left = clamp(L - w / 2, PH ? 8 : 20, R.width - w - (PH ? 8 : 20)) + 'px'; e.style.top = clamp(T - h / 2, 22, Math.max(22, R.height - h - 14)) + 'px'; root.append(e); $('.xb', e).onclick = () => A.close();
     },
     close() { if (!e) return; e.remove(); e = null; v = null; if (done) done(); }
   };
@@ -156,7 +159,7 @@ V[1] = root => {
   PR.forEach((p, i) => {
     const K = has(p), card = k => (p[k].length ? `<button type="button" class="ac-c ${k}" data-k="${k}"><b>${KIND[k]}</b><span>${p[k].slice(0, k === 'beat' ? 4 : 3).map(v => `<img src="${small(v)}" alt="" decoding="async">`).join('')}</span></button>` : '<s></s>');
     const d = el('section', 'ac-r', `<div class="ac-l"><canvas></canvas><canvas></canvas></div><div class="ac-h"><button type="button" class="ac-o" aria-label="${dn(p.by)}"></button><h2 class="nmr">${mark(p.by)}${nm(p.by)}</h2>${card('tuto')}${card('beat')}</div>
-      <div class="ac-b"><div class="ac-s"></div><div class="ac-w"><div class="ac-n"><h3></h3><p class="mt"></p><button type="button" class="btn sm pri">Close</button></div><div class="ac-g"></div></div></div>`);
+      <div class="ac-b"><div class="ac-sw"><div class="ac-s"></div>${XB}</div><div class="ac-w"><div class="ac-n"><h3></h3><p class="mt"></p></div><div class="ac-g"></div></div></div>`);
     ac.append(d); const o = { d, p, k: null, h: $('.ac-n h3', d), q: $('.ac-n p', d), g: $('.ac-g', d), cv: $$('.ac-l canvas', d), ck: 0, lv: null, lt: 0 }; RS.push(o);
     o.lit = v => { if (o.lv === v) return; const first = !o.lv; o.lv = v; clearTimeout(o.lt); o.lt = setTimeout(() => ready(pict(v), im => { if (o.lv !== v) return; o.ck = 1 - o.ck; const a = o.cv[o.ck], l = light(v.id + '/l', im); blur(a, im, 256, 144, 4, .3); a.style.setProperty('--o', clamp(.52 - (l[0] + l[1]) * .16, .24, .5).toFixed(2)); a.classList.add('on'); o.cv[1 - o.ck].classList.remove('on'); }), first ? 0 : 130); };
     o.sc = Screen($('.ac-s', d), { change: () => tell(o) });
@@ -166,7 +169,7 @@ V[1] = root => {
     o.rl = rail(o.g, () => PH || (o.k === 'beat' && WD > 1180)); o.kind(K[0]);
     const open = () => { if (at === i) return false; RS[at].sc.stop(); at = i; born = now(); place(); return true; };
     $('.ac-o', d).onclick = () => { if (!open()) o.sc.stop(); }; $$('.ac-c', d).forEach(b => { b.onclick = () => { open(); o.kind(b.dataset.k); }; });
-    $('.ac-n .btn', d).onclick = () => o.sc.stop();
+    $('.xb', d).onclick = () => o.sc.stop();
     const of = e => { const b = e.target.closest('button'); return b && BY[b.dataset.id]; };
     o.g.addEventListener('pointerover', e => { const v = of(e); if (v && e.pointerType !== 'touch' && !o.sc.live && !o.rl.busy() && now() - born > 700) o.sc.show(v); }); o.g.addEventListener('click', e => { const v = of(e); if (v) o.sc.play(v); });
   });
@@ -179,74 +182,91 @@ V[1] = root => {
   return { layout() { WD = root.clientWidth; HT = root.clientHeight; if (!WD) return; PH = phone(root); ac.classList.add('still'); place(); void ac.offsetWidth; ac.classList.remove('still'); RS.forEach(o => o.rl.edge()); }, on() {}, off: stop, stop };
 };
 
-/* ---------- 2: the choice of the player. Five producers along the bottom, as on the selection screen of a fighting game; over
-   them, the one picked: one large screen and his videos beside it. Who makes both kinds has their two names above his videos,
-   the tutorials first: one goes from one to the other there. While the pointer is elsewhere the screen goes through his
-   videos by itself, a new one every three seconds ---------- */
+/* ---------- 2: the choice of the player, laid out like a page of videos. On the right the screen, and under it, on one line, the
+   title, then who and when. On the left his other videos in one column, each with its picture, its title and its date; who
+   makes both kinds has their two names above, the tutorials first, and one bar goes from one to the other. Along the bottom
+   the five producers. While the pointer is elsewhere the screen goes through his videos by itself ---------- */
 V[2] = root => {
-  const st = el('div', 'se'), up = el('div', 'se-t'), lo = el('div', 'se-p'), B = Back(), EVERY = 3000; st.append(up, lo); root.append(st); let who = -1, kind = '', hold = 0, wait = 0, over = false, tm = 0;
-  const d = el('section', 'se-s', `<header>${['tuto', 'beat'].map(k => `<button type="button" class="nmr" data-k="${k}">${marks(k === 'beat' ? BEATS : TUTOS)}<span>${KIND[k]}</span></button>`).join('')}<i></i></header><div class="se-v"></div><div class="se-n"><h3></h3><button type="button" class="btn sm pri">Close</button><p></p></div><div class="se-g"></div>`); up.append(d);
-  const tabs = $$('header button', d), h = $('h3', d), q = $('.se-n p', d), g = $('.se-g', d), bar = $('header i', d), RL = rail(g, () => false);
+  const st = el('div', 'se'), up = el('div', 'se-t'), lo = el('div', 'se-p'), B = Back(), EVERY = 3000; st.append(up, lo); root.append(st); let who = -1, kind = '', hold = 0, wait = 0, over = false, tm = 0, PH = false;
+  const d = el('section', 'se-s', `<div class="se-l"><header>${['tuto', 'beat'].map(k => `<button type="button" class="nmr" data-k="${k}">${marks(k === 'beat' ? BEATS : TUTOS)}<span>${KIND[k]}</span></button>`).join('')}<i></i></header><div class="se-g"></div></div><div class="se-r"><div class="se-w"><div class="se-v"></div>${XB}</div><div class="se-n"><h3></h3><p></p></div></div>`); up.append(d);
+  const tabs = $$('header button', d), h = $('.se-n h3', d), q = $('.se-n p', d), g = $('.se-g', d), bar = $('header i', d), RL = rail(g, () => PH);
   const mk = () => $$('button', g).forEach(b => { const on = b.dataset.id === (sc.live || sc.cur || {}).id; b.classList.toggle('on', on); if (on && !over) RL.show(b); });
   /* one bar for the two names: it goes from one to the other */
   const under = jump => { const b = tabs.find(x => x.dataset.k === kind); if (!b || !b.offsetWidth) return; bar.style.transition = jump ? 'none' : ''; bar.style.width = b.offsetWidth + 'px'; bar.style.transform = `translate3d(${b.offsetLeft}px,0,0)`; if (jump) { void bar.offsetWidth; bar.style.transition = ''; } };
-  const sc = Screen($('.se-v', d), { change: () => { const v = sc.live || sc.cur; if (!v) return; h.textContent = full(v); q.innerHTML = (v.k === 'beat' ? `<span class="se-k">${esc(sub(v))}</span>` : '') + `<em>${day(v.d)}</em>`; d.classList.toggle('live', !!sc.live); B.full(v); mk(); } });
+  /* the title keeps to one line: a long one gets smaller letters */
+  const oneline = () => { h.style.fontSize = ''; if (PH) return; const W = h.clientWidth, w = h.scrollWidth; if (w > W + 1) h.style.fontSize = Math.floor(parseFloat(getComputedStyle(h).fontSize) * W / w * 10) / 10 + 'px'; };
+  const sc = Screen($('.se-v', d), { change: () => { const v = sc.live || sc.cur; if (!v) return; h.textContent = full(v); oneline(); q.innerHTML = line(v) + (v.k === 'beat' ? `<span>${esc(sub(v))}</span>` : ''); d.classList.toggle('live', !!sc.live); B.full(v); mk(); } });
   lo.innerHTML = PR.map((p, i) => `<button type="button" data-i="${i}" aria-label="${dn(p.by)}"><img src="${sqr(p.v[0])}" alt="" decoding="async"><h3 class="nmr">${mark(p.by)}${nm(p.by)}</h3><span>${has(p).map(k => `<u class="tg ${k}">${KIND[k]}</u>`).join('')}</span></button>`).join('');
   function fill(k) {
     const L = PR[who][k]; kind = k; sc.stop(true); d.className = 'se-s ' + k; tabs.forEach(b => { b.hidden = !PR[who][b.dataset.k].length; b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
-    g.innerHTML = L.map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${small(v)}" alt="" decoding="async" loading="lazy"></button>`).join(''); RL.reset(); sc.show(L[0]); mk(); up.classList.remove('in'); void up.offsetWidth; up.classList.add('in'); run(EVERY);
+    g.innerHTML = L.map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><span><img src="${small(v)}" alt="" decoding="async" loading="lazy"></span><div><h3>${esc(v.n)}</h3><p>${esc(sub(v))}</p><em>${day(v.d)}</em></div></button>`).join(''); RL.reset(); sc.show(L[0]); mk(); up.classList.remove('in'); void up.offsetWidth; up.classList.add('in'); run(EVERY);
   }
-  function pick(i) { if (i === who) return; who = i; $$('button', lo).forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); d.classList.toggle('two', has(PR[i]).length > 1); fill(has(PR[i])[0]); d.classList.toggle('two', has(PR[i]).length > 1); under(true); }
-  const choose = k => { clearTimeout(wait); if (k !== kind) { fill(k); d.classList.add('two'); under(); } };
+  const two = () => d.classList.toggle('two', has(PR[who]).length > 1);
+  function pick(i) { if (i === who) return; who = i; $$('button', lo).forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); fill(has(PR[i])[0]); two(); under(true); }
+  const choose = k => { clearTimeout(wait); if (k !== kind) { fill(k); two(); under(); } };
   tabs.forEach(b => { const k = b.dataset.k; b.addEventListener('pointerenter', e => { clearTimeout(wait); if (e.pointerType !== 'touch' && !sc.live) wait = setTimeout(() => choose(k), 130); }); b.addEventListener('pointerleave', () => clearTimeout(wait)); b.onclick = () => choose(k); });
   const of = e => { const b = e.target.closest('button'); return b && BY[b.dataset.id]; };
-  g.addEventListener('pointerover', e => { const v = of(e); if (v && e.pointerType !== 'touch' && !sc.live && !RL.busy()) sc.show(v); }); g.addEventListener('click', e => { const v = of(e); if (v) sc.play(v); }); $('.btn', d).onclick = () => sc.stop();
+  g.addEventListener('pointerover', e => { const v = of(e); if (v && e.pointerType !== 'touch' && !sc.live && !RL.busy()) sc.show(v); }); g.addEventListener('click', e => { const v = of(e); if (v) sc.play(v); }); $('.xb', d).onclick = () => sc.stop();
   up.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') over = true; }); up.addEventListener('pointerleave', () => { over = false; run(EVERY); });
   function run(ms) { clearTimeout(tm); if (!CALM) tm = setTimeout(() => { run(EVERY); if (over || sc.live || D.hidden) return; const L = PR[who][kind], w = who, k = kind; if (L.length > 1) sc.slide(L[(L.indexOf(sc.cur) + 1) % L.length], () => who === w && kind === k && !over); }, ms); }
   lo.addEventListener('pointerover', e => { const b = e.target.closest('button'); clearTimeout(hold); if (b && e.pointerType !== 'touch' && !sc.live) hold = setTimeout(() => pick(+b.dataset.i), 70); }); lo.addEventListener('pointerleave', () => clearTimeout(hold));
   lo.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clearTimeout(hold); pick(+b.dataset.i); } });
   const stop = () => sc.stop();
-  return { layout() { if (!root.clientWidth) return; phone(root); st.style.setProperty('--u', Math.min(1, root.clientHeight / 790, Math.max(.6, root.clientWidth / 1480)) + 'px'); if (who < 0) { pick(0); clearTimeout(tm); } under(true); RL.edge(); }, on() { B.on(); B.full(sc.cur); run(EVERY); }, off() { clearTimeout(tm); stop(); B.off(); }, stop, pick };
+  return {
+    layout() {
+      const WD = root.clientWidth; if (!WD) return; PH = phone(root); const HT = st.clientHeight; const u = Math.min(1, HT / 790, Math.max(.6, WD / 1480)); st.style.setProperty('--u', u + 'px');
+      /* the screen is 16:9; what is left of the height goes to the five */
+      if (!PH) { const tb = 92 * u, low = clamp(HT * .18, 104, 150), vw = Math.min((HT - low - 20 - tb) * 16 / 9, WD * .62); st.style.setProperty('--vw', vw.toFixed(1) + 'px'); st.style.setProperty('--th', (vw * 9 / 16 + tb).toFixed(1) + 'px'); }
+      if (who < 0) { pick(0); clearTimeout(tm); } under(true); oneline(); RL.edge();
+    },
+    on() { B.on(); B.full(sc.cur); run(EVERY); }, off() { clearTimeout(tm); stop(); B.off(); }, stop, pick
+  };
 };
 
-/* ---------- 3: two floors. Tutorials above, type beats below, each with six of its last videos held like a hand of cards,
-   every producer among them. The floor the pointer is on takes the height and the hand is dealt in a row, the producer's name on
-   each cover. The row is a list of twelve: the wheel moves along it; at its end it holds back, and going on with a new, firm
-   scroll leads to the other floor. The name on a cover is also the choice: a click keeps only his videos, the same click again
-   brings everyone back. When one plays, the cards go back into a hand beside the video ---------- */
+/* ---------- 3: two floors. Tutorials above, type beats below, each with six of its videos held like a hand of cards. The floor
+   the pointer is on takes the height and the hand is dealt in a row, producer by producer: the name stands once, over his
+   videos, with a button that says what it does (All 13 tutorials) and a line as long as they are. The row is a list: the wheel
+   moves along it; at its end it holds back, and going on with a new, firm scroll leads to the other floor. When one plays,
+   the cards go back into a hand beside the video ---------- */
 V[3] = root => {
-  const st = el('div', 'fl'), FS = [], SIX = 6, MAX = 12, NEED = 300; root.append(st); let op = -1, born = 0, away = 0, WD = 0, HT = 0, PH = false, CW = 230, CH = 380, GAP = 16;
+  const st = el('div', 'fl'), FS = [], SIX = 6, MAX = 12, ROW = 20, NEED = 300; root.append(st); let op = -1, born = 0, away = 0, WD = 0, HT = 0, PH = false, CW = 230, CH = 380, GAP = 16;
   const LOOK = { Mb4RijgAQH0: 88, sdmuUM9RPvg: 84 };   /* faces that stand on the right of their picture */
-  /* in sight, the newest of each producer and then the newest of all; after them, the next ones */
-  const mix = L => { const a = PR.map(p => L.find(v => v.by === p.by)).filter(Boolean), six = [...a, ...L.filter(v => !a.includes(v)).slice(0, SIX - a.length)].sort(NEW); return [...six, ...L.filter(v => !six.includes(v)).slice(0, MAX - SIX)]; };
-  const of = (o, who) => PR.find(p => p.by === who)[o.k].slice(0, MAX);
+  /* twelve in all, shared between those who make them; what one cannot fill goes to the last who can */
+  const share = k => { const P = PR.filter(p => p[k].length), n = P.map(p => Math.min(p[k].length, Math.floor(MAX / P.length))); for (let left = MAX - n.reduce((a, b) => a + b, 0), i = P.length - 1, idle = 0; left > 0 && idle < P.length; i = (i || P.length) - 1) { if (n[i] < P[i][k].length) { n[i]++; left--; idle = 0; } else idle++; } let at = 0; return P.map((p, i) => { const g = { by: p.by, at, n: n[i], all: p[k].length }; at += n[i]; return g; }); };
+  const GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const of = (o, who) => PR.find(p => p.by === who)[o.k].slice(0, ROW);
   [['tuto', TUTOS], ['beat', BEATS]].forEach(([k, L], i) => {
-    const W2 = PR.filter(p => p[k].length), M = mix(L), by = v => `${k === 'tuto' ? mark(v.by) : ''}${nm(v.by)}<u>${XI}</u>`, d = el('section', 'fl-s ' + k, `<canvas></canvas><canvas></canvas><button type="button" class="fl-o" aria-label="${KIND[k]}"></button><h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2>
+    const W2 = PR.filter(p => p[k].length), MG = share(k), M = MG.flatMap(g => PR.find(p => p.by === g.by)[k].slice(0, g.n)), hand = []; for (let t = 0; hand.length < SIX; t++) for (const g of MG) if (t < g.n && hand.length < SIX) hand.push(g.at + t); hand.sort((a, b) => a - b); const d = el('section', 'fl-s ' + k, `<canvas></canvas><canvas></canvas><button type="button" class="fl-o" aria-label="${KIND[k]}"></button><h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2>
       <div class="fl-w">${W2.map(p => `<span class="nmr">${nm(p.by)}</span>`).join('')}</div>
-      <div class="fl-h">${M.map((v, n) => `<button type="button" class="fl-c" style="--n:${n}"><span><img alt="" decoding="async"><strong class="nmr"></strong><i>${PLAYI}</i></span><div><h3></h3><p></p></div></button>`).join('')}</div><div class="fl-v"><div></div><footer><h3></h3><p></p><button type="button" class="btn sm pri">Close</button></footer></div>`);
-    st.append(d); const o = { d, k, L, M, by, V: [], P: [], sel: null, tk: 0, cnt: M.length, x: 0, tx: 0, ov: 0, w0: 0, wa: 0, h: $('h2', d), w: $('.fl-w', d), hd: $('.fl-h', d), c: $$('.fl-c', d), cv: $$('canvas', d), ck: 0, cb: null, vb: $('.fl-v', d), v: $('.fl-v>div', d), t: $('.fl-v h3', d), q: $('.fl-v p', d), f: null, on: null }; FS.push(o); M.forEach((v, n) => card(o, n, v));
+      <div class="fl-h">${Array.from({ length: ROW }, (_, n) => `<button type="button" class="fl-c" style="--n:${n}"><span><img alt="" decoding="async"><i>${PLAYI}</i></span><div><h3></h3><p></p></div></button>`).join('')}</div><div class="fl-v"><div></div><footer><h3></h3><p></p></footer>${XB}</div>`);
+    st.append(d); const o = { d, k, L, M, MG, hand, G: MG, gs: [], V: [], P: [], sel: null, tk: 0, cnt: M.length, x: 0, tx: 0, ov: 0, w0: 0, wa: 0, h: $('h2', d), w: $('.fl-w', d), hd: $('.fl-h', d), c: $$('.fl-c', d), cv: $$('canvas', d), ck: 0, cb: null, vb: $('.fl-v', d), v: $('.fl-v>div', d), t: $('.fl-v h3', d), q: $('.fl-v p', d), f: null, on: null }; FS.push(o); o.c.forEach((b, n) => card(o, n, M[n])); heads(o);
     /* nothing to click: where the pointer goes, the floor opens. While a video plays, the other floor waits for a click */
     d.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; clearTimeout(away); if (!FS.some(x => x.f)) open(i); });
     $('.fl-o', d).onclick = () => { if (op !== i) { FS.forEach(quiet); open(i); } else if (PT === 'touch' && !o.f) open(-1); };
-    o.c.forEach((b, n) => { b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && op === i) wash(o, o.V[n]); }); b.onclick = e => { const v = o.V[n]; if (op !== i || !v) return; if (!o.f && e.target.closest('strong')) { deal(o, o.sel === v.by ? null : v.by); return; } play(o, v); }; });
-    /* on a name, the others step back: one sees what the click will keep */
-    o.hd.addEventListener('pointermove', e => { const s = e.pointerType !== 'touch' && !o.f && !o.sel && now() - born > 750 && e.target.closest('strong'), v = (s && o.V[o.c.indexOf(s.closest('.fl-c'))]) || null; if (v === o.av) return; o.av = v; o.hd.classList.toggle('aim', !!v); if (v) { o.c.forEach((b, n) => b.classList.toggle('mine', !!o.V[n] && o.V[n].by === v.by)); of(o, v.by).slice(0, SIX).forEach(x => pic(sqr(x))); } }); o.hd.addEventListener('pointerleave', () => { o.av = null; o.hd.classList.remove('aim'); });
+    o.c.forEach((b, n) => { b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && op === i) wash(o, o.V[n]); }); b.onclick = e => { const v = o.V[n]; if (op === i && v) play(o, v); }; });
+    o.hd.addEventListener('click', e => { const b = e.target.closest('.fl-g button'); if (b && op === i && !o.f) deal(o, o.sel ? null : b.dataset.by); }); o.hd.addEventListener('scroll', () => stick(o, o.hd.scrollLeft), { passive: true });
     o.hd.addEventListener('focusin', e => { const n = o.c.indexOf(e.target); if (n < 0 || PH || o.f || !e.target.matches(':focus-visible')) return; const s = CW + GAP; o.tx = clamp(o.tx, (n - SIX + 1) * s, n * s); spin(); }); d.addEventListener('scroll', () => { d.scrollLeft = d.scrollTop = 0; });
-    $('.fl-v .btn', d).onclick = () => quiet(o); wash(o, M[0], true);
+    $('.xb', d).onclick = () => quiet(o); wash(o, M[0], true);
   });
   st.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; clearTimeout(away); away = setTimeout(() => { if (!FS.some(x => x.f)) open(-1); }, 320); });
   function card(o, n, v) {
     const b = o.c[n], im = $('img', b); o.V[n] = v; b.classList.toggle('no', !v); b.classList.toggle('on', !!v && o.on === v); if (!v) return; im.src = sqr(v); im.style.objectPosition = LOOK[v.id] ? LOOK[v.id] + '% 24%' : '';
-    $('strong', b).innerHTML = o.by(v); $('h3', b).textContent = v.n; $('p', b).textContent = sub(v); b.setAttribute('aria-label', v.t); ready(sqr(v), m => b.style.setProperty('--a', (.72 + light(v.id, m)[0] * .24).toFixed(2)));
+    $('h3', b).textContent = v.n; $('p', b).textContent = sub(v); b.setAttribute('aria-label', v.t);
   }
+  /* over the covers: the name once, the button, and the line that holds his videos together */
+  function heads(o) { o.gs.forEach(e => e.remove()); o.gs = o.G.map(g => { const e = el('div', 'fl-g', `<div><button type="button" class="nmr" data-by="${g.by}">${o.k === 'tuto' ? mark(g.by) : ''}${nm(g.by)}</button><button type="button" class="btn sm" data-by="${g.by}">${o.sel ? `${XI}<span>Show everyone</span>` : `<span>All ${g.all} ${KIND[o.k].toLowerCase()}</span>${GO}`}</button></div>`); o.hd.append(e); e._i = e.firstChild; return e; }); seat(o); }
+  function seat(o) { const s = CW + GAP, m = PH ? 12 : 34; o.gs.forEach((e, i) => { const g = o.G[i]; e._x = m + g.at * s; e._w = g.n * s - GAP; e.style.width = e._w + 'px'; e.style.transform = `translate3d(${e._x}px,${o.gy || 0}px,0)`; e._n = e._i.offsetWidth; }); stick(o, PH ? o.hd.scrollLeft : o.x); }
+  /* a name stays in sight as long as one of his videos is */
+  function stick(o, x) { const m = PH ? 12 : 34; o.gs.forEach(e => { const z = clamp(x + m - e._x, 0, Math.max(0, e._w - e._n)); if (z !== e._z) { e._z = z; e._i.style.transform = z ? `translate3d(${z.toFixed(1)}px,0,0)` : ''; } }); }
   /* the cards turn over one after the other */
   function deal(o, who) {
-    if (o.sel === who) return; o.sel = who; o.hd.classList.toggle('one', !!who); o.hd.classList.remove('aim'); const L = who ? of(o, who) : o.M, tk = ++o.tk, from = Math.round(o.x / (CW + GAP)); o.w0 = 0;
+    if (o.sel === who) return; o.sel = who; const L = who ? of(o, who) : o.M, tk = ++o.tk, from = Math.round(o.x / (CW + GAP)); o.w0 = 0;
     const flip = !CALM && o.d.classList.contains('open'); if (flip) { carry(o, 0); o.cnt = L.length; place(); wash(o, L[0]); } else o.cnt = L.length;
+    o.G = who ? [{ by: who, at: 0, n: L.length, all: L.length }] : o.MG; heads(o);
     o.c.forEach((b, n) => { const s = b.firstChild; if (!flip || (n >= SIX && (n < from || n >= from + SIX))) { card(o, n, L[n]); return; } setTimeout(() => { if (o.tk !== tk) return; const a = s.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { if (o.tk === tk) card(o, n, L[n]); a.cancel(); s.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }); }; }, (n % SIX) * 34); });
   }
   /* the floor takes the colours of the card one looks at */
-  function wash(o, v, now2) { if (!v || o.wv === v) return; o.wv = v; clearTimeout(o.cb); o.cb = setTimeout(() => ready(sqr(v), im => { if (o.wv !== v) return; o.ck = 1 - o.ck; soft(o.cv[o.ck], im); o.cv[o.ck].classList.add('on'); o.cv[1 - o.ck].classList.remove('on'); }), now2 ? 0 : 110); }
+  function wash(o, v, now2) { if (!v || o.wv === v) return; o.wv = v; clearTimeout(o.cb); o.cb = setTimeout(() => ready(sqr(v), im => { if (o.wv !== v) return; o.ck = 1 - o.ck; soft(o.cv[o.ck], im); const l = light(v.id, im); o.cv[o.ck].style.setProperty('--o', clamp(.46 - (l[0] + l[1]) * .2, .14, .42).toFixed(2)); o.cv[o.ck].classList.add('on'); o.cv[1 - o.ck].classList.remove('on'); }), now2 ? 0 : 110); }
 
   /* ---- the list under the wheel */
   let raf = 0, last = 0, wt = 0, wa = 0, wd = 0, gs = 0, moved = false, dead = false, sw = null, slid = 0;
@@ -254,7 +274,7 @@ V[3] = root => {
   const pose = (o, n, dx) => { const [cx, cy, r, q] = o.P[n]; o.c[n].style.transform = `translate3d(${(cx + dx - CW / 2).toFixed(1)}px,${(cy - CH / 2).toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${q.toFixed(4)})`; };
   /* the row goes to another offset at once, and the cards make up for it: nothing is seen to jump */
   function carry(o, to) { const dx = to - o.x; o.tx = o.x = to; o.ov = 0; FS.forEach(x => { x.d.style.translate = ''; }); if (PH) { o.hd.style.transform = ''; return; } if (Math.abs(dx) > .5 && o.P.length) { o.hd.classList.add('still'); o.c.forEach((b, n) => pose(o, n, dx)); } paint(o); void o.hd.offsetWidth; o.hd.classList.remove('still'); }
-  function paint(o) { const r = Math.sign(o.ov) * 96 * (1 - Math.exp(-Math.abs(o.ov) / 210)), q = FS[1 - op]; o.hd.style.transform = o.x || r ? `translate3d(${(-o.x - r).toFixed(1)}px,0,0)` : ''; if (q && r && leads(o, Math.sign(r))) q.d.style.translate = `0 ${(-r * .5).toFixed(1)}px`; else if (q) q.d.style.translate = ''; }
+  function paint(o) { const r = Math.sign(o.ov) * 96 * (1 - Math.exp(-Math.abs(o.ov) / 210)), q = FS[1 - op]; o.hd.style.transform = o.x || r ? `translate3d(${(-o.x - r).toFixed(1)}px,0,0)` : ''; stick(o, o.x); if (q && r && leads(o, Math.sign(r))) q.d.style.translate = `0 ${(-r * .5).toFixed(1)}px`; else if (q) q.d.style.translate = ''; }
   function spin() { if (!raf) { last = now(); raf = requestAnimationFrame(tick); } }
   function tick(t) {
     raf = 0; const o = FS[op]; if (!o || PH || o.f) return; const dt = clamp(t - last, 8, 50), idle = now() - wt, s = CW + GAP; last = t; if (idle > 160) o.tx = clamp(Math.round(o.tx / s) * s, 0, far(o));   /* it comes to rest on a card */
@@ -275,12 +295,12 @@ V[3] = root => {
   st.addEventListener('pointermove', e => { if (!sw) return; const a = e.clientY - sw.y, b = e.clientX - sw.x; if (Math.abs(a) > 44 && Math.abs(a) > Math.abs(b) * 1.4) { if (other(Math.max(0, sw.i))) slid = now(); sw = null; } });
   for (const k of ['pointerup', 'pointercancel']) st.addEventListener(k, () => { sw = null; }); st.addEventListener('click', e => { if (now() - slid < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 
-  function open(i) { if (i === op) return; FS.forEach(o => { carry(o, 0); o.hd.scrollLeft = 0; o.hd.classList.remove('aim'); o.av = null; }); op = i; born = now(); FS.forEach((o, j) => { if (j !== i) { deal(o, null); wash(o, o.M[0]); } }); place(); }
-  function play(o, v) { const first = !o.f, n = o.V.indexOf(v); if (o.f) o.f.remove(); else carry(o, 0); hush(); o.on = v; o.f = el('div', 'sn-v'); o.v.append(o.f); const f = o.f; setTimeout(() => { if (o.f === f) f.innerHTML = frame(v); }, first && !CALM ? 380 : 0); o.t.textContent = full(v); o.q.innerHTML = line(v); o.c.forEach((b, j) => b.classList.toggle('on', o.V[j] === v)); o.hd.scrollLeft = 0; o.hd.classList.remove('aim'); if (n < o.w0 || n >= o.w0 + SIX || first) o.w0 = clamp(n - 2, 0, Math.max(0, o.cnt - SIX)); place(); }
+  function open(i) { if (i === op) return; FS.forEach(o => { carry(o, 0); o.hd.scrollLeft = 0; }); op = i; born = now(); FS.forEach((o, j) => { if (j !== i) { deal(o, null); wash(o, o.M[0]); } }); place(); }
+  function play(o, v) { const first = !o.f, n = o.V.indexOf(v); if (o.f) o.f.remove(); else carry(o, 0); hush(); o.on = v; o.f = el('div', 'sn-v'); o.v.append(o.f); const f = o.f; setTimeout(() => { if (o.f === f) f.innerHTML = frame(v); }, first && !CALM ? 380 : 0); o.t.textContent = full(v); o.q.innerHTML = line(v); o.c.forEach((b, j) => b.classList.toggle('on', o.V[j] === v)); o.hd.scrollLeft = 0; if (n < o.w0 || n >= o.w0 + SIX || first) o.w0 = clamp(n - 2, 0, Math.max(0, o.cnt - SIX)); place(); }
   function quiet(o) { if (!o.f) return; const n = o.V.indexOf(o.on); o.f.remove(); o.f = null; o.on = null; o.c.forEach(b => b.classList.remove('on')); if (!PH) carry(o, clamp((n - SIX + 1) * (CW + GAP), 0, far(o))); place(); }
   function place() {
-    const G = PH ? 8 : 12, band = PH ? 64 : clamp(HT * .15, 78, 118), fh = HT - band - G, H2 = HT - G, big = clamp(Math.min((WD * (PH ? .84 : .47)) / 4.75, HT * .27), 38, 190), sm = PH ? 32 : 74, m = PH ? 12 : 34, top = PH ? 60 : 110, cap = PH ? 46 : WD < 1100 ? 74 : 88, av = fh - top - (PH ? 10 : 24); let y = 0;
-    GAP = WD < 1100 ? 10 : 16; CW = PH ? Math.min(150, WD * .41) : (WD - 2 * m - (SIX - 1) * GAP) / SIX; CH = PH ? av - cap : Math.min(av - cap, CW * (WD < 1100 ? 2.4 : 1.75)); const Z = { '--fh': fh, '--big': big, '--cw': CW, '--ch': CH }; for (const k in Z) st.style.setProperty(k, Z[k].toFixed(1) + 'px');
+    const G = PH ? 8 : 12, band = PH ? 64 : clamp(HT * .15, 78, 118), fh = HT - band - G, H2 = HT - G, big = clamp(Math.min((WD * (PH ? .84 : .47)) / 4.75, HT * .27), 38, 190), sm = PH ? 32 : 74, m = PH ? 12 : 34, gy = PH ? 54 : WD < 1100 ? 104 : 106, gh = PH ? 41 : WD < 1100 ? 54 : 62, top = gy + gh, cap = PH ? 46 : WD < 1100 ? 74 : 84, av = fh - top - (PH ? 10 : 24); let y = 0;
+    GAP = WD < 1100 ? 10 : 16; CW = PH ? Math.min(150, WD * .41) : (WD - 2 * m - (SIX - 1) * GAP) / SIX; CH = PH ? av - cap : Math.min(av - cap, CW * (WD < 1100 ? 2.4 : 1.75)); const Z = { '--fh': fh, '--big': big, '--cw': CW, '--ch': CH, '--gh': gh }; for (const k in Z) st.style.setProperty(k, Z[k].toFixed(1) + 'px');
     FS.forEach((o, i) => {
       const isOpen = op === i, live = isOpen && !!o.f, s = op < 0 ? H2 * .5 : isOpen ? fh : band, k = op < 0 ? 1 : sm / big, cp = big * .72 * k, hm = PH ? 16 : 34;
       o.d.style.transform = `translate3d(0,${y}px,0)`; o.d.style.clipPath = `inset(0px 0px ${Math.max(0, fh - s)}px 0px round ${PH ? 20 : 28}px)`;
@@ -288,16 +308,17 @@ V[3] = root => {
       o.w.style.transform = `translate3d(${hm}px,${(PH ? 22 + cp + 16 : (op < 0 ? (s + cp) / 2 : s * .6) + 8).toFixed(1)}px,0)`;
       o.d.classList.toggle('open', isOpen); o.d.classList.toggle('band', op >= 0 && !isOpen); o.d.classList.toggle('live', live);
       /* the video and what is left beside it */
-      let vw = 0, vh = 0; if (live) { if (PH) { vw = WD - 2 * m; vh = vw * 9 / 16; } else { vh = av - 62; vw = Math.min(vh * 16 / 9, WD * .58); vh = vw * 9 / 16; } Object.assign(o.vb.style, { left: m + 'px', top: (PH ? 12 : top) + 'px', width: vw + 'px' }); o.v.style.height = vh + 'px'; }
+      const lt = PH ? 12 : 112, la = fh - lt - 20; let vw = 0, vh = 0; if (live) { if (PH) { vw = WD - 2 * m; vh = vw * 9 / 16; } else { vh = la - 60; vw = Math.min(vh * 16 / 9, WD * .58); vh = vw * 9 / 16; } Object.assign(o.vb.style, { left: m + 'px', top: lt + 'px', width: vw + 'px' }); o.v.style.height = vh + 'px'; }
+      o.gy = isOpen && !live ? top + (PH ? 0 : Math.max(0, av - CH - cap) / 2) - gh : gy;
       const rest = H2 * .5, cnt = isOpen ? Math.max(1, Math.min(SIX, o.cnt)) : SIX, w0 = live ? o.w0 : 0;
       o.c.forEach((b, n) => {
-        const out = (live || !isOpen) && (n < w0 || n >= w0 + SIX), j = clamp(n - w0, 0, SIX - 1); let cx, cy, r = 0, q = 1; const fan = (X, Y, hgt, step, arm) => { q = hgt / CH; const a = (j - (cnt - 1) / 2) * step, t = a * Math.PI / 180, rr = hgt * arm; cx = X + rr * Math.sin(t); cy = Y + rr - rr * Math.cos(t); r = a; };
+        const H = o.hand.indexOf(n), out = live ? n < w0 || n >= w0 + SIX : !isOpen && H < 0, j = live ? clamp(n - w0, 0, SIX - 1) : H < 0 ? Math.min(SIX - 1, o.hand.filter(x => x < n).length) : H; let cx, cy, r = 0, q = 1; const fan = (X, Y, hgt, step, arm) => { q = hgt / CH; const a = (j - (cnt - 1) / 2) * step, t = a * Math.PI / 180, rr = hgt * arm; cx = X + rr * Math.sin(t); cy = Y + rr - rr * Math.cos(t); r = a; };
         if (live && PH) { q = Math.min((fh - vh - 12 - 44 - 14) / CH, (WD - 2 * m - 5 * 6) / 6 / CW); cx = m + j * (CW * q + 6) + CW * q / 2; cy = 12 + vh + 44 + CH * q / 2; }
-        else if (live) { const x0 = m + vw + 20, w = WD - m - x0; fan(x0 + w / 2, top + av * .47, Math.min(CH * .78, CH * w / (CW * 3.9)), 9.5, 1.75); }
+        else if (live) { const x0 = m + vw + 34, w = WD - m - x0; fan(x0 + w / 2, lt + la * .47, Math.min(CH * .95, CH * w / (CW * 4.2)), 9.5, 1.75); }
         else if (isOpen) { cx = m + n * (CW + GAP) + CW / 2; cy = top + Math.max(0, av - CH - cap) / 2 + CH / 2; }
         else if (PH) fan(WD / 2, rest * .78, rest * .58, 11, 1.7); else fan(WD * .775, rest * .53, Math.min(rest * .65, WD * .168), 10, 1.75);
         b.classList.toggle('out', out); o.P[n] = [cx, cy, r, q]; pose(o, n, 0);
-      }); y += s + G;
+      }); seat(o); y += s + G;
     });
   }
   const stop = () => FS.forEach(quiet);
@@ -309,8 +330,8 @@ V[3] = root => {
 V[4] = root => {
   const hv = el('div', 'hv'), tip = el('div', 'tip', '<div><h3></h3><p class="mt cx-kn"></p><p class="mt cx-dt"></p></div>'), HS = []; root.append(hv, tip); let on = null, WD = 0, HT = 0, PH = false;
   [['tuto', TUTOS], ['beat', BEATS.slice(0, 40)]].forEach(([k, L]) => {
-    const d = el('section', 'hv-h ' + k, `<header><h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2><p></p><button type="button" class="btn sm pri">Close</button></header><div class="hv-p"></div><div class="hv-g">${L.map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${k === 'beat' ? small(v) : pict(v)}" alt="" decoding="async" loading="lazy"><b>${dn(v.by)}</b>${k === 'tuto' ? '' : `<h3>${esc(v.n)}</h3>`}<i>${PLAYI}</i></button>`).join('')}</div>`);
-    hv.append(d); const o = { d, p: $('.hv-p', d), t: $('header p', d), r: $('.hv-g', d) }; HS.push(o); $('header .btn', d).onclick = stop;
+    const d = el('section', 'hv-h ' + k, `<header><h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2><p></p></header><div class="hv-v"><div class="hv-p"></div>${XB}</div><div class="hv-g">${L.map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${k === 'beat' ? small(v) : pict(v)}" alt="" decoding="async" loading="lazy"><b>${dn(v.by)}</b>${k === 'tuto' ? '' : `<h3>${esc(v.n)}</h3>`}<i>${PLAYI}</i></button>`).join('')}</div>`);
+    hv.append(d); const o = { d, p: $('.hv-p', d), t: $('header p', d), r: $('.hv-g', d) }; HS.push(o); $('.xb', d).onclick = stop;
     o.r.addEventListener('click', e => { const b = e.target.closest('button'); if (b) play(o, BY[b.dataset.id]); });
     o.r.addEventListener('pointermove', e => { const b = e.target.closest('button'); if (!b || e.pointerType === 'touch') { tip.classList.remove('on'); return; } const v = BY[b.dataset.id], r = root.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       if (tip._v !== v) { tip._v = v; $('h3', tip).textContent = full(v); $('.cx-kn', tip).textContent = v.k === 'tuto' ? '' : sub(v); $('.cx-dt', tip).textContent = meta(v); tip._w = tip.firstElementChild.offsetWidth; } tip.classList.add('on'); tip.classList.toggle('u', y > HT - 120); tip.style.transform = `translate3d(${clamp(x > WD / 2 ? x - tip._w - 36 : x, -18, WD - tip._w - 18)}px,${y}px,0)`; });
@@ -323,31 +344,9 @@ V[4] = root => {
   return { layout() { WD = root.clientWidth; HT = root.clientHeight; if (!WD) return; PH = phone(root); hv.style.setProperty('--hh', HT - 62 + 'px'); }, on() {}, off: stop, stop };
 };
 
-/* ---------- 5: the shelf. Above, the tutorials: tapes, with their title written on the label. Below, the type beats: records.
-   Two objects, so one never takes one for the other. The pointer pulls one out and shows its cover ---------- */
-V[5] = root => {
-  const st = el('div', 'vq'), pn = Panel(root, () => $$('.on', st).forEach(b => b.classList.remove('on'))), cd = el('div', 'vq-c', '<img alt=""><div><h3></h3><p class="vq-k"></p><p></p></div>'); let hot = null, WD = 0, HT = 0, PH = false;
-  ['tuto', 'beat'].forEach(k => {
-    const L = PR.filter(p => p[k].length); st.append(el('section', 'vq-s ' + k, `<div class="vq-r">${L.map(p => `<div class="vq-d"><h3 class="nmr">${markLink(p)}${nm(p.by)}</h3></div>${p[k].slice(0, 5).map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><span><img src="${sqr(v)}" alt="" decoding="async"><b><em>${esc(full(v))}</em></b></span></button>`).join('')}`).join('')}</div><header><h2 class="nmr">${marks(k === 'beat' ? BEATS : TUTOS)}<span>${KIND[k]}</span></h2></header>`));
-  }); st.append(cd); root.append(st);
-  const im = $('img', cd), h = $('h3', cd), q = $$('p', cd);
-  function look(b) {
-    if (b === hot) return; if (hot) hot.classList.remove('up'); hot = b; cd.classList.toggle('on', !!b); if (!b) return; b.classList.add('up'); const v = BY[b.dataset.id], R = st.getBoundingClientRect(), r = b.getBoundingClientRect(), top = v.k === 'tuto';
-    cd.className = 'vq-c on ' + v.k; im.src = pict(v); h.textContent = full(v); q[0].textContent = v.k === 'beat' ? sub(v) : ''; q[1].innerHTML = line(v); const w = cd.offsetWidth, H = cd.offsetHeight; cd.style.transform = `translate3d(${clamp(r.left - R.left + r.width / 2 - w / 2, 0, WD - w)}px,${top ? r.bottom - R.top + 12 : r.top - R.top - H - 26}px,0)`;
-  }
-  st.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') look(pn.v ? null : e.target.closest('.vq-r button')); }); st.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') look(null); });
-  st.addEventListener('click', e => { const b = e.target.closest('.vq-r button'); if (!b) { if (PT === 'touch') look(null); return; } if (PT === 'touch' && hot !== b) { look(b); return; } look(null); $$('.on', st).forEach(x => x.classList.remove('on')); pn.open(BY[b.dataset.id], b.getBoundingClientRect()); b.classList.add('on'); });
-  /* a long title gets smaller letters, never a cut */
-  function fit() {
-    $$('.beat button b', st).forEach(b => { b.style.fontSize = ''; const s = parseFloat(getComputedStyle(b).fontSize), H = b.parentNode.clientHeight - 26, w = b.offsetWidth; if (w > H) b.style.fontSize = Math.max(11, s * H / w) + 'px'; });
-    $$('.tuto button b', st).forEach(b => { b.style.fontSize = ''; let s = parseFloat(getComputedStyle(b).fontSize); while (s > 9 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)) b.style.fontSize = (s -= 1) + 'px'; });
-  }
-  return { layout() { WD = root.clientWidth; HT = root.clientHeight; if (!WD) return; PH = phone(root); fit(); }, on() {}, off() { pn.close(); look(null); }, stop() { pn.close(); } };
-};
-
-/* ---------- 6: two wheels. The covers on one, the tutorials on the other, each turns under the finger; what stands in the
+/* ---------- 5: two wheels. The covers on one, the tutorials on the other, each turns under the finger; what stands in the
    middle is named beside it and plays ---------- */
-V[6] = root => {
+V[5] = root => {
   const st = el('div', 'wh'), HS = [], B = Back(); root.append(st); let PH = false, HT = 0, raf = 0, last = 0, first = true;
   [['tuto', TUTOS.slice(0, 24)], ['beat', BEATS.slice(0, 24)]].forEach(([k, L]) => {
     const d = el('section', 'wh-h ' + k, `<h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2><div class="wh-w">${L.map(v => `<button type="button" tabindex="-1" aria-label="${esc(v.t)}"><img src="${pict(v)}" alt="" decoding="async"><i></i></button>`).join('')}</div>
@@ -373,6 +372,28 @@ V[6] = root => {
   function draw(o) { o.b.forEach((b, i) => { const a = off(o, i, o.pos), n = Math.abs(a), hid = n > 3.2; if (hid) { if (b._h !== 1) { b.style.visibility = 'hidden'; b._h = 1; } return; } if (b._h !== 0) { b.style.visibility = 'visible'; b._h = 0; } const g = clamp(a * .47, -1.5, 1.5); b.style.transform = `translate3d(0,${(Math.sin(g) * o.R).toFixed(1)}px,0) perspective(1200px) rotateX(${(-a * 23).toFixed(2)}deg) scale(${Math.pow(Math.cos(g), .55).toFixed(3)})`; b.style.zIndex = 50 - Math.round(n * 10); b.lastChild.style.opacity = Math.min(.86, n * .42).toFixed(2); }); }
   const stop = () => HS.forEach(quiet);
   return { layout() { HT = root.clientHeight; if (!HT) return; PH = phone(root); HS.forEach(o => { o.R = HT * (PH ? .4 : .46); draw(o); name(o); }); }, on() { B.on(); HS.forEach(o => { if (o.at >= 0) B.side(o.k === 'tuto' ? 0 : 1, o.L[o.at]); }); if (first && !CALM) { first = false; HS.forEach((o, i) => { o.pos = i ? -5 : 7; draw(o); }); go(); } }, off() { stop(); B.off(); }, stop, HS };
+};
+
+/* ---------- 6: the shelf. Above, the tutorials: tapes, with their title written on the label. Below, the type beats: records.
+   Two objects, so one never takes one for the other. The pointer pulls one out and shows its cover ---------- */
+V[6] = root => {
+  const st = el('div', 'vq'), pn = Panel(root, () => $$('.on', st).forEach(b => b.classList.remove('on'))), cd = el('div', 'vq-c', '<img alt=""><div><h3></h3><p class="vq-k"></p><p></p></div>'); let hot = null, WD = 0, HT = 0, PH = false;
+  ['tuto', 'beat'].forEach(k => {
+    const L = PR.filter(p => p[k].length); st.append(el('section', 'vq-s ' + k, `<div class="vq-r">${L.map(p => `<div class="vq-d"><h3 class="nmr">${markLink(p)}${nm(p.by)}</h3></div>${p[k].slice(0, 5).map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><span><img src="${sqr(v)}" alt="" decoding="async"><b><em>${esc(full(v))}</em></b></span></button>`).join('')}`).join('')}</div><header><h2 class="nmr">${marks(k === 'beat' ? BEATS : TUTOS)}<span>${KIND[k]}</span></h2></header>`));
+  }); st.append(cd); root.append(st);
+  const im = $('img', cd), h = $('h3', cd), q = $$('p', cd);
+  function look(b) {
+    if (b === hot) return; if (hot) hot.classList.remove('up'); hot = b; cd.classList.toggle('on', !!b); if (!b) return; b.classList.add('up'); const v = BY[b.dataset.id], R = st.getBoundingClientRect(), r = b.getBoundingClientRect(), top = v.k === 'tuto';
+    cd.className = 'vq-c on ' + v.k; im.src = pict(v); h.textContent = full(v); q[0].textContent = v.k === 'beat' ? sub(v) : ''; q[1].innerHTML = line(v); const w = cd.offsetWidth, H = cd.offsetHeight; cd.style.transform = `translate3d(${clamp(r.left - R.left + r.width / 2 - w / 2, 0, WD - w)}px,${top ? r.bottom - R.top + 12 : r.top - R.top - H - 26}px,0)`;
+  }
+  st.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') look(pn.v ? null : e.target.closest('.vq-r button')); }); st.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') look(null); });
+  st.addEventListener('click', e => { const b = e.target.closest('.vq-r button'); if (!b) { if (PT === 'touch') look(null); return; } if (PT === 'touch' && hot !== b) { look(b); return; } look(null); $$('.on', st).forEach(x => x.classList.remove('on')); pn.open(BY[b.dataset.id], b.getBoundingClientRect()); b.classList.add('on'); });
+  /* a long title gets smaller letters, never a cut */
+  function fit() {
+    $$('.beat button b', st).forEach(b => { b.style.fontSize = ''; const s = parseFloat(getComputedStyle(b).fontSize), H = b.parentNode.clientHeight - 26, w = b.offsetWidth; if (w > H) b.style.fontSize = Math.max(11, s * H / w) + 'px'; });
+    $$('.tuto button b', st).forEach(b => { b.style.fontSize = ''; let s = parseFloat(getComputedStyle(b).fontSize); while (s > 9 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1)) b.style.fontSize = (s -= 1) + 'px'; });
+  }
+  return { layout() { WD = root.clientWidth; HT = root.clientHeight; if (!WD) return; PH = phone(root); fit(); }, on() {}, off() { pn.close(); look(null); }, stop() { pn.close(); } };
 };
 
 /* ---------- 7: the crates. A crate of records for each producer, with white divider cards that part the tutorials from the
