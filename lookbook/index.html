@@ -274,7 +274,7 @@ a.ab-n:hover{opacity:.78}
 .lk-links{display:flex;gap:8px}
 /* tight line-heights: the glyph box of a giant name is taller than its line, so it takes no pointer and stays under the controls */
 .lk-name{position:relative;z-index:0;flex:none;margin:8px 0 22px;pointer-events:none}
-.pc-hd h3,.kd h3,.kt-0 h2,.vs-o h2,.bg-h h2,.hero h2,.big h4{pointer-events:none}
+.pc-hd h3,.kd h3,.kt-0 h2,.bg-h h2,.hero h2,.big h4{pointer-events:none}
 .pc-h1,.kd-k{position:relative;z-index:1}
 .lk-name{--fs:max(72px,min(44vh,calc((100vh - 622px - var(--k,0px) - var(--tk,0px)) / .8),calc((100vw - 2 * var(--px) - var(--mw,270px)) / (var(--n) * .6))))}
 .lk-name .px{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
@@ -496,43 +496,165 @@ a.ab-n:hover{opacity:.78}
 .kr .tt{display:block}
 .kr svg{color:var(--mut)}
 
-/* content: a screening room. The latest video fills the plate; the others run under it as a film strip. */
-.p-content{display:flex;flex-direction:column;gap:12px;--tw:min(232px,25.7vh)}
-.vs{position:relative;flex:1;min-height:0;border-radius:28px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px var(--hair)}
-.vs-i,.vs-i img,.vs-i iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vs-i img{object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .9s var(--out),transform 1.6s var(--out)}
-.vs-i img.on{opacity:1;transform:none}
-.vs::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.3) 0,rgba(6,6,6,0) 26%,rgba(6,6,6,.5) 58%,rgba(6,6,6,.95) 100%);pointer-events:none;transition:opacity .5s}
-.vs.play::after{opacity:0}
-.vs-ch{position:absolute;z-index:2;top:16px;right:16px;height:32px;padding:0 13px;background:rgba(6,6,6,.55);color:var(--fg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .4s,visibility 0s,background-color .25s,color .25s}
-.vs-o{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:30px 34px 30px;display:flex;flex-direction:column;align-items:flex-start;transition:opacity .4s}
-.vs-o.sw{animation:in .8s var(--out)}
-.vs.play .vs-o,.vs.play .vs-ch{opacity:0;visibility:hidden;pointer-events:none}
-.vp{width:min(92px,11vh);height:min(92px,11vh);border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;line-height:1;flex:none;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .5s var(--out),background-color .3s}
-.vp svg{width:34%;height:34%}
-.vp:hover{transform:scale(1.08);background:#fff}
-.vp:active{transform:scale(.96)}
-.vs-m{margin-top:20px;font-size:14px;font-weight:700}
-.vs-o h2{margin-top:10px;max-width:min(100%,17em);font-family:var(--sf);font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:min(7.2vh,4vw);line-height:.9;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.4)}
-.vc-f{display:flex;flex-wrap:wrap;gap:4px;flex:none}
-.vc-f .chip{height:32px;padding:0 12px}
-.vfw{position:relative;flex:none;min-width:0}
-.vfilm{display:flex;gap:12px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-behavior:smooth;padding:10px 4px 4px;margin:-10px -4px -4px}
-.vfilm::-webkit-scrollbar{display:none}
-.vfilm li{flex:none}
-.vt{display:block;width:var(--tw);text-align:left}
-.vt-i{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;transition:transform .5s var(--out)}
-/* the glow behind a thumbnail is its own picture: asked for at the hover only, or every one would be fetched when the page opens */
-.vt-i::before{content:"";position:absolute;inset:4%;border-radius:16px;background:center/cover;filter:blur(20px) saturate(1.5);opacity:0;transition:opacity .4s}
-.vt-i img{position:relative;width:100%;height:100%;border-radius:16px;object-fit:cover}
-.vt:hover .vt-i,.vt:focus-visible .vt-i{transform:scale(1.05)}
-.vt:hover .vt-i::before,.vt:focus-visible .vt-i::before{background-image:var(--im);opacity:.85}
-.vt b{display:block;margin-top:9px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-d{display:block;margin-top:3px;font-size:12px;line-height:1.25;color:var(--mut)}
-.vfa{position:absolute;z-index:3;top:calc(10px + var(--tw) * 9 / 32 - 22px);background:rgba(6,6,6,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--line)}
-.vfa:hover{background:var(--fg);color:var(--bg)}
-#vfl{left:-12px}#vfr{right:-12px}
-.vfa:disabled{opacity:0;pointer-events:none}
+
+/* Content V2. The plate can scroll vertically when the usable height
+   is shorter than the player, list and producer controls combined. */
+/* Prevent focus on a distant mobile tab from scrolling the entire fixed shell.
+   The strip, navigation and inner lists own their scrolling. */
+#aw.nat{overflow:clip}
+#aw .p-content{padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;mask-image:none;-webkit-mask-image:none;touch-action:auto}
+.p-content::-webkit-scrollbar{display:none}
+.cx{position:relative;margin:0 var(--px);height:calc(100% - 24px);opacity:0}
+.pl.on .cx,.pl.still .cx{opacity:1;transition:opacity .5s}
+.cx h3{font-family:var(--sf);font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.005em;word-spacing:.09em}
+.cx .yl{display:block;flex:none;height:.345em;width:auto;aspect-ratio:24/17}
+.cx .nmr{display:flex;align-items:center;gap:.15em}
+.cx .ln b{font-weight:800}
+.cx .ln em{font-weight:600}
+.cx-back{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
+.cx-back.on{opacity:1}
+.cx-back canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s var(--out)}
+.cx-back canvas.on{opacity:.34}
+.cx-back::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.62),rgba(6,6,6,.12) 22%,rgba(6,6,6,.2) 68%,rgba(6,6,6,.78))}
+/* the two kinds: a type beat's label is an outline, a tutorial's is filled */
+.tg{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font:800 11.5px/1 var(--ui);font-stretch:100%;letter-spacing:.01em;white-space:nowrap;box-shadow:inset 0 0 0 1.5px rgba(243,241,236,.55);color:var(--fg)}
+.tg.tuto{background:var(--fg);color:var(--bg);box-shadow:none}
+/* the 16:9 screen */
+.cxscreen{position:relative;overflow:hidden;border-radius:24px;background:#161615;cursor:pointer}
+.cxscreen canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+.cxscreen>img,.cxscreen-g>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.cxscreen>img.wide,.cxscreen-g>img.wide{object-fit:cover}
+.cxscreen-g{position:absolute;inset:0;overflow:hidden;background:#161615;will-change:transform}
+.cxscreen iframe{background:#000;position:absolute;inset:0;width:100%;height:100%;border:0}
+.sn-p{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;transition:transform .3s var(--out)}
+.sn-p{box-shadow:0 0 0 1px rgba(6,6,6,.16),0 6px 22px rgba(6,6,6,.28)}.sn-p svg{width:24px;height:24px}.cxscreen:hover .sn-p{transform:scale(1.08)}
+
+/* a list with more to see fades at its edge */
+.se-g.more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 54px),rgba(0,0,0,.12));mask-image:linear-gradient(180deg,#000 calc(100% - 54px),rgba(0,0,0,.12))}
+.ph .se-g.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 70px),rgba(0,0,0,.12));mask-image:linear-gradient(90deg,#000 calc(100% - 70px),rgba(0,0,0,.12))}
+/* closes a video */
+.xb{display:none;position:absolute;z-index:4;right:-20px;top:-16px;width:52px;height:52px;border-radius:50%;place-items:center;background:var(--fg);color:var(--bg);box-shadow:0 0 0 6px rgba(6,6,6,.92);transition:transform .25s var(--out)}
+.xb svg{width:26px;height:26px;stroke-width:2.6}.xb:hover{transform:scale(1.1)}.live .xb{display:grid}
+/* Player and list */
+.se{position:absolute;inset:24px 0 0;min-height:370px;display:flex;flex-direction:column;gap:calc(var(--u)*20)}
+.se-t{flex:none;height:var(--th)}
+/* the choice on the left, the screen on the right */
+.se-s{height:100%;display:grid;grid-template-columns:minmax(0,1fr) var(--vw);column-gap:calc(var(--u)*34)}
+.se-l{min-width:0;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*18)}
+.se-w{position:relative}.se-v{width:100%;aspect-ratio:16/9}
+/* the title under the picture, on one line; then who and when */
+.se-n{position:relative;z-index:1;padding-top:calc(var(--u)*16)}.se-n h3{font-size:calc(var(--u)*46);line-height:1;height:1em;white-space:nowrap;overflow:hidden}
+.se-n p{display:flex;align-items:center;gap:18px;margin-top:calc(var(--u)*7);font-size:15px;font-weight:600;color:rgba(243,241,236,.78);white-space:nowrap}.cx .se-n .ln{gap:8px;font-size:17px;color:var(--fg)}.cx .se-n .ln .yl{height:14px}.se-n .ln em{font-size:15px;color:rgba(243,241,236,.78)}.se-n p>span:last-child{overflow:hidden;text-overflow:ellipsis}
+/* the kinds: one name is a title, two are a choice */
+.se-s header{position:relative;flex:none;display:flex;align-items:flex-end;gap:calc(var(--u)*28)}
+.se-s header button{position:relative;padding-bottom:calc(var(--u)*13);font-family:var(--sf);font-stretch:62%;font-weight:900;font-size:min(calc(var(--u)*47),2.85vw);line-height:.76;text-transform:uppercase;word-spacing:.09em;white-space:nowrap;cursor:default}.se-s header button[hidden]{display:none}.cx .se-s header .yl{height:.5em}
+.two header button{cursor:pointer;opacity:.6;transition:opacity .2s}.two header button:hover{opacity:.9}.two header [aria-pressed="true"]{opacity:1!important}
+.se-s header i{display:none;position:absolute;left:0;bottom:0;height:calc(var(--u)*6);border-radius:6px;background:var(--fg);transition:transform .42s var(--out),width .42s var(--out)}.two header i{display:block}
+/* his videos in one column: picture, title, date */
+.se-g{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.se-g::-webkit-scrollbar{display:none}
+.se-g button{flex:none;display:flex;align-items:center;gap:calc(var(--u)*20);padding:7px;border-radius:20px;text-align:left;transition:background-color .15s}.se-g button:hover{background:rgba(243,241,236,.1)}.se-g button.on{background:rgba(243,241,236,.16)}
+.se-g button>span{position:relative;flex:none;width:calc(var(--u)*186);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#161615}.se-g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.tuto .se-g img{object-position:50% 50%}
+.se-g div{min-width:0}.se-g h3{font-size:calc(var(--u)*31);line-height:.9;text-wrap:balance}.se-g p{margin-top:6px;font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.se-g em{display:block;margin-top:3px;font-size:13px;font-weight:600;color:rgba(243,241,236,.66)}
+/* the five of them */
+.se-p{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.se-v{box-shadow:0 24px 70px rgba(0,0,0,.45)}.se-p button{position:relative;border-radius:20px;overflow:hidden;background:#161615;text-align:left;transition:transform .35s var(--out)}
+.se-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;opacity:.4;transition:opacity .25s,transform .6s var(--out)}
+.se-p button::after{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(90deg,rgba(6,6,6,.75),rgba(6,6,6,.1));box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s}
+.se-p h3{position:absolute;z-index:1;left:18px;top:17px;font-size:calc(var(--u)*64);line-height:.74;white-space:nowrap}
+.se-p button>span{position:absolute;z-index:1;left:18px;bottom:15px;display:flex;gap:5px}.se-p u{text-decoration:none}
+.se-p button:hover img{opacity:.75}.se-p [aria-pressed="true"] img{opacity:1;transform:scale(1.04)}.se-p [aria-pressed="true"]::after{box-shadow:inset 0 0 0 4px var(--fg)}
+.ph .se{gap:10px;inset:0;justify-content:space-between}.cx.ph .se-w .xb{right:-7px;top:-2px}.ph .se-t{flex:1 0 auto;height:auto;display:flex;flex-direction:column}.ph .se-s{height:auto;flex:1 0 auto;display:flex;flex-direction:column;gap:9px}.ph .se-r{flex:none}.ph .se-l{order:2;flex:1 0 auto;gap:9px;justify-content:center}.ph .se-s header{gap:16px}.ph .se-s header button{font-size:clamp(18px,6.6vw,28px);padding-bottom:7px}.ph .se-s header i{height:4px}
+.ph .se-v{border-radius:16px!important}.ph .se-n{padding-top:9px}.ph .se-n h3{height:auto;white-space:normal;text-wrap:balance;font-size:21px;line-height:.94}.ph .se-n p{margin-top:5px;gap:10px;font-size:12px}.cx.ph .se-n .ln{font-size:13px}.cx.ph .se-n .ln .yl{height:11px}.ph .se-n .ln em{font-size:12px}
+.ph .se-g{flex:none;height:var(--thumb);flex-direction:row;align-items:stretch;gap:5px;overflow-x:auto;overflow-y:hidden}.ph .se-g button{flex:0 0 calc((var(--thumb) - 6px)*16/9 + 6px);padding:3px;border-radius:13px}.ph .se-g button>span{width:100%;height:100%;border-radius:10px}.ph .se-g button>div{display:none}.ph .se-g button.on{background:var(--fg)}
+.ph .se-p{flex:none;height:var(--people);gap:5px}.ph .se-p button,.ph .se-p button::after{border-radius:12px}.ph .se-p h3{left:6px;top:10px;flex-direction:column;align-items:flex-start;gap:6px}.ph .se-p h3 .yl{height:11px}.ph .se-p button>span{left:5px;bottom:6px;flex-direction:column;gap:2px}.ph .se-p .tg{height:13px;padding:0 5px;font-size:7.5px}
+@media (min-width:701px) and (max-width:1180px){.cx .se-w .xb{right:-9px}.se-p .tg{height:20px;padding:0 7px;font-size:9.5px}.se-p h3{left:12px}.se-p button>span{left:10px;gap:3px}.se-s header{gap:14px}.se-s header button{font-size:min(calc(var(--u)*41),2.9vw)}.se-g button{gap:11px;padding:5px;border-radius:15px}.se-g button>span{width:112px;border-radius:10px}.se-g h3{font-size:19px}.se-g p{display:none}.se-g em{font-size:11.5px}.se-n p{font-size:13px}}
+
+.se-r,.se-n,.se-s,.se-p button{min-width:0}
+.se-s{grid-template-rows:minmax(0,1fr)}
+.se-g img,.se-p img{pointer-events:none}
+.se-g button{max-width:100%}
+.se-g h3{overflow-wrap:anywhere}
+.se-n h3{text-overflow:ellipsis}
+.se-n p .ln{flex:none}
+#aw .cx .se-g button:focus-visible,#aw .cx .se-p button:focus-visible{outline-offset:-3px}
+#aw.flat .cx .se-g{overflow:hidden}
+#aw.show .cx{height:calc(100% - 70px)}
+#aw .p-content[aria-hidden=true] .cx{pointer-events:none}
+.cx.ph{padding:0;margin-top:8px;height:calc(100% - 20px)}
+.cx.ph .se{min-height:0;bottom:auto;height:100%}
+.cx.ph .se-g button{min-width:0;min-height:0}
+.cx.ph .se-p h3{font-size:clamp(15px,4.6vw,24px)}
+.cx.ph .se-p .tg{font-size:clamp(7px,2vw,10px);padding:0 4px}
+.cx.ph:not(.tight) .se-p button>span{left:6px;bottom:8px;gap:4px}
+.cx.ph:not(.tight) .se-p .tg{height:16px}
+.cx.ph .se-n h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;height:1.88em}
+.cx.ph .sn-p,.cx.compact .sn-p{height:44px;width:44px;right:9px;bottom:9px}
+.cx.ph .xb,.cx.compact .xb{height:42px;width:42px;box-shadow:0 0 0 4px rgba(6,6,6,.92)}
+.cx.ph .xb svg,.cx.compact .xb svg{width:21px;height:21px}
+.cx.compact .se-w .xb{right:-6px;top:-6px}
+.cx.compact .se-v{border-radius:16px}
+.cx.compact .se{gap:10px;top:10px}
+.cx.compact .se-p{gap:6px}
+.cx.compact .se-p button,.cx.compact .se-p button::after{border-radius:12px}
+.cx.compact .se-p h3{font-size:clamp(22px,3.8vw,40px);left:9px;top:10px}
+.cx.compact .se-p button>span{left:8px;bottom:9px;gap:3px}
+.cx.compact .se-p .tg{font-size:8px;padding:0 5px;height:16px}
+.cx.compact .se-s{column-gap:14px}
+.cx.compact .se-s header{gap:12px}
+.cx.compact .se-s header button{font-size:clamp(17px,2.85vw,26px)}
+.cx.compact .se-g button>span{width:clamp(70px,12vw,110px)}
+.cx.compact .se-g button{gap:9px}
+.cx.compact .se-g h3{font-size:18px}
+.cx.compact .se-g p{display:none}
+.cx.compact .se-n p{gap:8px}
+.cx.compact .se-n .ln{font-size:13px}
+.cx.compact .se-n .ln em{font-size:12px}
+.cx.short{height:calc(100% - 12px)}
+.cx.short .se{min-height:276px;gap:8px}
+.cx.short .se-n{padding-top:6px}
+.cx.short .se-n h3{font-size:20px}
+.cx.short .se-n p{margin-top:4px;font-size:12px}
+.cx.short .se-p h3{font-size:22px}
+.cx.short .se-p button>span{bottom:7px}
+.cx.short .se-p .tg{font-size:7.5px;height:14px;padding:0 4px}
+.cx.short .se-l{gap:6px}
+@media (max-width:1079px){#aw.show .cx{height:calc(100% - 100px)}}
+@media (max-width:375px){
+  .cx.ph .se-p{gap:3px}
+   .cx.ph .se-p .tg{font-size:7px;padding:0 3px}
+  .cx.ph .se-p button>span{left:4px}
+  .cx.ph .se-p h3{left:4px}
+  .cx.ph .se-n h3{font-size:18px}
+}
+
+/* Keep the player accessible above the music dock on short screens. */
+.cx.ph.tight .se,.cx.ph.tight .se-s,.cx.ph.tight .se-l{gap:5px}
+.cx.ph.tight .se-n{padding-top:5px}
+.cx.ph.tight .se-p h3{top:7px;left:6px}
+.cx.ph.tight .se-p button>span{bottom:5px;left:6px}
+.cx.ph.tight .se-p .yl{display:none}
+.cx.ph.mini .se-n h3{display:block;height:1em;font-size:15px;white-space:nowrap}
+.cx.ph.mini .se-n p{margin-top:2px}
+.cx.ph.mini .se-p{height:42px}
+.cx.ph.mini .se-p h3{top:50%;left:50%;transform:translate(-50%,-50%)}
+.cx.ph.mini .se-p button>span{display:none}
+.cx.slim .se{min-height:140px;gap:0;top:5px}
+.cx.slim .se-l{padding-bottom:42px}
+.cx.slim .se-p{position:absolute;bottom:0;left:0;right:calc(var(--vw) + 14px);height:36px;gap:4px}
+.cx.slim .se-p button>span,.cx.slim .se-p .yl,.cx.slim .se-g em{display:none}
+.cx.slim .se-p h3{font-size:17px;top:50%;left:50%;transform:translate(-50%,-50%)}
+.cx.slim .se-p [aria-pressed=true]::after{box-shadow:inset 0 0 0 2px var(--fg)}
+.cx.slim .se-g button{padding:3px;border-radius:10px}
+.cx.slim .se-g button>span{width:68px;border-radius:8px}
+.cx.slim .se-g h3{font-size:15px}
+.cx.slim .se-n{padding-top:4px}
+.cx.slim .se-n h3{font-size:15px}
+.cx.slim .se-n p{font-size:11px;margin-top:3px}
+.cx.slim .sn-p{width:36px;height:36px}
+.cx .se-s header.narrow button{font-size:var(--tab-size)}
+@media (prefers-reduced-motion:reduce){
+  #aw .p-content,#aw .p-content *{transition-property:none!important}
+}
 
 /* ---------- player: a capsule that remote-controls the beat in play ---------- */
 #dk{position:absolute;z-index:5;left:14px;right:14px;bottom:calc(var(--sab) + 14px);height:68px;border-radius:34px;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;background:rgba(22,22,21,.88);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 rgba(243,241,236,.1),0 24px 60px rgba(0,0,0,.55)}
@@ -699,7 +821,7 @@ a.ab-n:hover{opacity:.78}
 #aw.nat .ab-l{margin-top:14px}
 #aw.nat .ab-l li{min-height:44px;padding:6px 0;font-size:13.5px}
 /* what scrolls sideways inside a plate keeps its own scroll and does not drag the strip along */
-#rail,#arail,.vfilm{overscroll-behavior-x:contain}
+#rail,#arail{overscroll-behavior-x:contain}
 
 /* ---------- compact: one column, the plate scrolls, the frieze becomes ticks between the two arrows ---------- */
 @media (max-width:1079px){
@@ -835,16 +957,6 @@ a.ab-n:hover{opacity:.78}
   .kd .pr{font-size:44px}
   .kd .buy{flex-wrap:wrap}
   .krs{margin-top:10px}
-  .p-content{display:block;--tw:200px}
-  .vs{aspect-ratio:4/5;border-radius:24px}
-  .vs.play{aspect-ratio:16/9}
-  .vs-o{padding:20px 18px 20px}
-  .vp{width:68px;height:68px}
-  .vs-m{margin-top:14px;font-size:13px}
-  .vs-o h2{font-size:min(9.6vw,56px);-webkit-line-clamp:5}
-  .vc-f{margin-top:14px}
-  .vfw{margin-top:14px}
-  #vfl{left:-6px}#vfr{right:-6px}
   #bag{top:calc(var(--sat) + 64px);left:8px;right:8px;bottom:calc(var(--sab) + 8px);width:auto;border-radius:30px;padding:18px 16px 16px;transform:translate3d(0,calc(100% + 24px),0)}
   #aw.bag #st{transform:scale(.95)}
   #pk{display:none}
@@ -872,10 +984,7 @@ a.ab-n:hover{opacity:.78}
   .kd header{grid-template-columns:auto minmax(0,1fr);gap:22px}
   .kd header img{width:min(220px,26vw);height:min(220px,26vw);aspect-ratio:auto}
   .kd-c{grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* content: the stage is a screen, not a poster, and leaves the strip of videos in view under it */
-  .vs,.vs.play{aspect-ratio:auto;height:min(50vh,calc((100vw - 32px) * 9 / 16))}
-  .vs-o{padding:24px 26px}
-  .vs-o h2{font-size:min(5vw,46px);-webkit-line-clamp:3}
+
 }
 /* small phones: the creator and the price no longer fit side by side on a kit cover; the price goes to the bottom corner */
 @media (max-width:599px){.kt-c .kt-pr{top:auto;bottom:10px}}
@@ -896,8 +1005,8 @@ a.ab-n:hover{opacity:.78}
 /* touch screens: the small links and buttons (Listen, a producer's tag, the small play of a featured card) get a wider area
    to hit; nothing changes to the eye */
 @media (pointer:coarse){
-  a.tag:not(.vs-ch),button.tag,.hero-f .pp.sm{position:relative}
-  a.tag:not(.vs-ch)::after,button.tag::after,.hero-f .pp.sm::after{content:"";position:absolute;inset:-10px -5px}
+  a.tag,button.tag,.hero-f .pp.sm{position:relative}
+  a.tag::after,button.tag::after,.hero-f .pp.sm::after{content:"";position:absolute;inset:-10px -5px}
 }
 @media (prefers-reduced-motion:reduce){
   #aw *,#aw *::before,#aw *::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}
@@ -973,7 +1082,7 @@ const store = {
 /* ---------- data ---------- */
 const PL = {"url":"https://open.spotify.com/playlist/2ydcMSHMaOwKKCTMKLcDpD","highlights":{"latest":"1dJyDz9gfFZs7gmddwHz9h","mostStreamed":"0ENO8Pu1riZdUdYEErLA8z"},"tracks":[{"title":"scars","artists":"Novulent","id":"0ENO8Pu1riZdUdYEErLA8z","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","cover":"36adb97cda","streams":230826253,"rank":1,"credits":["VURK"],"color":"#3c5c1b"},{"title":"Monochromatic","artists":"$uicideboy$","id":"6dIIwvSCxyixY2y9vJmyVg","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","cover":"4ec87f2255","streams":54443445,"rank":2,"credits":["VURK"],"color":"#403838"},{"title":"Even Angels Cry","artists":"PETROS","id":"1pvCpLYXBn713dHe7cjZVO","url":"https://open.spotify.com/track/1pvCpLYXBn713dHe7cjZVO","cover":"9dcc783c66","streams":3729923,"rank":3,"credits":["REN"],"color":"#535353"},{"title":"VVV REVAMP GUITAR","artists":"JAY DVRDEN, XNI","id":"4rs0bxKoEFWilcufjXNSNx","url":"https://open.spotify.com/track/4rs0bxKoEFWilcufjXNSNx","cover":"a545f1a331","streams":3513417,"rank":4,"credits":["XT"],"color":"#972525"},{"title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","id":"6A3xphI0vic4KbqiNz5C05","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","cover":"5a57f71ad1","streams":3465469,"rank":5,"credits":["RP"],"color":"#800018"},{"title":"SWAGGER","artists":"Trippie Redd","id":"4m3yfgefRJSoaTV4OwSbyB","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","cover":"5a57f71ad1","streams":3377442,"rank":6,"credits":["NRGY"],"color":"#800018"},{"title":"BODY","artists":"narr","id":"2EDlfcExDTRJsgS2Z3MYwz","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","cover":"dbbfea3683","streams":3263801,"rank":7,"credits":["RP"],"color":"#282838"},{"title":"Project Lyfestyle","artists":"gorn","id":"3E0CxJms3T61oUmfz2vNyj","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","cover":"6a4a42cdca","streams":2764389,"rank":8,"credits":["RP"],"color":"#7f4200"},{"title":"x","artists":"narr","id":"1rmWAXHrqqNeUuO0uXKeRe","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","cover":"310377d617","streams":2443928,"rank":9,"credits":["RP"],"color":"#680008"},{"title":"Brick Brick","artists":"Rich Amiri","id":"79L0VrpOpCCx9bG1pmiNaF","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","cover":"07031e0f12","streams":1806989,"rank":10,"credits":["NRGY"],"color":"#535353"},{"title":"AMG","artists":"narr","id":"6fWOTTSvjpyLbV9ZlvXukK","url":"https://open.spotify.com/track/6fWOTTSvjpyLbV9ZlvXukK","cover":"1cadc2f37a","streams":1732314,"rank":11,"credits":["RP"],"color":"#384850"},{"title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","id":"6Mc4m9n85KBD5VtsRXuJ2m","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","cover":"1a30f613b0","streams":652245,"rank":12,"credits":["RP"],"color":"#535353"},{"title":"TWO TWINS","artists":"narr","id":"75IE0XqHVd5zNBlaczDebZ","url":"https://open.spotify.com/track/75IE0XqHVd5zNBlaczDebZ","cover":"7eddb12d2f","streams":622477,"rank":13,"color":"#680008"},{"title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","id":"0sWvJfbrPqRz8qxDF9Kkvx","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","cover":"677207cf9a","streams":519481,"rank":14,"credits":["XM"],"color":"#485656"},{"title":"BACKUP","artists":"IMG, TYHUNDRD","id":"6TPVxFmbjj7UQb0jTyg0IW","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","cover":"df2e7ff4ad","streams":438313,"rank":15,"credits":["RP"],"color":"#383858"},{"title":"Calling From God","artists":"PETROS","id":"7qh52vYvleLxeLfKJCiYOl","url":"https://open.spotify.com/track/7qh52vYvleLxeLfKJCiYOl","cover":"094babde33","streams":420575,"rank":16,"color":"#535353"},{"title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","id":"1dJyDz9gfFZs7gmddwHz9h","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","cover":"bb5da7ac65","streams":417865,"rank":17,"credits":["NRGY"],"color":"#99005a"},{"title":"BIG BODY","artists":"narr","id":"5K6Ya1NsUCSH23gsZ0ODit","url":"https://open.spotify.com/track/5K6Ya1NsUCSH23gsZ0ODit","cover":"5101ea771a","streams":370418,"rank":18,"credits":["RP"],"color":"#585158"},{"title":"IM BETTER","artists":"narr","id":"4yM5lJRchBGAq5znNb4Iyi","url":"https://open.spotify.com/track/4yM5lJRchBGAq5znNb4Iyi","cover":"cccc066dce","streams":341263,"rank":19,"credits":["RP"],"color":"#504848"},{"title":"MICHAEL MYERS","artists":"narr","id":"5VETIi5CUEyuEkrjg7kWrV","url":"https://open.spotify.com/track/5VETIi5CUEyuEkrjg7kWrV","cover":"52eef68e31","streams":278996,"rank":20,"credits":["RP"],"color":"#55553d"},{"title":"BODY 3","artists":"narr","id":"1I2Kcr4OEjVk2rHCJUJrsh","url":"https://open.spotify.com/track/1I2Kcr4OEjVk2rHCJUJrsh","cover":"f00d29eec1","streams":250449,"rank":21,"color":"#833d3f"},{"title":"Paddy","artists":"Juveniall","id":"0TN7TevV0LsDDPTh6utR3h","url":"https://open.spotify.com/track/0TN7TevV0LsDDPTh6utR3h","cover":"36a358a726","streams":222889,"rank":22,"credits":["NRGY"],"color":"#634e4e"},{"title":"BODY 2","artists":"narr","id":"2us0j4MPnKmsafUsapy7fK","url":"https://open.spotify.com/track/2us0j4MPnKmsafUsapy7fK","cover":"b644a0abbf","streams":193889,"rank":23,"credits":["RP"],"color":"#48555c"},{"title":"BIG BODY 2","artists":"narr","id":"7qldDtspSEmyHNTJnM1Zju","url":"https://open.spotify.com/track/7qldDtspSEmyHNTJnM1Zju","cover":"f2df681784","streams":190962,"rank":24,"credits":["RP"],"color":"#535353"},{"title":"ADAN","artists":"Pupis","id":"5xhU3KJL8Wa7saDl7JHaZx","url":"https://open.spotify.com/track/5xhU3KJL8Wa7saDl7JHaZx","cover":"8dcc65ff0c","streams":165652,"rank":25,"credits":["ATH"],"color":"#535359"},{"title":"IM A FUCKING STAR","artists":"narr","id":"79yCfCe4MaK8SYfQCKvYu1","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","cover":"00cc54684c","streams":159453,"rank":26,"credits":["NRGY","RP"],"color":"#535353"},{"title":"MVP","artists":"narr, xtsy*","id":"5TpIRIm4kuEWNW3LIRJ640","url":"https://open.spotify.com/track/5TpIRIm4kuEWNW3LIRJ640","cover":"00cc54684c","streams":96923,"rank":27,"credits":["XM"],"color":"#535353"},{"title":"100 DEGREES","artists":"narr","id":"0N4vCHgzsENxZ8eEw8TCj9","url":"https://open.spotify.com/track/0N4vCHgzsENxZ8eEw8TCj9","cover":"697458b972","streams":90613,"rank":28,"color":"#5e5050"},{"title":"AURA","artists":"narr","id":"5RIioAkYE8VXoZW1OhqD8z","url":"https://open.spotify.com/track/5RIioAkYE8VXoZW1OhqD8z","cover":"f42e22d40f","streams":82400,"rank":29,"credits":["RP"],"color":"#005d4f"},{"title":"AMG 2","artists":"narr","id":"64iwh01AQMVw9kd90EoVUX","url":"https://open.spotify.com/track/64iwh01AQMVw9kd90EoVUX","cover":"0dad060c36","streams":79310,"rank":30,"credits":["RP"],"color":"#535353"},{"title":"Cellphone","artists":"14kBird","id":"6VRiwK1nTCAGfmVKtLUSQP","url":"https://open.spotify.com/track/6VRiwK1nTCAGfmVKtLUSQP","cover":"39ecd629c9","streams":73719,"rank":31,"credits":["VURK"],"color":"#505060"},{"title":"SCREAM","artists":"narr","id":"7D4fpQC32OZK3xo3NWqqmH","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","cover":"492c6fdec6","streams":71327,"rank":32,"credits":["XM"],"color":"#583028"},{"title":"MADNESS","artists":"LiL Flash$","id":"4Ls2BjwRhHrpSZc0boaUyE","url":"https://open.spotify.com/track/4Ls2BjwRhHrpSZc0boaUyE","cover":"d93544550b","streams":69044,"rank":33,"credits":["XT"],"color":"#873a2e"},{"title":"DINNAH","artists":"narr","id":"4TDEMYTe9HzTeoTuiAkuj5","url":"https://open.spotify.com/track/4TDEMYTe9HzTeoTuiAkuj5","cover":"54f42eac22","streams":68952,"rank":34,"credits":["RP"],"color":"#404838"},{"title":"WHO I AM","artists":"narr","id":"7uKqbgySqga1AyFVrbSxlY","url":"https://open.spotify.com/track/7uKqbgySqga1AyFVrbSxlY","cover":"ac257a501b","streams":65301,"rank":35,"color":"#535353"},{"title":"Baīl","artists":"Kirah","id":"5Im4O6Wmr10UVJIG7DLYgP","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","cover":"b5f4c0ccf2","streams":59149,"rank":36,"credits":["XT","SHRUV"],"color":"#585252"},{"title":"BAĪL","artists":"Kirah","id":"4hqQ6kl1S3smZjriaY0Mhf","url":"https://open.spotify.com/track/4hqQ6kl1S3smZjriaY0Mhf","cover":"f2a96f1dc5","streams":59149,"rank":37,"credits":["XT","SHRUV"],"color":"#382828"},{"title":"LONESELF","artists":"narr","id":"216kQEt8Mu8rWvvpARjZre","url":"https://open.spotify.com/track/216kQEt8Mu8rWvvpARjZre","cover":"02bf4ef818","streams":55447,"rank":38,"credits":["SHRUV"],"color":"#9f0000"},{"title":"KURT COBAIN","artists":"narr","id":"1uHskeK2Dw81appqKfA19O","url":"https://open.spotify.com/track/1uHskeK2Dw81appqKfA19O","cover":"0b3ddaf0b3","streams":54205,"rank":39,"credits":["RP"],"color":"#535353"},{"title":"BODY 4","artists":"narr","id":"672x1W5QyvDxydC5Tt1YoV","url":"https://open.spotify.com/track/672x1W5QyvDxydC5Tt1YoV","cover":"86e2243a11","streams":53103,"rank":40,"color":"#535353"},{"title":"REAL MUSIC","artists":"narr","id":"5jheklPLfBC3mMIqbl1JFa","url":"https://open.spotify.com/track/5jheklPLfBC3mMIqbl1JFa","cover":"f99f312ac5","streams":52727,"rank":41,"color":"#535353"},{"title":"MAXXXINE","artists":"narr","id":"2r0Mbgzn5tE73jHVOpMQ70","url":"https://open.spotify.com/track/2r0Mbgzn5tE73jHVOpMQ70","cover":"00cc54684c","streams":50854,"rank":42,"color":"#535353"},{"title":"DRIVHER","artists":"narr","id":"2lONZnQYVUll7Lz4SoLtfD","url":"https://open.spotify.com/track/2lONZnQYVUll7Lz4SoLtfD","cover":"706cbde86b","streams":50447,"rank":43,"color":"#535353"},{"title":"GTFO","artists":"narr","id":"7FGf31yTATV3xtLRbozhSV","url":"https://open.spotify.com/track/7FGf31yTATV3xtLRbozhSV","cover":"86e2243a11","streams":47191,"rank":44,"color":"#535353"},{"title":"RAP","artists":"narr","id":"0Q9Llluox4j1tarMTy3FYP","url":"https://open.spotify.com/track/0Q9Llluox4j1tarMTy3FYP","cover":"8b3e34c525","streams":46561,"rank":45,"color":"#535353"},{"title":"WAR","artists":"narr","id":"5f0cjBoEFdH2OI06bd5rS1","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","cover":"4b1e0d3223","streams":43825,"rank":46,"credits":["XT"],"color":"#9d1400"},{"title":"OLD DAYS","artists":"narr","id":"07Z081SVF3k7xRQ1fQZBzJ","url":"https://open.spotify.com/track/07Z081SVF3k7xRQ1fQZBzJ","cover":"706cbde86b","streams":40909,"rank":47,"color":"#535353"},{"title":"HELL YEAH","artists":"narr","id":"4EjGtVWqeTEFCUOcHtfJ1T","url":"https://open.spotify.com/track/4EjGtVWqeTEFCUOcHtfJ1T","cover":"697458b972","streams":33687,"rank":48,"color":"#5e5050"},{"title":"4LIFE","artists":"narr","id":"3PlaQigXnDivJBKyfFmrdW","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","cover":"00cc54684c","streams":33535,"rank":49,"credits":["XT","XM"],"color":"#535353"},{"title":"HIT THE TARGET","artists":"KA$HDAMI","id":"215zwx7TdjSmsxmDZQmYg9","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","cover":"240c0f754b","streams":25516,"rank":50,"credits":["REN"],"color":"#9d1117"},{"title":"BEEN A MINUTE","artists":"narr","id":"5AcYsAi26CitqEO3DYovNA","url":"https://open.spotify.com/track/5AcYsAi26CitqEO3DYovNA","cover":"697458b972","streams":24666,"rank":51,"color":"#5e5050"},{"title":"EVERMORE","artists":"narr","id":"4XlPi5NBvRwIU7hByYP1Al","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","cover":"706cbde86b","streams":22869,"rank":52,"credits":["XM","REN"],"color":"#535353"},{"title":"MICHAEL JACKSON","artists":"narr","id":"6SyywGcTmpT3svR7L1PsAf","url":"https://open.spotify.com/track/6SyywGcTmpT3svR7L1PsAf","cover":"697458b972","streams":21925,"rank":53,"color":"#5e5050"},{"title":"FERRAGAMO","artists":"TBO","id":"0SEKo0DJxpvWjW5KMyv3tq","url":"https://open.spotify.com/track/0SEKo0DJxpvWjW5KMyv3tq","cover":"1c6482c49b","streams":18343,"rank":54,"credits":["ATH"],"color":"#9f000e"},{"title":"King Crōw","artists":"Kirah","id":"0TPGhaTXoyxd2EEjcnRcf4","url":"https://open.spotify.com/track/0TPGhaTXoyxd2EEjcnRcf4","cover":"83fd002c09","streams":17855,"rank":55,"color":"#382020"},{"title":"ON THE WAY","artists":"SSGKobe","id":"4AbiqzIFSGu6sn9hifRRlp","url":"https://open.spotify.com/track/4AbiqzIFSGu6sn9hifRRlp","cover":"b74caf369b","streams":15637,"rank":56,"color":"#880830"},{"title":"Maybach","artists":"Kirah","id":"7huWuiZofe6V3pAVowHxhv","url":"https://open.spotify.com/track/7huWuiZofe6V3pAVowHxhv","cover":"a18a3f33d3","streams":14149,"rank":57,"color":"#535353"},{"title":"DRUG MUSIC","artists":"narr","id":"2zdJPuXMV6yxBhDsrnUFnA","url":"https://open.spotify.com/track/2zdJPuXMV6yxBhDsrnUFnA","cover":"5b198cd376","streams":13817,"rank":58,"color":"#5a5344"},{"title":"Londōn Jumpin","artists":"Kirah","id":"1r4vxXZunDxnW8YtLJNMCM","url":"https://open.spotify.com/track/1r4vxXZunDxnW8YtLJNMCM","cover":"b5f4c0ccf2","streams":9883,"rank":59,"color":"#585252"},{"title":"Believe It","artists":"Kirah","id":"4QwYGjLZFJWGN1RsP70eWG","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","cover":"4adfe0265e","streams":8890,"rank":60,"credits":["REN"],"color":"#535353"},{"title":"Sky","artists":"Kirah","id":"4v6YqsLkkS4yF51Mrs4lGh","url":"https://open.spotify.com/track/4v6YqsLkkS4yF51Mrs4lGh","cover":"37c707803b","streams":8573,"rank":61,"color":"#583028"},{"title":"Geeked","artists":"Kirah","id":"78ZAbNNeR8q0svGme1m4Km","url":"https://open.spotify.com/track/78ZAbNNeR8q0svGme1m4Km","cover":"7edd104143","streams":8343,"rank":62,"color":"#383020"},{"title":"Slide","artists":"Kirah","id":"5Op2gZHxGnoaN7eU6AEWO9","url":"https://open.spotify.com/track/5Op2gZHxGnoaN7eU6AEWO9","cover":"60b6066399","streams":7279,"rank":63,"color":"#535353"},{"title":"Slide","artists":"Kirah","id":"6mcsaMLaka7R9z4Ce88U7A","url":"https://open.spotify.com/track/6mcsaMLaka7R9z4Ce88U7A","cover":"610f8b8f19","streams":7279,"rank":64,"color":"#535353"},{"title":"Divinē","artists":"Kirah","id":"4ULe0Um8duI1TFChPpOczd","url":"https://open.spotify.com/track/4ULe0Um8duI1TFChPpOczd","cover":"bd02955494","streams":6906,"rank":65,"color":"#585252"},{"title":"Parked Outside","artists":"Kirah, Narr","id":"2SvTiRTNT4yhBFTnFbXnj5","url":"https://open.spotify.com/track/2SvTiRTNT4yhBFTnFbXnj5","cover":"1d5b7ceb2b","streams":6129,"rank":66,"credits":["SHRUV","RP"],"color":"#535353"},{"title":"BIEBER","artists":"narr","id":"10vFZFAdq4mybb0yy9oV6f","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","cover":"a242c6fdf1","streams":5859,"rank":67,"credits":["REN"],"color":"#535353"},{"title":"FRANKENSTEIN","artists":"SPACEBOYREN, narr","id":"3NUyr6C8GFdX17BL0fWkfq","url":"https://open.spotify.com/track/3NUyr6C8GFdX17BL0fWkfq","cover":"d20658e2f2","streams":5323,"rank":68,"credits":["REN"],"color":"#535353"},{"title":"SCREAM","artists":"billi0n","id":"50MLAR18f8r18fkuKsfRi5","url":"https://open.spotify.com/track/50MLAR18f8r18fkuKsfRi5","cover":"137c1ef13e","streams":5266,"rank":69,"color":"#8f2661"},{"title":"Orchestrā Madness","artists":"Kirah","id":"19YdDOAfxIlpX5cZwmadyf","url":"https://open.spotify.com/track/19YdDOAfxIlpX5cZwmadyf","cover":"b5f4c0ccf2","streams":4500,"rank":70,"color":"#585252"},{"title":"ON PURPOSE","artists":"SPACEBOYREN, narr","id":"1YyFdrtYGKupg07c4LLrjf","url":"https://open.spotify.com/track/1YyFdrtYGKupg07c4LLrjf","cover":"ca4a827f74","streams":3648,"rank":71,"color":"#535353"},{"title":"Bow Wow","artists":"SPACEBOYREN, narr","id":"61y52QIKEMsFVEFb9VPaqz","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","cover":"6002d40dde","streams":3596,"rank":72,"credits":["REN"],"color":"#595345"},{"title":"OXALA","artists":"Yagothia","id":"2smMkfPr1v54OphnF7y9kg","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","cover":"ad7179e497","streams":3257,"rank":73,"credits":["XT"],"color":"#404040"},{"title":"Ōrigin","artists":"Kirah","id":"57SsTj5NQ53m8KzyFfk5RZ","url":"https://open.spotify.com/track/57SsTj5NQ53m8KzyFfk5RZ","cover":"bd02955494","streams":3081,"rank":74,"color":"#585252"},{"title":"8-0","artists":"Xrarestboy","id":"6pelFbgEnwaPBShrI5xyvU","url":"https://open.spotify.com/track/6pelFbgEnwaPBShrI5xyvU","cover":"1f610bda37","streams":2768,"rank":75,"color":"#005975"},{"title":"Anti Liyf","artists":"Kirah","id":"4BsIoqc9WmLBARNrEv7oQP","url":"https://open.spotify.com/track/4BsIoqc9WmLBARNrEv7oQP","cover":"1d5b7ceb2b","streams":2665,"rank":76,"color":"#535353"},{"title":"Taisho","artists":"Kirah","id":"3FBbRTXm3jORKGtSoOpAq6","url":"https://open.spotify.com/track/3FBbRTXm3jORKGtSoOpAq6","cover":"1d5b7ceb2b","streams":2661,"rank":77,"color":"#535353"},{"title":"Moncler & Cārrots","artists":"Kirah","id":"14q4emEoc6bThS6cCEH18Z","url":"https://open.spotify.com/track/14q4emEoc6bThS6cCEH18Z","cover":"b5f4c0ccf2","streams":2337,"rank":78,"color":"#585252"},{"title":"Seven Heavens","artists":"Kirah","id":"02K2bpJSd4AsMJmfviq529","url":"https://open.spotify.com/track/02K2bpJSd4AsMJmfviq529","cover":"1d5b7ceb2b","streams":2180,"rank":79,"color":"#535353"},{"title":"New Wave","artists":"Kirah, Fizzex","id":"6z8iKWRVZWrT62waKcafln","url":"https://open.spotify.com/track/6z8iKWRVZWrT62waKcafln","cover":"8123104814","streams":2107,"rank":80,"color":"#535353"},{"title":"Movē","artists":"Kirah","id":"4Z9TYM8Tx6nlejYBUjlWuY","url":"https://open.spotify.com/track/4Z9TYM8Tx6nlejYBUjlWuY","cover":"b5f4c0ccf2","streams":2067,"rank":81,"color":"#585252"},{"title":"Floōd My Wrist","artists":"Kirah","id":"71FS8CG8lRThDd2SZCFPtD","url":"https://open.spotify.com/track/71FS8CG8lRThDd2SZCFPtD","cover":"b5f4c0ccf2","streams":1790,"rank":82,"color":"#585252"},{"title":"Diamōnd","artists":"Kirah","id":"0vyRNCpTjeoE0jyfpb3Qa0","url":"https://open.spotify.com/track/0vyRNCpTjeoE0jyfpb3Qa0","cover":"b5f4c0ccf2","streams":1546,"rank":83,"color":"#585252"},{"title":"I'm on Go","artists":"Kirah","id":"2RIEM6PTHjUeL4Rfu3vmus","url":"https://open.spotify.com/track/2RIEM6PTHjUeL4Rfu3vmus","cover":"d1e2fb0ae0","streams":1464,"rank":84,"color":"#535353"},{"title":"Feudāl Affāirs","artists":"Kirah","id":"2UCyytw1e16RFjt1BKeWvp","url":"https://open.spotify.com/track/2UCyytw1e16RFjt1BKeWvp","cover":"d1e2fb0ae0","streams":1435,"rank":85,"color":"#535353"},{"title":"Matt Black","artists":"Kirah","id":"5vsgsUEqh4fGGenE06kbxf","url":"https://open.spotify.com/track/5vsgsUEqh4fGGenE06kbxf","cover":"f80bdfefd0","streams":1425,"rank":86,"color":"#535353"},{"title":"Liēs","artists":"Kirah","id":"3q7avPtDXd5YllUAzzo6jY","url":"https://open.spotify.com/track/3q7avPtDXd5YllUAzzo6jY","cover":"bd02955494","streams":1329,"rank":87,"color":"#585252"},{"title":"Gymnastics","artists":"Kirah","id":"2Ov75MHnYlylf6EFzJHAlc","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","cover":"fa9d65e742","streams":1256,"rank":88,"credits":["REN"],"color":"#535353"},{"title":"moshpit","artists":"camsoulja","id":"2WtALYsoUav4Z4l3UBSJGB","url":"https://open.spotify.com/track/2WtALYsoUav4Z4l3UBSJGB","cover":"5ea182a19e","streams":1192,"rank":89,"credits":["VURK"],"color":"#401818"},{"title":"bck in my bag","artists":"Kirah","id":"3fBXERlVGHwMl9m41JRaK2","url":"https://open.spotify.com/track/3fBXERlVGHwMl9m41JRaK2","cover":"a54bb2b2c3","streams":1069,"rank":90,"color":"#535353"},{"title":"TOXIC","artists":"SPACEBOYREN","id":"68g6z0MBun8pSOIq0bnmGQ","url":"https://open.spotify.com/track/68g6z0MBun8pSOIq0bnmGQ","cover":"d20658e2f2","streams":null,"rank":91,"credits":["REN"],"color":"#535353"},{"title":"HEAVY METAL","artists":"SPACEBOYREN","id":"6MSr7Sf2TH9G046SJdt53f","url":"https://open.spotify.com/track/6MSr7Sf2TH9G046SJdt53f","cover":"d20658e2f2","streams":null,"rank":92,"credits":["REN"],"color":"#535353"},{"title":"RARE","artists":"SPACEBOYREN","id":"3s7XekQ667HIRcGC7UDjY2","url":"https://open.spotify.com/track/3s7XekQ667HIRcGC7UDjY2","cover":"d20658e2f2","streams":null,"rank":93,"credits":["REN"],"color":"#535353"},{"title":"WILD FOR THE NIGHT","artists":"SPACEBOYREN","id":"4TPhXa7juiEUN2BS6LOZAJ","url":"https://open.spotify.com/track/4TPhXa7juiEUN2BS6LOZAJ","cover":"d20658e2f2","streams":null,"rank":94,"credits":["REN"],"color":"#535353"},{"title":"DRACO","artists":"SPACEBOYREN, Jiyū","id":"2QVCaadZ0Tdj5fUPfM8TYI","url":"https://open.spotify.com/track/2QVCaadZ0Tdj5fUPfM8TYI","cover":"d20658e2f2","streams":null,"rank":95,"credits":["REN"],"color":"#535353"},{"title":"LOST","artists":"SPACEBOYREN","id":"1uwZpDPWPJlX2iNa6nfPNc","url":"https://open.spotify.com/track/1uwZpDPWPJlX2iNa6nfPNc","cover":"d4bcac4ecf","streams":null,"rank":96,"credits":["REN"],"color":"#535353"},{"title":"BLEED","artists":"SPACEBOYREN","id":"7534bF2EFpBwpBuRGaPnrA","url":"https://open.spotify.com/track/7534bF2EFpBwpBuRGaPnrA","cover":"d20658e2f2","streams":null,"rank":97,"credits":["REN"],"color":"#535353"},{"title":"gone","artists":"sgpwes","id":"0CaoP4Pj1l1KqJTOaKt79G","url":"https://open.spotify.com/track/0CaoP4Pj1l1KqJTOaKt79G","cover":"870bf5f997","streams":null,"rank":98,"credits":["REN"],"color":"#403838"},{"title":"Carplay","artists":"Wazo Dàveed, Jayybach","id":"6KV7OWBBUCKap56emJjBAf","url":"https://open.spotify.com/track/6KV7OWBBUCKap56emJjBAf","cover":"b8618c3ac5","streams":null,"rank":99,"color":"#9c1900"},{"title":"VOS Y YO","artists":"Yagothia","id":"4P4Et9kZYI5TOC5l93ttBr","url":"https://open.spotify.com/track/4P4Et9kZYI5TOC5l93ttBr","cover":"afdeab5b40","streams":null,"rank":100,"credits":["XT"],"color":"#404040"},{"title":"LAS NUEVAS CRESTAS","artists":"Yagothia","id":"7EaWGoKkxhbQmURhDxNJsY","url":"https://open.spotify.com/track/7EaWGoKkxhbQmURhDxNJsY","cover":"ad7179e497","streams":null,"rank":101,"credits":["XT"],"color":"#404040"},{"title":"NO HAY GRAVEDAD","artists":"Yagothia","id":"3M42YGPq6VGi1YW6bZaDhR","url":"https://open.spotify.com/track/3M42YGPq6VGi1YW6bZaDhR","cover":"ad7179e497","streams":null,"rank":102,"color":"#404040"},{"title":"PLAN A","artists":"Yagothia","id":"3mQVwrJMvHy4UfQ9IbFS8b","url":"https://open.spotify.com/track/3mQVwrJMvHy4UfQ9IbFS8b","cover":"ad7179e497","streams":null,"rank":103,"credits":["XT"],"color":"#404040"},{"title":"LO QUE SE SIENTE SUBIR","artists":"Yagothia","id":"7uzovQjRizNgTcrWEOjf8G","url":"https://open.spotify.com/track/7uzovQjRizNgTcrWEOjf8G","cover":"afdeab5b40","streams":null,"rank":104,"credits":["XT"],"color":"#404040"},{"title":"THORFIN","artists":"Yagothia","id":"4BieMIpN8WrV0HzYTQGvfO","url":"https://open.spotify.com/track/4BieMIpN8WrV0HzYTQGvfO","cover":"afdeab5b40","streams":null,"rank":105,"credits":["XT"],"color":"#404040"},{"title":"JOSE DE SAN MARTIN","artists":"Yagothia","id":"0D8ADNsWukzEObm0KEJnvj","url":"https://open.spotify.com/track/0D8ADNsWukzEObm0KEJnvj","cover":"ad7179e497","streams":null,"rank":106,"credits":["XT"],"color":"#404040"},{"title":"Dark On The Inside (A Fool's Ending)","artists":"camsoulja","id":"0f5LzBz6aNmJVZN7S6AHNr","url":"https://open.spotify.com/track/0f5LzBz6aNmJVZN7S6AHNr","cover":"3bb538c299","streams":null,"rank":107,"credits":["VURK"],"color":"#962628"}]};
 const MB = {"order":["VURK","RP","NRGY","REN","XT","XM","SHRUV","GHOUL","ATH"],"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"},{"artist":"Young Thug","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Yeat","title":null,"by":["NRGY"],"status":"unreleased","note":"Recorded on the beat released as Brick Brick (Rich Amiri)"},{"artist":"NAV","title":null,"by":["SHRUV"],"status":"unreleased"},{"artist":"Ken Carson","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Nettspend","title":null,"by":["XM"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"HXG","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=TTu8JZ679xs"},{"artist":"HXG","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=mgiZJ3VI3qw"},{"artist":"HXG","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"ApolloRed1","title":null,"by":["RP"],"status":"unreleased"},{"artist":"diamond*","title":null,"by":["XM"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"skaiwater","title":null,"by":["XT","XM"],"status":"unreleased"},{"artist":"Ken Carson","title":null,"by":["GHOUL"],"status":"unreleased"},{"artist":"OsamaSon","title":null,"by":["ATH"],"status":"unreleased"},{"artist":"Protect","title":"derozanderozandero","by":["NRGY"],"status":"leaked","link":"https://soundcloud.com/user-749298309-32809473/protect-derozanderozandero"}],"collective":{"links":{"instagram":"https://www.instagram.com/antiw0rld/","discord":"https://discord.gg/wy9AT9Mnet"},"bio":"ANTIWORLD is a producer collective founded by XT, XM and SHRUV. They slowly built their name on the records they produced for underground rapper narr. ATH and RP joined next, and RP landed the title track of Project Lyfestyle. +NRGY, already working with RP and XT, was brought in just before Brick Brick came out. VURK joined later, on the back of scars."},"members":{"NRGY":{"display":"+NRGY","links":{"genius":"https://genius.com/artists/Nrgy","instagram":"https://www.instagram.com/morenrgy/","youtube":"https://www.youtube.com/@morenrgy"},"placements":[{"title":"SWAGGER","artists":"Trippie Redd","streams":3377442,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/4m3yfgefRJSoaTV4OwSbyB","with":[]},{"title":"Brick Brick","artists":"Rich Amiri","streams":1806989,"cover":"07031e0f12","url":"https://open.spotify.com/track/79L0VrpOpCCx9bG1pmiNaF","with":[]},{"title":"Birthday Song (with OsamaSon & Pz')","artists":"ApolloRed1, OsamaSon, Pz'","streams":417865,"cover":"bb5da7ac65","url":"https://open.spotify.com/track/1dJyDz9gfFZs7gmddwHz9h","with":[]},{"title":"Paddy","artists":"Juveniall","streams":222889,"cover":"36a358a726","url":"https://open.spotify.com/track/0TN7TevV0LsDDPTh6utR3h","with":[]},{"title":"IM A FUCKING STAR","artists":"narr","streams":159453,"cover":"00cc54684c","url":"https://open.spotify.com/track/79yCfCe4MaK8SYfQCKvYu1","with":["RP"]}],"unreleased":[{"artist":"Playboi Carti","title":null,"by":["NRGY"],"status":"unreleased"},{"artist":"Yeat","title":null,"by":["NRGY"],"status":"unreleased","note":"Recorded on the beat released as Brick Brick (Rich Amiri)"},{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"HXG","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=TTu8JZ679xs"},{"artist":"HXG","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=mgiZJ3VI3qw"},{"artist":"HXG","title":"CLONES","by":["NRGY"],"status":"unreleased"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"Protect","title":"derozanderozandero","by":["NRGY"],"status":"leaked","link":"https://soundcloud.com/user-749298309-32809473/protect-derozanderozandero"}]},"XT":{"links":{"genius":"https://genius.com/artists/Teenx-producer","instagram":"https://www.instagram.com/teenxishere/","youtube":"https://www.youtube.com/@teenxishere"},"placements":[{"title":"VVV REVAMP GUITAR","artists":"JAY DVRDEN, XNI","streams":3513417,"cover":"a545f1a331","url":"https://open.spotify.com/track/4rs0bxKoEFWilcufjXNSNx","with":[]},{"title":"MADNESS","artists":"LiL Flash$","streams":69044,"cover":"d93544550b","url":"https://open.spotify.com/track/4Ls2BjwRhHrpSZc0boaUyE","with":[]},{"title":"Baīl","artists":"Kirah","streams":59149,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["SHRUV"]},{"title":"WAR","artists":"narr","streams":43825,"cover":"4b1e0d3223","url":"https://open.spotify.com/track/5f0cjBoEFdH2OI06bd5rS1","with":[]},{"title":"4LIFE","artists":"narr","streams":33535,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XM"]},{"title":"OXALA","artists":"Yagothia","streams":3257,"cover":"ad7179e497","url":"https://open.spotify.com/track/2smMkfPr1v54OphnF7y9kg","with":[]},{"title":"VOS Y YO","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/4P4Et9kZYI5TOC5l93ttBr","with":[]},{"title":"LAS NUEVAS CRESTAS","artists":"Yagothia","streams":null,"cover":"ad7179e497","url":"https://open.spotify.com/track/7EaWGoKkxhbQmURhDxNJsY","with":[]},{"title":"PLAN A","artists":"Yagothia","streams":null,"cover":"ad7179e497","url":"https://open.spotify.com/track/3mQVwrJMvHy4UfQ9IbFS8b","with":[]},{"title":"LO QUE SE SIENTE SUBIR","artists":"Yagothia","streams":null,"cover":"afdeab5b40","url":"https://open.spotify.com/track/7uzovQjRizNgTcrWEOjf8G","with":[]}],"unreleased":[{"artist":"Tana","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"HXG","title":"Madness","by":["NRGY","XT"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=mgiZJ3VI3qw"},{"artist":"1300SAINT","title":null,"by":["NRGY","XT"],"status":"unreleased"},{"artist":"skaiwater","title":null,"by":["XT","XM"],"status":"unreleased"}]},"RP":{"links":{"genius":"https://genius.com/artists/Rprpxrprp","instagram":"https://www.instagram.com/rprpxrprp____/","youtube":"https://www.youtube.com/@rprpxrprp"},"placements":[{"title":"Paperbag Boy","artists":"Trippie Redd, Young Thug","streams":3465469,"cover":"5a57f71ad1","url":"https://open.spotify.com/track/6A3xphI0vic4KbqiNz5C05","with":[]},{"title":"BODY","artists":"narr","streams":3263801,"cover":"dbbfea3683","url":"https://open.spotify.com/track/2EDlfcExDTRJsgS2Z3MYwz","with":[]},{"title":"Project Lyfestyle","artists":"gorn","streams":2764389,"cover":"6a4a42cdca","url":"https://open.spotify.com/track/3E0CxJms3T61oUmfz2vNyj","with":[]},{"title":"x","artists":"narr","streams":2443928,"cover":"310377d617","url":"https://open.spotify.com/track/1rmWAXHrqqNeUuO0uXKeRe","with":[]},{"title":"AMG","artists":"narr","streams":1732314,"cover":"1cadc2f37a","url":"https://open.spotify.com/track/6fWOTTSvjpyLbV9ZlvXukK","with":[]},{"title":"Med Kit (feat. K Suave)","artists":"Trippie Redd, K Suave","streams":652245,"cover":"1a30f613b0","url":"https://open.spotify.com/track/6Mc4m9n85KBD5VtsRXuJ2m","with":[]},{"title":"BACKUP","artists":"IMG, TYHUNDRD","streams":438313,"cover":"df2e7ff4ad","url":"https://open.spotify.com/track/6TPVxFmbjj7UQb0jTyg0IW","with":[]},{"title":"BIG BODY","artists":"narr","streams":370418,"cover":"5101ea771a","url":"https://open.spotify.com/track/5K6Ya1NsUCSH23gsZ0ODit","with":[]},{"title":"IM BETTER","artists":"narr","streams":341263,"cover":"cccc066dce","url":"https://open.spotify.com/track/4yM5lJRchBGAq5znNb4Iyi","with":[]},{"title":"MICHAEL MYERS","artists":"narr","streams":278996,"cover":"52eef68e31","url":"https://open.spotify.com/track/5VETIi5CUEyuEkrjg7kWrV","with":[]}],"unreleased":[{"artist":"Young Thug","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Ken Carson","title":null,"by":["RP"],"status":"unreleased"},{"artist":"Tana","title":null,"by":["RP"],"status":"unreleased"},{"artist":"HXG","title":"B!nk","by":["NRGY","RP"],"status":"leaked","project":"MADNESS","link":"https://www.youtube.com/watch?v=TTu8JZ679xs"},{"artist":"ApolloRed1","title":null,"by":["RP"],"status":"unreleased"}]},"XM":{"links":{"genius":"https://genius.com/artists/Xmanprod","instagram":"https://www.instagram.com/here.is.no.light/","youtube":"https://www.youtube.com/@xmanprod"},"placements":[{"title":"SHUTEMUP","artists":"TWXN, LL Clawz, 507KAZ","streams":519481,"cover":"677207cf9a","url":"https://open.spotify.com/track/0sWvJfbrPqRz8qxDF9Kkvx","with":[]},{"title":"MVP","artists":"narr, xtsy*","streams":96923,"cover":"00cc54684c","url":"https://open.spotify.com/track/5TpIRIm4kuEWNW3LIRJ640","with":[]},{"title":"SCREAM","artists":"narr","streams":71327,"cover":"492c6fdec6","url":"https://open.spotify.com/track/7D4fpQC32OZK3xo3NWqqmH","with":[]},{"title":"4LIFE","artists":"narr","streams":33535,"cover":"00cc54684c","url":"https://open.spotify.com/track/3PlaQigXnDivJBKyfFmrdW","with":["XT"]},{"title":"EVERMORE","artists":"narr","streams":22869,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["REN"]}],"unreleased":[{"artist":"Nettspend","title":null,"by":["XM"],"status":"unreleased"},{"artist":"diamond*","title":null,"by":["XM"],"status":"unreleased"},{"artist":"skaiwater","title":null,"by":["XT","XM"],"status":"unreleased"}]},"SHRUV":{"links":{"genius":"https://genius.com/artists/Shruvadub","instagram":"https://www.instagram.com/shruvadub/","youtube":"https://www.youtube.com/@shruvadub"},"placements":[{"title":"Baīl","artists":"Kirah","streams":59149,"cover":"b5f4c0ccf2","url":"https://open.spotify.com/track/5Im4O6Wmr10UVJIG7DLYgP","with":["XT"]},{"title":"LONESELF","artists":"narr","streams":55447,"cover":"02bf4ef818","url":"https://open.spotify.com/track/216kQEt8Mu8rWvvpARjZre","with":[]},{"title":"Parked Outside","artists":"Kirah, Narr","streams":6129,"cover":"1d5b7ceb2b","url":"https://open.spotify.com/track/2SvTiRTNT4yhBFTnFbXnj5","with":["RP"]}],"unreleased":[{"artist":"NAV","title":null,"by":["SHRUV"],"status":"unreleased"}]},"GHOUL":{"links":{"instagram":"https://www.instagram.com/ghoulit0/"},"placements":[],"unreleased":[{"artist":"Ken Carson","title":null,"by":["GHOUL"],"status":"unreleased"}]},"VURK":{"links":{"genius":"https://genius.com/artists/Vurk","instagram":"https://www.instagram.com/1vurk/"},"placements":[{"title":"scars","artists":"Novulent","streams":230826253,"cover":"36adb97cda","url":"https://open.spotify.com/track/0ENO8Pu1riZdUdYEErLA8z","with":[]},{"title":"Monochromatic","artists":"$uicideboy$","streams":54443445,"cover":"4ec87f2255","url":"https://open.spotify.com/track/6dIIwvSCxyixY2y9vJmyVg","with":[]},{"title":"Cellphone","artists":"14kBird","streams":73719,"cover":"39ecd629c9","url":"https://open.spotify.com/track/6VRiwK1nTCAGfmVKtLUSQP","with":[]},{"title":"moshpit","artists":"camsoulja","streams":1192,"cover":"5ea182a19e","url":"https://open.spotify.com/track/2WtALYsoUav4Z4l3UBSJGB","with":[]},{"title":"Dark On The Inside (A Fool's Ending)","artists":"camsoulja","streams":null,"cover":"3bb538c299","url":"https://open.spotify.com/track/0f5LzBz6aNmJVZN7S6AHNr","with":[]}],"unreleased":[{"artist":"Tana","title":null,"by":["NRGY","VURK"],"status":"unreleased"}]},"REN":{"display":"ren","links":{"genius":"https://genius.com/artists/Spaceboyren","instagram":"https://www.instagram.com/spaceboyren/","youtube":"https://www.youtube.com/@spaceboyren"},"placements":[{"title":"Even Angels Cry","artists":"PETROS","streams":3729923,"cover":"9dcc783c66","url":"https://open.spotify.com/track/1pvCpLYXBn713dHe7cjZVO","with":[]},{"title":"HIT THE TARGET","artists":"KA$HDAMI","streams":25516,"cover":"240c0f754b","url":"https://open.spotify.com/track/215zwx7TdjSmsxmDZQmYg9","with":[]},{"title":"EVERMORE","artists":"narr","streams":22869,"cover":"706cbde86b","url":"https://open.spotify.com/track/4XlPi5NBvRwIU7hByYP1Al","with":["XM"]},{"title":"Believe It","artists":"Kirah","streams":8890,"cover":"4adfe0265e","url":"https://open.spotify.com/track/4QwYGjLZFJWGN1RsP70eWG","with":[]},{"title":"BIEBER","artists":"narr","streams":5859,"cover":"a242c6fdf1","url":"https://open.spotify.com/track/10vFZFAdq4mybb0yy9oV6f","with":[]},{"title":"FRANKENSTEIN","artists":"SPACEBOYREN, narr","streams":5323,"cover":"d20658e2f2","url":"https://open.spotify.com/track/3NUyr6C8GFdX17BL0fWkfq","with":[]},{"title":"Bow Wow","artists":"SPACEBOYREN, narr","streams":3596,"cover":"6002d40dde","url":"https://open.spotify.com/track/61y52QIKEMsFVEFb9VPaqz","with":[]},{"title":"Gymnastics","artists":"Kirah","streams":1256,"cover":"fa9d65e742","url":"https://open.spotify.com/track/2Ov75MHnYlylf6EFzJHAlc","with":[]},{"title":"TOXIC","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/68g6z0MBun8pSOIq0bnmGQ","with":[]},{"title":"HEAVY METAL","artists":"SPACEBOYREN","streams":null,"cover":"d20658e2f2","url":"https://open.spotify.com/track/6MSr7Sf2TH9G046SJdt53f","with":[]}],"unreleased":[{"artist":"Playboi Carti","title":null,"by":["REN"],"status":"unreleased"}]},"ATH":{"links":{"instagram":"https://www.instagram.com/prodbyath_/"},"placements":[{"title":"ADAN","artists":"Pupis","streams":165652,"cover":"8dcc65ff0c","url":"https://open.spotify.com/track/5xhU3KJL8Wa7saDl7JHaZx","with":[]},{"title":"FERRAGAMO","artists":"TBO","streams":18343,"cover":"1c6482c49b","url":"https://open.spotify.com/track/0SEKo0DJxpvWjW5KMyv3tq","with":[]}],"unreleased":[{"artist":"OsamaSon","title":null,"by":["ATH"],"status":"unreleased"}]}}};
-const CT = {"channels":[{"by":"RP","name":"rprpxrprp","url":"https://www.youtube.com/@rprpxrprp"},{"by":"NRGY","name":"+NRGY","url":"https://www.youtube.com/@morenrgy"},{"by":"XT","name":"TEENXISHERE","url":"https://www.youtube.com/@teenxishere"},{"by":"XM","name":"XXMM","url":"https://www.youtube.com/@xmanprod"}],"videos":[{"id":"JCF4ffXswKs","title":"(guitar) slayr + ezcodylee + bloodluxe type beat - \"METALAGEDON\"","published":"2026-12-14","by":"RP","thumb":"https://i.ytimg.com/vi/JCF4ffXswKs/hqdefault.jpg","url":"https://www.youtube.com/watch?v=JCF4ffXswKs"},{"id":"Cj0JRzYzb-k","title":"slayr + vax  + waera type beat - \"HBD\"","published":"2026-12-12","by":"RP","thumb":"https://i.ytimg.com/vi/Cj0JRzYzb-k/hqdefault.jpg","url":"https://www.youtube.com/watch?v=Cj0JRzYzb-k"},{"id":"W7mpAXCW4SQ","title":"slayr + vax type beat - \"RPG\"","published":"2026-12-10","by":"RP","thumb":"https://i.ytimg.com/vi/W7mpAXCW4SQ/hqdefault.jpg","url":"https://www.youtube.com/watch?v=W7mpAXCW4SQ"},{"id":"rOzkfQ7Rw_w","title":"slayr + vax type beat - \"LOST\"","published":"2026-12-08","by":"RP","thumb":"https://i.ytimg.com/vi/rOzkfQ7Rw_w/hqdefault.jpg","url":"https://www.youtube.com/watch?v=rOzkfQ7Rw_w"},{"id":"ezSZ_pK61M8","title":"slayr + vax type beat - \"FORMULA\"","published":"2026-12-06","by":"RP","thumb":"https://i.ytimg.com/vi/ezSZ_pK61M8/hqdefault.jpg","url":"https://www.youtube.com/watch?v=ezSZ_pK61M8"},{"id":"4DoJxyrlER4","title":"slayr + vax type beat - \"THE KEY\"","published":"2026-12-04","by":"RP","thumb":"https://i.ytimg.com/vi/4DoJxyrlER4/hqdefault.jpg","url":"https://www.youtube.com/watch?v=4DoJxyrlER4"},{"id":"DKtjDuoDUh4","title":"slayr + vax type beat - \"BUBBLE\"","published":"2026-12-02","by":"RP","thumb":"https://i.ytimg.com/vi/DKtjDuoDUh4/hqdefault.jpg","url":"https://www.youtube.com/watch?v=DKtjDuoDUh4"},{"id":"hOzIHUoksJc","title":"slayr + vax type beat - \"LAPTOP\"","published":"2026-11-30","by":"RP","thumb":"https://i.ytimg.com/vi/hOzIHUoksJc/hqdefault.jpg","url":"https://www.youtube.com/watch?v=hOzIHUoksJc"},{"id":"h3TIT6qY5LY","title":"How to make early life crisis melodies for nettspend","published":"2025-10-13","by":"NRGY","thumb":"https://i.ytimg.com/vi/h3TIT6qY5LY/hqdefault.jpg","url":"https://www.youtube.com/watch?v=h3TIT6qY5LY"},{"id":"sdmuUM9RPvg","title":"How to make melodic beats for osamason (victory lap, in it, yea i know)","published":"2025-10-12","by":"NRGY","thumb":"https://i.ytimg.com/vi/sdmuUM9RPvg/hqdefault.jpg","url":"https://www.youtube.com/watch?v=sdmuUM9RPvg"},{"id":"RerWXvpGO-4","title":"[free flp] How ‘’Impossible’’ by Travis Scott was made (100% Accurate)","published":"2024-01-05","by":"NRGY","thumb":"https://i.ytimg.com/vi/RerWXvpGO-4/hqdefault.jpg","url":"https://www.youtube.com/watch?v=RerWXvpGO-4"},{"id":"tqHi6MOeU30","title":"I've found the famous BNYX trilian bass preset so i had to remake this Yeat song (100% Accurate)","published":"2024-01-01","by":"NRGY","thumb":"https://i.ytimg.com/vi/tqHi6MOeU30/hqdefault.jpg","url":"https://www.youtube.com/watch?v=tqHi6MOeU30"},{"id":"HkzJE_Fm5pQ","title":"playboi carti + ojivolta type beat \"CAPETOWN\"","published":"2026-12-12","by":"XT","thumb":"https://i.ytimg.com/vi/HkzJE_Fm5pQ/hqdefault.jpg","url":"https://www.youtube.com/watch?v=HkzJE_Fm5pQ"},{"id":"qcp7BGZ2VGw","title":"playboi carti + antiworld type beat \"POOPY TIME\"","published":"2026-12-08","by":"XT","thumb":"https://i.ytimg.com/vi/qcp7BGZ2VGw/hqdefault.jpg","url":"https://www.youtube.com/watch?v=qcp7BGZ2VGw"},{"id":"vY2IKEm0VyU","title":"playboi carti + art dealer type beat \"HERZ TALK\"","published":"2026-12-05","by":"XT","thumb":"https://i.ytimg.com/vi/vY2IKEm0VyU/hqdefault.jpg","url":"https://www.youtube.com/watch?v=vY2IKEm0VyU"},{"id":"_gsJaSTbrcY","title":"playboi carti + antiworld type beat \"INSTEAD\"","published":"2026-12-01","by":"XT","thumb":"https://i.ytimg.com/vi/_gsJaSTbrcY/hqdefault.jpg","url":"https://www.youtube.com/watch?v=_gsJaSTbrcY"},{"id":"aKtNcyG88bY","title":"playboi carti + antiworld type beat \"HAH\"","published":"2026-11-28","by":"XT","thumb":"https://i.ytimg.com/vi/aKtNcyG88bY/hqdefault.jpg","url":"https://www.youtube.com/watch?v=aKtNcyG88bY"},{"id":"-vG21x_kT7c","title":"playboi carti + antiworld type beat \"UPERCUT\"","published":"2026-11-25","by":"XT","thumb":"https://i.ytimg.com/vi/-vG21x_kT7c/hqdefault.jpg","url":"https://www.youtube.com/watch?v=-vG21x_kT7c"},{"id":"WmLWEMn-Ptk","title":"hxg + madness type beat - \"MADNESS\"","published":"2026-11-21","by":"XT","thumb":"https://i.ytimg.com/vi/WmLWEMn-Ptk/hqdefault.jpg","url":"https://www.youtube.com/watch?v=WmLWEMn-Ptk"},{"id":"eK5u7pFGDTw","title":"lucy bedroque + c type beat - \"PIKAPIKA\"","published":"2026-11-16","by":"XT","thumb":"https://i.ytimg.com/vi/eK5u7pFGDTw/hqdefault.jpg","url":"https://www.youtube.com/watch?v=eK5u7pFGDTw"},{"id":"SKbkZ2q8CQM","title":"Destroy lonely + clayco + Opium type beat \"OLDME\"","published":"2026-12-16","by":"XM","thumb":"https://i.ytimg.com/vi/SKbkZ2q8CQM/hqdefault.jpg","url":"https://www.youtube.com/watch?v=SKbkZ2q8CQM"},{"id":"vH8JwMCXtIM","title":"HARD ken carson + cartunez + legiiion + skai type beat \"FLOAT\"","published":"2026-12-15","by":"XM","thumb":"https://i.ytimg.com/vi/vH8JwMCXtIM/hqdefault.jpg","url":"https://www.youtube.com/watch?v=vH8JwMCXtIM"},{"id":"Pst9hqVC5Ok","title":"HARD osamason + pierre bourne + apollo red type beat \"VCRR\"","published":"2026-12-07","by":"XM","thumb":"https://i.ytimg.com/vi/Pst9hqVC5Ok/hqdefault.jpg","url":"https://www.youtube.com/watch?v=Pst9hqVC5Ok"},{"id":"WOoKniqiUuk","title":"Destroy lonely + clayco + Opium type beat \"bored\"","published":"2026-12-06","by":"XM","thumb":"https://i.ytimg.com/vi/WOoKniqiUuk/hqdefault.jpg","url":"https://www.youtube.com/watch?v=WOoKniqiUuk"},{"id":"uq8PK0nlt4c","title":"HARD osamason + pierre bourne + nettspend type beat \"IDCAY\"","published":"2026-12-05","by":"XM","thumb":"https://i.ytimg.com/vi/uq8PK0nlt4c/hqdefault.jpg","url":"https://www.youtube.com/watch?v=uq8PK0nlt4c"},{"id":"_IfNhK4lKeg","title":"HARD ken carson + cartunez + legiiion + skai type beat \"END\"","published":"2026-12-04","by":"XM","thumb":"https://i.ytimg.com/vi/_IfNhK4lKeg/hqdefault.jpg","url":"https://www.youtube.com/watch?v=_IfNhK4lKeg"},{"id":"A0nj_FJ-t2g","title":"HARD osamason + pierre bourne + apollo red type beat \"ITS U\"","published":"2026-12-03","by":"XM","thumb":"https://i.ytimg.com/vi/A0nj_FJ-t2g/hqdefault.jpg","url":"https://www.youtube.com/watch?v=A0nj_FJ-t2g"},{"id":"YVfrPFA-kfI","title":"HARD ken carson + cartunez + legiiion + skai type beat \"MIMO\"","published":"2026-12-02","by":"XM","thumb":"https://i.ytimg.com/vi/YVfrPFA-kfI/hqdefault.jpg","url":"https://www.youtube.com/watch?v=YVfrPFA-kfI"}]};
+const CX_VIDEOS = {"channels":[{"by":"RP","url":"https://www.youtube.com/@rprpxrprp","platform":"youtube"},{"by":"NRGY","url":"https://www.youtube.com/@morenrgy","platform":"youtube"},{"by":"REN","url":"https://www.youtube.com/@spaceboyren","platform":"youtube"},{"by":"XT","url":"https://www.youtube.com/@teenxishere","platform":"youtube"},{"by":"XM","url":"https://www.youtube.com/@xmanprod","platform":"youtube"}],"videos":[{"id":"JCF4ffXswKs","by":"RP","t":"(guitar) slayr + ezcodylee + bloodluxe type beat - \"METALAGEDON\"","d":"2026-12-14","k":"beat","n":"METALAGEDON","w":712,"h":716,"sq":false},{"id":"Cj0JRzYzb-k","by":"RP","t":"slayr + vax  + waera type beat - \"HBD\"","d":"2026-12-12","k":"beat","n":"HBD","w":728,"h":716,"sq":false},{"id":"W7mpAXCW4SQ","by":"RP","t":"slayr + vax type beat - \"RPG\"","d":"2026-12-10","k":"beat","n":"RPG","w":506,"h":528,"sq":false},{"id":"rOzkfQ7Rw_w","by":"RP","t":"slayr + vax type beat - \"LOST\"","d":"2026-12-08","k":"beat","n":"LOST","w":484,"h":492,"sq":false},{"id":"ezSZ_pK61M8","by":"RP","t":"slayr + vax type beat - \"FORMULA\"","d":"2026-12-06","k":"beat","n":"FORMULA","w":476,"h":484,"sq":false},{"id":"4DoJxyrlER4","by":"RP","t":"slayr + vax type beat - \"THE KEY\"","d":"2026-12-04","k":"beat","n":"THE KEY","w":708,"h":716,"sq":false},{"id":"DKtjDuoDUh4","by":"RP","t":"slayr + vax type beat - \"BUBBLE\"","d":"2026-12-02","k":"beat","n":"BUBBLE","w":692,"h":716,"sq":false},{"id":"hOzIHUoksJc","by":"RP","t":"slayr + vax type beat - \"LAPTOP\"","d":"2026-11-30","k":"beat","n":"LAPTOP","w":716,"h":716,"sq":false},{"id":"67gRxhc6V5Y","by":"RP","t":"osamason + ken carson + nocturnal type beat - \"CURRENT\"","d":"2026-11-28","k":"beat","n":"CURRENT","w":712,"h":716,"sq":false},{"id":"gfl6m72B2Nw","by":"RP","t":"slayr + vax type beat - \"SIN\"","d":"2026-11-26","k":"beat","n":"SIN","w":526,"h":620,"sq":false},{"id":"ur3K549utZY","by":"RP","t":"osamason + ken carson + nocturnal type beat - \"AMEN\"","d":"2026-11-24","k":"beat","n":"AMEN","w":696,"h":620,"sq":false},{"id":"_01XZGE-CYo","by":"RP","t":"slayr + vax  + NO PEACE type beat - \"FLY\"","d":"2026-11-20","k":"beat","n":"FLY","w":712,"h":716,"sq":false},{"id":"jE6U3QsEWdU","by":"RP","t":"osamason + ken carson + nocturnal type beat - \"SICK\"","d":"2026-11-17","k":"beat","n":"SICK","w":246,"h":620,"sq":false},{"id":"6jS3FQubC7o","by":"RP","t":"slayr + vax  + waera type beat - \"PIXELOVERDOSE\"","d":"2026-11-13","k":"beat","n":"PIXELOVERDOSE","w":716,"h":716,"sq":false},{"id":"ku2M-Ple2bw","by":"RP","t":"slayr + vax  + waera type beat - \"DIGITAL\"","d":"2026-11-08","k":"beat","n":"DIGITAL","w":712,"h":716,"sq":false},{"id":"EpueO1FUsXA","by":"RP","t":"slayr + vax  + waera type beat - \"RESTART\"","d":"2026-11-04","k":"beat","n":"RESTART","w":720,"h":716,"sq":false},{"id":"-4E6Tnf9kLg","by":"RP","t":"(guitar) slayr + ezcodylee type beat - \"DOOM\"","d":"2026-10-31","k":"beat","n":"DOOM","w":716,"h":716,"sq":false},{"id":"yc6LqYGweFo","by":"RP","t":"(guitar) slayr + vax  + ezcodylee type beat - \"FASHION KILLA\"","d":"2026-10-26","k":"beat","n":"FASHION KILLA","w":716,"h":716,"sq":false},{"id":"JjncUaPWkpc","by":"RP","t":"slayr + vax  + waera type beat - \"NOVA\"","d":"2026-10-21","k":"beat","n":"NOVA","w":716,"h":716,"sq":false},{"id":"le6zRtGBhK8","by":"RP","t":"slayr + vax  + waera type beat - \"TRAX\"","d":"2026-10-16","k":"beat","n":"TRAX","w":716,"h":716,"sq":false},{"id":"h3TIT6qY5LY","by":"NRGY","t":"How to make early life crisis melodies for nettspend","d":"2025-10-13","k":"tuto","n":"How to nettspend","w":1280,"h":716,"sq":true},{"id":"sdmuUM9RPvg","by":"NRGY","t":"How to make melodic beats for osamason (victory lap, in it, yea i know)","d":"2025-10-12","k":"tuto","n":"How to osamason","w":1280,"h":716,"sq":true},{"id":"VME6yFH5fME","by":"REN","t":"(free) nine vicious sample type beat - \"svj\"","d":"2026-09-26","k":"beat","n":"svj","w":1280,"h":716,"sq":false},{"id":"ru-vFhEP66U","by":"REN","t":"[FREE] KEN CARSON + PLAYBOI CARTI TYPE BEAT \"TUMBLR\"","d":"2025-11-23","k":"beat","n":"TUMBLR","w":714,"h":716,"sq":false},{"id":"1g1vl2C7V1k","by":"REN","t":"[FREE] PLAYBOI CARTI + MUSIC + BABY BOI TYPE BEAT \"MVP\"","d":"2025-11-10","k":"beat","n":"MVP","w":1280,"h":716,"sq":false},{"id":"3VxYDQawj_M","by":"REN","t":"[FREE] PLAYBOI CARTI I AM MUSIC TYPE BEAT - \"LOVING SOMEONE IS HARD SOMETIMES\"","d":"2025-05-14","k":"beat","n":"LOVING SOMEONE IS HARD SOMETIMES","w":712,"h":716,"sq":false},{"id":"zeBvCA8v-zI","by":"REN","t":"[FREE] KEN CARSON TYPE BEAT - \"PROTECT\"","d":"2024-11-18","k":"beat","n":"PROTECT","w":584,"h":670,"sq":false},{"id":"rxFdG6nJ2eM","by":"REN","t":"[FREE] KEN CARSON TYPE BEAT - \"ARPRT\"","d":"2024-11-16","k":"beat","n":"ARPRT","w":712,"h":696,"sq":false},{"id":"wk644U-8wEs","by":"REN","t":"[FREE] KEN CARSON TYPE BEAT - \"DONNYDARKO\"","d":"2024-11-15","k":"beat","n":"DONNYDARKO","w":712,"h":716,"sq":false},{"id":"yuQAiObfdKM","by":"REN","t":"[FREE] KEN CARSON TYPE BEAT - \"FEAR\"","d":"2024-11-13","k":"beat","n":"FEAR","w":712,"h":716,"sq":false},{"id":"9f6TI9wKW0E","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"MADS\"","d":"2024-11-12","k":"beat","n":"MADS","w":712,"h":670,"sq":false},{"id":"Y1fjfiTySYo","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"TRIAL\"","d":"2024-11-11","k":"beat","n":"TRIAL","w":712,"h":716,"sq":false},{"id":"3aUOZnnabdU","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"INTELLIGENCE\"","d":"2024-11-10","k":"beat","n":"INTELLIGENCE","w":712,"h":716,"sq":false},{"id":"MJGEyZnbBRA","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"ARKHAM\"","d":"2024-11-09","k":"beat","n":"ARKHAM","w":710,"h":716,"sq":false},{"id":"bivhPzt-KPI","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"EGOIST\"","d":"2024-11-06","k":"beat","n":"EGOIST","w":714,"h":716,"sq":false},{"id":"RGF74qOCg2s","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"RIFFLE\"","d":"2024-11-05","k":"beat","n":"RIFFLE","w":712,"h":678,"sq":false},{"id":"pSS23fuYt_M","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"DOPEMAN\"","d":"2024-11-04","k":"beat","n":"DOPEMAN","w":712,"h":716,"sq":false},{"id":"5NRReSA2qY8","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"VULGAR\"","d":"2024-11-03","k":"beat","n":"VULGAR","w":712,"h":716,"sq":false},{"id":"N8IvtWnxNRQ","by":"REN","t":"[FREE] PLAYBOI CARTI + I AM MUSIC TYPE BEAT - \"DARK00\"","d":"2024-11-02","k":"beat","n":"DARK00","w":632,"h":716,"sq":false},{"id":"qgyOhDZGZ9s","by":"REN","t":"[FREE] PLAYBOI CARTI x THE WEEKND TYPE BEAT - \"TIMELESS\"","d":"2024-11-01","k":"beat","n":"TIMELESS","w":712,"h":716,"sq":false},{"id":"5XBHkTk4_98","by":"REN","t":"[FREE] YEAT x PLAYBOI CARTI TYPE BEAT \"RISING\"","d":"2024-10-29","k":"beat","n":"RISING","w":716,"h":716,"sq":false},{"id":"72eHU_Z_H04","by":"REN","t":"[FREE] YEAT x PLAYBOI CARTI TYPE BEAT \"CT\"","d":"2024-10-27","k":"beat","n":"CT","w":712,"h":716,"sq":false},{"id":"HkzJE_Fm5pQ","by":"XT","t":"playboi carti + ojivolta type beat \"CAPETOWN\"","d":"2026-12-12","k":"beat","n":"CAPETOWN","w":532,"h":716,"sq":false},{"id":"qcp7BGZ2VGw","by":"XT","t":"playboi carti + antiworld type beat \"POOPY TIME\"","d":"2026-12-08","k":"beat","n":"POOPY TIME","w":308,"h":666,"sq":false},{"id":"vY2IKEm0VyU","by":"XT","t":"playboi carti + art dealer type beat \"HERZ TALK\"","d":"2026-12-05","k":"beat","n":"HERZ TALK","w":536,"h":716,"sq":false},{"id":"_gsJaSTbrcY","by":"XT","t":"playboi carti + antiworld type beat \"INSTEAD\"","d":"2026-12-01","k":"beat","n":"INSTEAD","w":398,"h":716,"sq":false},{"id":"aKtNcyG88bY","by":"XT","t":"playboi carti + antiworld type beat \"HAH\"","d":"2026-11-28","k":"beat","n":"HAH","w":624,"h":716,"sq":false},{"id":"-vG21x_kT7c","by":"XT","t":"playboi carti + antiworld type beat \"UPERCUT\"","d":"2026-11-25","k":"beat","n":"UPERCUT","w":572,"h":702,"sq":false},{"id":"WmLWEMn-Ptk","by":"XT","t":"hxg + madness type beat - \"MADNESS\"","d":"2026-11-21","k":"beat","n":"MADNESS","w":716,"h":716,"sq":false},{"id":"eK5u7pFGDTw","by":"XT","t":"lucy bedroque + c type beat - \"PIKAPIKA\"","d":"2026-11-16","k":"beat","n":"PIKAPIKA","w":474,"h":716,"sq":false},{"id":"MBXG4qiXxG4","by":"XT","t":"bleood + kyi type beat - \"MIGRAINE\"","d":"2026-11-11","k":"beat","n":"MIGRAINE","w":398,"h":716,"sq":false},{"id":"PITM3wbbZ4Y","by":"XT","t":"bleood + kyi type beat - \"20 MINUTES\"","d":"2026-11-05","k":"beat","n":"20 MINUTES","w":952,"h":716,"sq":false},{"id":"T6HSqfEd8CA","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"BONUS TRICK\"","d":"2026-11-02","k":"beat","n":"BONUS TRICK","w":572,"h":716,"sq":false},{"id":"5FjkLNdOR6c","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"0O0O\"","d":"2026-10-28","k":"beat","n":"0O0O","w":714,"h":620,"sq":false},{"id":"BonQMyLWO6U","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"BLANCKET\"","d":"2026-10-24","k":"beat","n":"BLANCKET","w":532,"h":716,"sq":false},{"id":"Y4cit0ZSNFE","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"CANTSEE\"","d":"2026-10-20","k":"beat","n":"CANTSEE","w":532,"h":716,"sq":false},{"id":"z1GLKZuV6wU","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"6DAYS\"","d":"2026-10-16","k":"beat","n":"6DAYS","w":534,"h":716,"sq":false},{"id":"pR_duKBBg6k","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"BEAMER\"","d":"2026-10-12","k":"beat","n":"BEAMER","w":536,"h":716,"sq":false},{"id":"4FLFFlHjn78","by":"XT","t":"ken carson + cartunez + xperiment type beat - \"DECIMAN\"","d":"2026-10-07","k":"beat","n":"DECIMAN","w":536,"h":716,"sq":false},{"id":"8gv-bRHKEpY","by":"XT","t":"lucy bedroque + c type beat - \"IDCAY\"","d":"2026-10-03","k":"beat","n":"IDCAY","w":956,"h":716,"sq":false},{"id":"nv17utzmcfQ","by":"XT","t":"lucy bedroque + c type beat - \"ATWHATCOST\"","d":"2026-09-29","k":"beat","n":"ATWHATCOST","w":1280,"h":716,"sq":false},{"id":"D7BUfWMHJgM","by":"XT","t":"lucy bedroque + c type beat - \"REMBERME\"","d":"2026-09-25","k":"beat","n":"REMBERME","w":712,"h":716,"sq":false},{"id":"vo-UO19YBnA","by":"XT","t":"How to make beats for GINSENG + PRETTIFUN + PINKNOISE","d":"2025-04-27","k":"tuto","n":"How to GINSENG + PRETTIFUN + PINKNOISE","w":1280,"h":716,"sq":true},{"id":"qOWwWuXw2Ck","by":"XT","t":"HOW TO MAKE AMBIENT TYPE BEATS FOR DESTROY LONELY | LIVE COOK UP","d":"2025-03-11","k":"tuto","n":"How to DESTROY LONELY","w":1280,"h":716,"sq":true},{"id":"AnZW2l3qrTo","by":"XT","t":"HOW TO MAKE BEATS FOR PRETTIFUN, YUNG FAZO LIKE GINSENG AND MISOGI (XT + AM)","d":"2025-02-26","k":"tuto","n":"How to PRETTIFUN, YUNG FAZO","w":1280,"h":716,"sq":true},{"id":"-iAR6WE1vrY","by":"XT","t":"HOW TO MAKE BEATS FOR PRETTIFUN, CHE LIKE GINSENG AND MISOGI (SILENT COOKUP)","d":"2025-02-25","k":"tuto","n":"How to PRETTIFUN, CHE","w":1280,"h":716,"sq":true},{"id":"ukWb36qITcw","by":"XT","t":"HOW TO MAKE HARD BEATS FOR PLAYBOI CARTI | IAMMUSIC TUTORIAL","d":"2024-05-14","k":"tuto","n":"How to PLAYBOI CARTI","w":1280,"h":716,"sq":true},{"id":"tMI8b9i2I8M","by":"XT","t":"HOW TO MAKE HARD BEATS FOR HOMIXIDE GANG FROM SCRATCH | OPiUM TUTORIAL","d":"2023-05-20","k":"tuto","n":"How to HOMIXIDE GANG","w":1280,"h":716,"sq":true},{"id":"B7Zis5ImDsg","by":"XT","t":"HOW TO MAKE HARD PLAYBOI CARTI FROM SCRATCH | OPiUM TUTORIAL","d":"2023-04-29","k":"tuto","n":"How to PLAYBOI CARTI","w":1280,"h":716,"sq":true},{"id":"BeG97zT6Ew8","by":"XT","t":"HOW TO MAKE HARD BEATS FOR PLAYBOI CARTI | OPiUM TUTORIAL","d":"2023-04-03","k":"tuto","n":"How to PLAYBOI CARTI","w":1280,"h":716,"sq":true},{"id":"SwFgGbn2AsA","by":"XT","t":"How To Make CRAZY BEATS For DOM CORLEO","d":"2023-03-24","k":"tuto","n":"How to DOM CORLEO","w":1280,"h":716,"sq":true},{"id":"1QcYjccTB18","by":"XT","t":"How To Make AMBIENT Beats For DESTROY LONELY","d":"2023-03-17","k":"tuto","n":"How to DESTROY LONELY","w":1280,"h":716,"sq":true},{"id":"fFRTuEvHKiE","by":"XT","t":"How To Make CRAZY Ken Carson Type Beats | Op¡um Tutorial","d":"2023-03-07","k":"tuto","n":"How to Ken Carson","w":1280,"h":716,"sq":true},{"id":"a9FThvzGNeI","by":"XT","t":"HOW TO MAKE HARD BEATS FOR PLAYBOI CARTI | OPiUM TUTORIAL","d":"2023-02-28","k":"tuto","n":"How to PLAYBOI CARTI","w":1280,"h":716,"sq":true},{"id":"xgJUBkKMsgU","by":"XT","t":"How To Make GLO Beats For Kankan | FL Studio Tutorial","d":"2023-02-23","k":"tuto","n":"How to Kankan","w":1280,"h":716,"sq":true},{"id":"SKbkZ2q8CQM","by":"XM","t":"Destroy lonely + clayco + Opium type beat \"OLDME\"","d":"2026-12-16","k":"beat","n":"OLDME","w":530,"h":658,"sq":false},{"id":"vH8JwMCXtIM","by":"XM","t":"HARD ken carson + cartunez + legiiion + skai type beat \"FLOAT\"","d":"2026-12-15","k":"beat","n":"FLOAT","w":636,"h":658,"sq":false},{"id":"Pst9hqVC5Ok","by":"XM","t":"HARD osamason + pierre bourne + apollo red type beat \"VCRR\"","d":"2026-12-07","k":"beat","n":"VCRR","w":498,"h":658,"sq":false},{"id":"WOoKniqiUuk","by":"XM","t":"Destroy lonely + clayco + Opium type beat \"bored\"","d":"2026-12-06","k":"beat","n":"bored","w":522,"h":658,"sq":false},{"id":"uq8PK0nlt4c","by":"XM","t":"HARD osamason + pierre bourne + nettspend type beat \"IDCAY\"","d":"2026-12-05","k":"beat","n":"IDCAY","w":820,"h":658,"sq":false},{"id":"_IfNhK4lKeg","by":"XM","t":"HARD ken carson + cartunez + legiiion + skai type beat \"END\"","d":"2026-12-04","k":"beat","n":"END","w":366,"h":656,"sq":false},{"id":"A0nj_FJ-t2g","by":"XM","t":"HARD osamason + pierre bourne + apollo red type beat \"ITS U\"","d":"2026-12-03","k":"beat","n":"ITS U","w":488,"h":658,"sq":false},{"id":"YVfrPFA-kfI","by":"XM","t":"HARD ken carson + cartunez + legiiion + skai type beat \"MIMO\"","d":"2026-12-02","k":"beat","n":"MIMO","w":504,"h":658,"sq":false},{"id":"BmfzREXRDBM","by":"XM","t":"[SOLD] HARD ken carson + cartunez + legiiion + skai type beat \"blondegirldream\"","d":"2026-11-22","k":"beat","n":"blondegirldream","w":1280,"h":716,"sq":false},{"id":"B-uSvqV-0oU","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"AINT HARD\"","d":"2026-11-21","k":"beat","n":"AINT HARD","w":582,"h":620,"sq":false},{"id":"ysrON2pyKQU","by":"XM","t":"[FREE] HARD playboi carti + music + narr + opium type beat \"wakeup\"","d":"2026-11-20","k":"beat","n":"wakeup","w":490,"h":658,"sq":false},{"id":"7HFPO7jvaCQ","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"zelda\"","d":"2026-11-19","k":"beat","n":"zelda","w":364,"h":656,"sq":false},{"id":"8u0vgHKi9Rk","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"just like u\"","d":"2026-11-17","k":"beat","n":"just like u","w":1054,"h":658,"sq":false},{"id":"pq3YzthETyA","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"fractal\"","d":"2026-11-16","k":"beat","n":"fractal","w":366,"h":658,"sq":false},{"id":"hlkQsuiEjdw","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"knowme\"","d":"2026-11-15","k":"beat","n":"knowme","w":654,"h":658,"sq":false},{"id":"jRdqv9LpKF0","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"nnova\"","d":"2026-11-14","k":"beat","n":"nnova","w":478,"h":658,"sq":false},{"id":"CzPt29NKpL0","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"resolution\"","d":"2026-11-13","k":"beat","n":"resolution","w":654,"h":658,"sq":false},{"id":"C6oY_HAwhK0","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"rachel amber\"","d":"2026-11-12","k":"beat","n":"rachel amber","w":490,"h":658,"sq":false},{"id":"5cxEkizeR7o","by":"XM","t":"[FREE] HARD ken carson + cartunez + legiiion + skai type beat \"NETHER\"","d":"2026-11-11","k":"beat","n":"NETHER","w":522,"h":658,"sq":false},{"id":"1mZroUaMhTo","by":"XM","t":"[FREE] playboi carti + music + kpbeatz + kanye west + backdoor type beat \"REFLIP\"","d":"2026-11-10","k":"beat","n":"REFLIP","w":654,"h":658,"sq":false},{"id":"jsulr-RhU6c","by":"XM","t":"‡ HOW TO MAKE HARD GUITAR BEATS FOR PLAYBOI CARTI ‡","d":"2025-10-22","k":"tuto","n":"How to PLAYBOI CARTI","w":1280,"h":716,"sq":true},{"id":"T-8bj8Bgt8Y","by":"XM","t":"‡ Making OSAMASON beats only using Antiworld drum kit ‡","d":"2025-10-21","k":"tuto","n":"Making OSAMASON beats","w":1280,"h":716,"sq":true},{"id":"Mb4RijgAQH0","by":"XM","t":"‡ HOW TO MAKE INSANE PSYKOTIC BEATS FOR OSAMASON!! (ONLY USE MY NEW SERUM 2 BANK)","d":"2025-10-14","k":"tuto","n":"How to OSAMASON","w":1280,"h":716,"sq":true}]};
 /* true: the selling build (Beats plate, licences, prices, bag). false: the listening build (build.py --listen) */
 const SELL = false;
 /* kits: {id, code, series, title, by, members, alsoBy, released, price, size, contents, summary, credits, cover, link, linkLabel} */
@@ -1082,7 +1191,7 @@ const S = {
   i: 0, vol: VOL0, muted: false, show: null, flt: 'all', beat: .42,
   sel: {}, bag: {}, offer: {}, det: BI.pollution,
   bq: '', bf: 'all', bs: 'new', bdir: 1, view: [], la: -1, lb: -1,
-  kit: 0, kq: '', kf: 'all', band: 0, vid: 0, vch: 'all', vplay: false, look: 0
+  kit: 0, kq: '', kf: 'all', band: 0, look: 0
 };
 const selOf = i => S.sel[i] || 0;
 let SCRUB = null;   /* a waveform being dragged: its playhead follows the pointer, the clock leaves the time display alone */
@@ -1191,11 +1300,6 @@ const beatHome = b => b.by.find(isMem) || ORDER[0];
 /* the creator of a kit: the collective, or a member under his own name */
 const creator = k => k.creator || (isMem(k.by) ? dn(k.by) : k.by);
 const creatorH = k => (!k.creator && isMem(k.by) ? dnh(k.by) : `<span class="keep">${esc(creator(k))}</span>`);
-/* the members' YouTube channels, in the members' order. "All" is every video, the newest first (two videos of the same day keep the channels' order) */
-const CHN = ORDER.map(n => (CT.channels || []).find(c => c.by === n)).filter(Boolean);
-const chOf = n => CHN.find(c => c.by === n) || CHN[0];
-const VALL = CHN.flatMap(c => CT.videos.filter(v => v.by === c.by)).sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
-const vids = () => (S.vch === 'all' ? VALL : CT.videos.filter(v => v.by === S.vch));
 /* the kinds of kit, for the filter: only the ones some kit has */
 const KTYPES = [['drums', 'Drum kits'], ['presets', 'Presets'], ['loops', 'Loops']];
 const kitQ = k => [k.title, k.fullTitle, creator(k), ...(k.members || []).filter(isMem).map(dn), ...(k.alsoBy || []), ...(k.contents || []), ...(k.summary || []),
@@ -1281,19 +1385,7 @@ const html = {
   },
   kits() { return '<div id="kw"></div>'; },
   serum() { return ''; },
-  content() {
-    return `<div class="vs a" id="vs" style="--d:0">
-      <div class="vs-i" id="vsi"><img alt="" decoding="async" width="1280" height="720"><img alt="" decoding="async" width="1280" height="720"></div>
-      ${ext(chOf(VALL.length ? VALL[0].by : null).url, 'tag vs-ch', 'Open channel ↗')}
-      <div class="vs-o" id="vso"><button type="button" class="vp" data-act="vplay">${PLAY}</button><p class="vs-m" id="vsm"></p><h2 id="vst"></h2></div>
-    </div>
-    ${CHN.length > 1 ? `<div class="vc-f a" style="--d:1" role="group" aria-label="Channel"><button type="button" class="chip" data-act="vch" data-f="all" aria-pressed="true">All</button>${CHN.map(c => `<button type="button" class="chip" data-act="vch" data-f="${c.by}" aria-pressed="false">${dnh(c.by)}</button>`).join('')}</div>` : ''}
-    <div class="vfw a" style="--d:2">
-      <button type="button" class="ic vfa" id="vfl" data-act="vscroll" data-d="-1" aria-label="Earlier videos">${I.left}</button>
-      <ol class="vfilm" id="vfilm"></ol>
-      <button type="button" class="ic vfa" id="vfr" data-act="vscroll" data-d="1" aria-label="More videos">${I.right}</button>
-    </div>`;
-  }
+  content() { return '<div class="cx"></div>'; }
 };
 
 const aw = $('#aw'), strip = $('#sp'), st = $('#st');
@@ -1483,6 +1575,7 @@ function serumUI(on) {
       frame.src = url.pathname + url.search + url.hash;
       plates[SERUMI].appendChild(frame);
     }
+    page.searchParams.delete('content');
     page.searchParams.set('serum', '1');
   } else {
     page.searchParams.delete('serum');
@@ -1501,7 +1594,14 @@ function go(i, o = {}) {
   if (!o.show && !o.scrolled && S.show) stopShow();
   const prev = S.i; S.i = i;
   if (prev !== i && (i === SERUMI || prev === SERUMI)) serumUI(i === SERUMI);
-  if (prev === CONTI && i !== CONTI && S.vplay) { S.vplay = false; renderContent(true); }
+  if (prev === CONTI && i !== CONTI && videos) {
+    videos.leave();
+    const url = new URL(W.location.href);
+    if (url.searchParams.get('content') === '1') {
+      url.searchParams.delete('content');
+      try { W.history.replaceState(W.history.state, '', url.href); } catch (_) { /* local preview */ }
+    }
+  }
   /* by hand: .95 s. In the tour: TOUR_MS from one plate to the next, landing on the bar line; SHOW_TD for a jump */
   const ms = o.instant ? 0 : o.ms || (o.tour ? TOUR_MS : o.fast ? SHOW_TD : 950), whole = !!(o.instant || o.fast || o.tour);
   setTd(ms + 'ms');
@@ -1542,10 +1642,9 @@ function go(i, o = {}) {
   if ((p.k === 'cat' || p.k === 'look') && !S.show) idle(() => { if (!S.show) { spApi(); setTimeout(() => spWarmPlate(i), 700); } });
   if (SP.open) raf(spPlace);
   if (p.k === 'beats') listRender(true);
-  /* the Content plate's pictures (YouTube) are not fetched when the page opens: only from the plate before it */
-  if (Math.abs(i - CONTI) <= 1) $$('#vsi img, #vfilm img').forEach(im => { im.loading = 'eager'; });
+  if (i === CONTI) contentView().enter();
+  else if (Math.abs(i - CONTI) === 1 && !videos) idle(() => { if (Math.abs(S.i - CONTI) <= 1) contentView(); });
   if (!NAT && Math.abs(i - UNRI) <= 1) idle(unrWarm);
-  if (p.k === 'content') filmUI();
   if (p.k === 'look') fillUnr(np);
   waves(np); if (NAT) { if (plates[i - 1]) waves(plates[i - 1]); if (plates[i + 1]) waves(plates[i + 1]); }
 }
@@ -1622,7 +1721,7 @@ function playRefused(err, tok) {
 function start() {
   if (SP.open) spClose(true);          /* never two sounds: a beat takes the dock back from the preview */
   applyVol();
-  if (S.vplay) { S.vplay = false; renderContent(true); }
+  if (videos) videos.stop();
   PLAYING = true; const tok = ++wantTok;
   if (!A.paused) { ramp(1, FADE_IN); sync(); loop(); return; }          /* it was fading out: come back up, no second play() */
   place(); if (A._at != null && A._at < .1) A._at = null;
@@ -1863,7 +1962,7 @@ function spPlay(id, from) {
   if (SP.open && SP.id === id && SP.row === row) { spToggle(); return; }     /* the title that is there: play / pause, nothing reloaded */
   clearTimeout(SP.hovT);
   if (S.show) stopShow();
-  if (S.vplay) { S.vplay = false; renderContent(true); }
+  if (videos) videos.stop();
   halt();                                             /* the beat fades out (150 ms) and pauses */
   /* previous / next walk the list this title was started from, as it is shown */
   const zone = row.closest('.sc,.heroes'), ids = zone ? $$('[data-sp]', zone).filter(el => !el.hidden).map(el => el.dataset.sp) : [];
@@ -2161,54 +2260,372 @@ function openKit(n) {
   const kd = $('#kd'); if (kd) kd.innerHTML = kitDetail(KITS[n]);
 }
 
-/* ---------- content: the picture is all there is until someone presses play ---------- */
-const maxres = v => `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/maxresdefault.jpg`;
-let vsK = 0;
-function stageImage(v) {
-  /* two layers, so one picture dissolves into the next. YouTube answers a missing maxres with an error or a 120px grey card: fall back to the given thumbnail. */
-  const imgs = $$('#vsi img'); if (imgs.length < 2) return;
-  const old = imgs[vsK]; vsK = 1 - vsK; const im = imgs[vsK];
-  const fb = () => { if (im.dataset.fb !== v.id) { im.dataset.fb = v.id; im.src = v.thumb; } };
-  im.onerror = fb; im.onload = () => { if (im.naturalWidth && im.naturalWidth < 200) fb(); };
-  im.loading = S.show || (!NAT && Math.abs(S.i - CONTI) <= 1) ? 'eager' : 'lazy';   /* far from the plate: the browser waits */
-  im.dataset.fb = ''; im.src = maxres(v);
-  im.classList.add('on'); old.classList.remove('on');
-}
-function renderContent(keepImage) {
-  const vs = vids(), v = vs[S.vid] || vs[0]; if (!v) return;
-  const st = $('#vs'), box = $('#vsi');
-  st.classList.toggle('play', S.vplay);
-  if (S.vplay) box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  else {
-    if (!$('img', box)) { box.innerHTML = '<img alt="" decoding="async" width="1280" height="720"><img alt="" decoding="async" width="1280" height="720">'; vsK = 0; keepImage = false; }
-    if (!keepImage) stageImage(v);
+/* ---------- Content · video page ----------
+   Join the strip's own lifecycle. No iframe until a gesture, no media downloads
+   at startup, and no slideshow, observers of the strip or playback off-screen. */
+let videos;
+function contentView() {
+  if (videos) return videos;
+  const root = $('.cx', plates[CONTI]);
+  const all = CX_VIDEOS.videos.slice().sort((a,b) => b.d.localeCompare(a.d));
+  const types = { tuto: 'Tutorials', beat: 'Type beats' };
+  const producers = [...new Set(CX_VIDEOS.channels.map(c => c.by))]
+    .sort((a,b) => Number(b === 'XT') - Number(a === 'XT'))
+    .map(by => {
+      const entries = all.filter(v => v.by === by);
+      const kinds = Object.keys(types).filter(k => entries.some(v => v.k === k));
+      return { by, entries, kinds };
+    }).filter(p => p.kinds.length);
+  const yt = '<svg class="yl" aria-hidden="true" viewBox="0 0 24 17"><path fill="#f03" d="M23.5 2.69A3.02 3.02 0 0 0 21.38.55C19.5.05 12 .05 12 .05S4.5.05 2.62.55A3.02 3.02 0 0 0 .5 2.69C0 4.57 0 8.5 0 8.5s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 12.43 24 8.5 24 8.5s0-3.93-.5-5.81z"/><path fill="#fff" d="M9.55 12.07V4.93L15.82 8.5z"/></svg>';
+  const full = v => v.k === 'beat' ? v.n : v.t.replace(/\[[^\]]*\]|\([^)]*\)|‡|!+(?=[\s(]|$)/g, '').replace(/\s*\|.*$/, '').replace(/(\btutorial)\b.*$/i, '$1').replace(/[“”"‘’]+/g, '').replace(/\s+/g,' ').trim() || v.n;
+  function sub(v) {
+    const t = v.t.replace(/\s+/g, ' ').replace(/^\s*((\[[^\]]*\]|\([^)]*\))\s*)+/, '').replace(/‡|!+(?=[\s(]|$)/g, '').trim().replace(/^HARD /i, '');
+    const by = /(?:[”"’']{1,2}|^how \S+) by (.+?) was made/i.exec(t), to = /^how to make (.+?) for /i.exec(t);
+    return (by ? by[1] + ' remake' : to ? to[1] + ' tutorial' : v.k === 'tuto' ? 'tutorial' : t.replace(/\s*-?\s*["“].*$/, '')).toLowerCase();
   }
-  $('#vsm').textContent = `${dn(v.by)} · ${day(v.published)}`;
-  $('#vst').textContent = v.title;
-  const ch = chOf(v.by), cl = $('.vs-ch', st); if (ch && cl) { cl.href = ch.url; cl.setAttribute('aria-label', dn(v.by) + ' on YouTube'); }
-  $$('[data-act="vch"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === S.vch)));
-  $('.vp', st).setAttribute('aria-label', 'Play: ' + v.title);
-  const o = $('#vso'); o.classList.remove('sw'); void o.offsetWidth; o.classList.add('sw');
-  $('#vfilm').innerHTML = vs.map((x, k) => (k === S.vid ? '' : `<li><button type="button" class="vt" data-act="video" data-v="${k}" aria-label="Show: ${esc(x.title)}"><span class="vt-i" style="--im:url(${esc(x.thumb)})"><img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async" width="480" height="360"></span><b>${esc(x.title)}</b><span class="vt-d">${S.vch === 'all' ? esc(dn(x.by)) + ' · ' : ''}${day(x.published)}</span></button></li>`)).join('');
-  filmUI();
-}
-/* a thumbnail goes up on the stage, in place; nothing loads from YouTube until Play */
-function showVideo(k) { if (!vids()[k]) return; S.vid = k; S.vplay = false; renderContent(); const f = $('#vfilm'); f.scrollLeft = 0; filmUI(); const pl = plates[CONTI]; if (pl.scrollTop) pl.scrollTop = 0; }
-function playVideo() {
-  if (SP.open) spClose(true);
-  if (S.show) stopShow();
-  halt();
-  S.vplay = true; renderContent(true);
-}
-function filmUI() {
-  const f = $('#vfilm'); if (!f) return;
-  const max = f.scrollWidth - f.clientWidth;
-  $('#vfl').disabled = f.scrollLeft <= 2; $('#vfr').disabled = max > 0 ? f.scrollLeft >= max - 2 : !(f.scrollWidth === 0 && f.children.length > 3);
-}
-function filmScroll(d) {
-  const f = $('#vfilm'), it = f.firstElementChild, step = ((it && it.offsetWidth) || 232) * 2 + 24;
-  if (f.scrollBy) f.scrollBy({ left: d * step, behavior: 'smooth' }); else f.scrollLeft += d * step;
-  setTimeout(filmUI, 450);
+  const date = v => day(v.d).replace(', ' + new Date().getFullYear(), '');
+  const remote = v => 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg';
+  const picture = (v, size) => v.remote ? remote(v) : 'content/' + size + '/' + encodeURIComponent(v.id) + '.jpg';
+  const cover = v => picture(v, v.sq ? 'sq' : 'sm');
+  const label = v => esc(dn(v.by) + ' · ' + v.t);
+  root.innerHTML = `
+    <div class="se">
+      <div class="se-t">
+        <section class="se-s" aria-label="Videos">
+          <div class="se-l">
+            <header role="group" aria-label="Video type">${Object.keys(types).map(k =>
+              `<button type="button" class="nmr" data-k="${k}">${yt}<span>${types[k]}</span></button>`).join('')}<i></i></header>
+            <div class="se-g" role="group" aria-label="Choose a video"></div>
+          </div>
+          <div class="se-r">
+            <div class="se-w">
+              <div class="se-v cxscreen">
+                <canvas width="160" height="90" aria-hidden="true"></canvas>
+                <img alt="" decoding="async">
+                <button type="button" class="sn-p" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8a1 1 0 0 0 1.5.86l11-6.9a1 1 0 0 0 0-1.7L9.5 4.24A1 1 0 0 0 8 5.1z"/></svg></button>
+              </div>
+              <button type="button" class="xb" aria-label="Close the video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+            </div>
+            <div class="se-n"><h3></h3><p></p></div>
+          </div>
+        </section>
+      </div>
+      <div class="se-p" role="group" aria-label="Choose a producer">${producers.map((p,i) =>
+        `<button type="button" data-i="${i}" aria-label="${esc(dn(p.by))}"><img src="${cover(p.entries[0])}" alt="" decoding="async"><h3 class="nmr">${yt}${dnh(p.by)}</h3><span>${p.kinds.map(k => `<u class="tg ${k}">${types[k]}</u>`).join('')}</span></button>`).join('')}</div>
+    </div>`;
+  const box = $('.se', root), top = $('.se-t', box), stage = $('.se-s', box);
+  const tabs = $$('header button', stage), bar = $('header i', stage), list = $('.se-g', stage);
+  const names = $('.se-p', box), buttons = $$('button', names);
+  const screen = $('.se-v', stage), art = $('img', screen), fill = $('canvas', screen);
+  const play = $('.sn-p', screen), close = $('.xb', stage), title = $('.se-n h3', stage), info = $('.se-n p', stage);
+  const back = D.createElement('div');
+  back.className = 'cx-back'; back.setAttribute('aria-hidden','true');
+  back.innerHTML = '<canvas></canvas><canvas></canvas>';
+  wsBox.after(back);
+  let group, type, items, current, frame, selected, active = false;
+  let phone = false, pointer = false, held = false, until = 0, cycle, hover, scrollFrame, pending, washTimer, side = 0;
+  let detailTimer, displayed, generation = 0, animations = [];
+  const save = W.navigator.connection && W.navigator.connection.saveData;
+  const motion = () => !reduced() && !save;
+  const canAdvance = () => active && !D.hidden && !S.show && !frame && !pointer && !held && !aw.classList.contains('bag')
+    && !root.querySelector(":focus-visible") && motion() && items && items.length > 1;
+  function schedule() {
+    clearTimeout(cycle);
+    if (!active || D.hidden || frame || !motion() || pointer || held) return;
+    cycle = setTimeout(() => {
+      if (canAdvance() && now() >= until) {
+        const next = items[(items.indexOf(current) + 1) % items.length], ticket = generation;
+        load(next).then(im => {
+          if (im && ticket === generation && canAdvance() && now() >= until) show(next, true);
+        });
+      }
+      schedule();
+    }, 3000);
+  }
+
+  /* Only keep the last few full-size frames. The small list pictures remain
+     available immediately and decode completions can't replace a newer choice. */
+  const cache = new Map();
+  function load(v) {
+    const url = picture(v, 'img');
+    if (!cache.has(url)) {
+      if (cache.size >= 5) cache.delete(cache.keys().next().value);
+      const job = new Promise(resolve => {
+        const im = new Image();
+        im.decoding = 'async';
+        im.onload = () => im.decode ? im.decode().catch(() => {}).then(() => resolve(im)) : resolve(im);
+        im.onerror = () => { if (!v.remote && !im.src.endsWith('/hqdefault.jpg')) im.src = remote(v); else resolve(null); };
+        im.src = url;
+      });
+      cache.set(url, job);
+      job.then(im => { if (!im && cache.get(url) === job) cache.delete(url); });
+    }
+    return cache.get(url);
+  }
+  /* Two small bitmaps for the tint, cross-faded without a full-window filter.
+     Reduce once per image, never read pixels of a remote thumbnail. */
+  const scratch = [80, 40, 20, 10].map(w => {
+    const c = D.createElement('canvas'); c.width = w; c.height = Math.round(w * 9/16); return c;
+  });
+  function tint(canvas, im) {
+    if (!im.naturalWidth) return;
+    const a = im.naturalWidth, b = im.naturalHeight, scale = Math.max(80/a,45/b);
+    let from = scratch[0];
+    const ctx = from.getContext('2d'); if (!ctx) return;
+    ctx.drawImage(im,(80-a*scale)/2,(45-b*scale)*.3,a*scale,b*scale);
+    for (let i=1; i<scratch.length; i++) {
+      const c = scratch[i]; c.getContext('2d').drawImage(from,0,0,c.width,c.height); from = c;
+    }
+    for (let i=2; i>=-1; i--) {
+      const c = i<0 ? canvas : scratch[i], x = c.getContext('2d');
+      x.drawImage(from,0,0,c.width,c.height); x.globalAlpha = .5;
+      x.drawImage(from,-1,-1,c.width+2,c.height+2); x.globalAlpha = 1; from = c;
+    }
+  }
+  function background(v, im) {
+    clearTimeout(washTimer);
+    const paint = picture => {
+      if (!active || current !== v || !picture.naturalWidth) return;
+      const cv = back.children[1-side];
+      cv.width=240; cv.height=135; tint(cv,picture);
+      cv.classList.add('on'); back.children[side].classList.remove('on'); side=1-side;
+    };
+    washTimer = setTimeout(() => {
+      if (v.sq) {
+        const square = new Image(); square.decoding = 'async';
+        square.onload = () => paint(square); square.onerror = () => paint(im); square.src = cover(v);
+      } else paint(im);
+    }, 120);
+  }
+  function cancelSlide() { animations.forEach(a => a.cancel()); animations=[]; }
+  function render(v, im, slide) {
+    if (!im || v !== current) return;
+    cancelSlide();
+    if (slide && displayed && art.complete && art.naturalWidth && art.animate) {
+      const tmp = D.createElement('div'); tmp.className = 'cxscreen-g';
+      const canvas = fill.cloneNode(); canvas.getContext('2d').drawImage(fill,0,0);
+      tmp.append(canvas,art.cloneNode()); screen.insertBefore(tmp,play);
+      const opt = {duration:780,easing:'cubic-bezier(.3,.75,.15,1)'};
+      const exit = tmp.animate({ transform:['translateX(0)','translateX(-100%)'] },opt);
+      exit.onfinish = exit.oncancel = () => tmp.remove();
+      animations = [exit,...[art,fill].map(node => node.animate({transform:['translateX(100%)','translateX(0)']},opt))];
+    }
+    art.className = v.k === 'tuto' ? 'wide' : '';
+    art.src = im.src;
+    if (v.k === 'beat') tint(fill, im);
+    displayed = im;
+    if (active) background(v,im);
+  }
+  function fitTitle() {
+    if (!current) return;
+    const small=root.classList.contains('slim') || (phone && root.classList.contains('mini'));
+    const name=small ? current.n : full(current);
+    if (title.textContent!==name) title.textContent=name;
+    title.style.fontSize = '';
+    if ((phone && !small) || !title.clientWidth || title.scrollWidth <= title.clientWidth+1) return;
+    const size = parseFloat(getComputedStyle(title).fontSize)*(title.clientWidth-4)/title.scrollWidth;
+    title.style.fontSize = Math.max(small?11:13,Math.floor(size*10)/10)+'px';
+  }
+  function edge() {
+    scrollFrame=0;
+    const remain = phone ? list.scrollWidth-list.clientWidth-list.scrollLeft : list.scrollHeight-list.clientHeight-list.scrollTop;
+    list.classList.toggle('more',remain>4);
+  }
+  function reveal() {
+    const p = phone ? list.scrollLeft : list.scrollTop, extent = phone ? list.clientWidth : list.clientHeight;
+    const from = phone ? selected.offsetLeft : selected.offsetTop, span = phone ? selected.offsetWidth : selected.offsetHeight;
+    if (from<p || from+span>p+extent-4) {
+      const at = Math.max(0,from-(extent-span)/2);
+      list.scrollTo({[phone?'left':'top']:at,behavior:motion()?'smooth':'auto'});
+    }
+  }
+  function show(v,slide=false,preview=false) {
+    if (v===current || frame) return;
+    const ticket=++generation;
+    current=v;
+    if (selected) { selected.classList.remove('on'); selected.removeAttribute('aria-current'); }
+    selected=list.children[items.indexOf(v)];
+    selected.classList.add('on'); selected.setAttribute('aria-current','true');
+    title.title = v.t;
+    info.innerHTML=`<span class="nmr ln">${yt}<b>${esc(dn(v.by))}</b><em>${date(v)}</em></span>`+(v.k==='beat'?`<span>${esc(sub(v))}</span>`:'');
+    play.setAttribute('aria-label','Play: '+v.t);
+    fitTitle();
+    if (slide) reveal();
+    cancelSlide();
+    if (!slide) {
+      const thumb = $('img',selected);
+      if (thumb.complete && thumb.naturalWidth) render(v,thumb,false);
+      else {
+        displayed=null; art.className = v.k==='tuto'?'wide':''; art.src = thumb.src;
+        fill.getContext('2d')?.clearRect(0,0,fill.width,fill.height);
+      }
+    }
+    clearTimeout(detailTimer);
+    const detail = () => load(v).then(im => {
+      if (ticket===generation && im) render(v,im,slide && active && !frame);
+    });
+    if (preview) detailTimer=setTimeout(detail,80); else detail();
+  }
+  function stop(focus=false) {
+    if (!frame) return;
+    frame.remove(); frame=null; close.hidden=true; play.hidden=false;
+    stage.classList.remove('live');
+    if (focus) play.focus({preventScroll:true});
+    schedule();
+  }
+  function startVideo(v) {
+    if (!active || S.i!==CONTI) return;
+    clearTimeout(hover); clearTimeout(cycle);
+    if (frame && v === current) return;
+    stop(); show(v); cancelSlide();
+    if (SP.open) spClose(true);
+    if (S.show) stopShow();
+    halt();
+    const iframe = D.createElement('iframe');
+    iframe.title = v.t;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen=true;
+    iframe.referrerPolicy='strict-origin-when-cross-origin';
+    iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.id)+'?autoplay=1&playsinline=1';
+    frame=iframe;
+    screen.append(iframe); play.hidden=true; close.hidden=false; stage.classList.add('live');
+    if (D.activeElement===play) close.focus({preventScroll:true});
+  }
+  function underline(jump) {
+    const b=tabs.find(x=>x.dataset.k===type);
+    bar.style.transition=jump?'none':'';
+    bar.style.width=b.offsetWidth+'px'; bar.style.transform='translate3d('+b.offsetLeft+'px,0,0)';
+  }
+  function choose(k) {
+    clearTimeout(hover);
+    if (k===type || !group.kinds.includes(k)) return;
+    stop();
+    type=k; items=group.entries.filter(x=>x.k===k);
+    stage.classList.toggle('two',group.kinds.length>1);
+    stage.classList.toggle('tuto',k==='tuto');
+    stage.classList.toggle('beat',k==='beat');
+    for (const b of tabs) {
+      b.hidden=!group.kinds.includes(b.dataset.k);
+      b.setAttribute('aria-pressed',String(b.dataset.k===type));
+    }
+    list.innerHTML=items.map((v,i)=>`<button type="button" data-id="${v.id}" aria-label="${label(v)}"><span><img src="${picture(v,'sm')}" loading="${i<3?'eager':'lazy'}" alt="" decoding="async"></span><div><h3>${esc(v.n)}</h3><p>${esc(sub(v))}</p><em>${date(v)}</em></div></button>`).join('');
+    list.scrollLeft=list.scrollTop=0;
+    show(items[0]); fitTabs(); underline(false); edge(); schedule();
+  }
+  function pick(i) {
+    clearTimeout(hover);
+    if (!producers[i] || group===producers[i]) return;
+    group=producers[i]; type=null;
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    choose(group.kinds[0]); underline(true);
+  }
+  function fitTabs() {
+    const header = bar.parentElement;
+    header.classList.remove('narrow');
+    if (header.clientWidth && header.scrollWidth > header.clientWidth) {
+      const shown = tabs.find(b=>!b.hidden);
+      const size = parseFloat(getComputedStyle(shown).fontSize);
+      header.classList.add('narrow');
+      header.style.setProperty('--tab-size',Math.floor(size*(header.clientWidth-6)/header.scrollWidth)+'px');
+    }
+  }
+  function layout() {
+    pending=0;
+    const width=root.clientWidth, height=plates[CONTI].clientHeight;
+    if (!width || !height) return;
+    phone=width<700 && !(width>=490 && height<360);
+    const slim=!phone && height<300;
+    root.classList.toggle('slim',slim);
+    root.classList.toggle('ph',phone);
+    root.classList.toggle('compact',!phone && (height<490 || width<930));
+    root.classList.toggle('short',!phone && height<390);
+    const u=clamp(Math.min(height/790,width/1480),.6,1);
+    box.style.setProperty('--u',u+'px');
+    if (phone) {
+      // A definite basis avoids overlapping absolute thumbnails on WebKit.
+      const space=height-20-width*9/16;
+      root.classList.toggle('tight',space<240);
+      root.classList.toggle('mini',space<194);
+      const length=clamp(space*.34,space<194?52:64,Math.min(width*.275,148));
+      box.style.setProperty('--thumb',Math.round(length)+'px');
+      box.style.setProperty('--people',clamp(space-length-132,space<240?55:72,146)+'px');
+    } else if (slim) {
+      box.style.setProperty('--vw',Math.min(width*.51,(box.clientHeight-37)*16/9)+'px');
+      box.style.setProperty('--th',box.clientHeight+'px');
+    } else {
+      const tiny=height<390, available=Math.max(tiny?276:370,box.clientHeight);
+      const low=tiny?64:clamp(available*.18,86,150), caption=tiny?50:Math.max(64,92*u);
+      const widthVideo=Math.min((available-low-(tiny?8:20)-caption)*16/9,width*.62);
+      box.style.setProperty('--vw',widthVideo.toFixed(1)+'px');
+      box.style.setProperty('--th',(widthVideo*9/16+caption).toFixed(1)+'px');
+    }
+    if (!group) pick(0);
+    fitTabs(); underline(true); fitTitle(); edge();
+  }
+  const resize=()=>{ if (active && !pending) pending=raf(layout); };
+  tabs.forEach(b=>{
+    b.addEventListener('pointerenter',e=>{
+      clearTimeout(hover);
+      if (e.pointerType==='mouse' && active && !frame && !S.show) hover=setTimeout(()=>choose(b.dataset.k),130);
+    });
+    b.addEventListener('pointerleave',()=>clearTimeout(hover));
+    b.onclick=()=>choose(b.dataset.k);
+  });
+  const hit = e => e.target.closest('button');
+  const videoAt=e=>{ const b=hit(e); return b && items.find(v=>v.id===b.dataset.id); };
+  list.addEventListener('pointerover',e=>{
+    if (e.pointerType!=='mouse' || frame || !active || S.show || now()<until) return;
+    const v=videoAt(e); if (v) show(v,false,true);
+  });
+  list.addEventListener('click',e=>{ const v=videoAt(e); if(v) startVideo(v); });
+  list.addEventListener('scroll',()=>{
+    until=now()+180;
+    if (!scrollFrame) scrollFrame=raf(edge);
+  },{passive:true});
+  list.addEventListener('wheel',e=>{
+    if (phone && Math.abs(e.deltaY)>Math.abs(e.deltaX) && list.scrollWidth>list.clientWidth && !e.ctrlKey) {
+      e.preventDefault(); list.scrollLeft+=e.deltaY*(e.deltaMode===1?18:1);
+    }
+  },{passive:false});
+  names.addEventListener('pointerover',e=>{
+    const b=hit(e); clearTimeout(hover);
+    if (b && e.pointerType==='mouse' && active && !frame && !S.show) hover=setTimeout(()=>pick(+b.dataset.i),70);
+  });
+  names.addEventListener('pointerleave',()=>clearTimeout(hover));
+  names.addEventListener('click',e=>{ const b=hit(e); if (b) pick(+b.dataset.i); });
+  screen.onclick=()=>{ if (!frame) startVideo(current); };
+  close.onclick=()=>stop(true);
+  top.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse'){pointer=true;clearTimeout(cycle);} });
+  top.addEventListener('pointerleave',()=>{pointer=false; schedule();});
+  root.addEventListener('pointerdown',()=>{held=true;clearTimeout(cycle);},{passive:true});
+  const release=()=>{if(held){held=false;schedule();}};
+  W.addEventListener('pointerup',release,{passive:true});
+  W.addEventListener('pointercancel',release,{passive:true});
+  D.addEventListener('visibilitychange',()=>{ clearTimeout(hover); schedule(); });
+  W.addEventListener('pagehide',()=>{stop();clearTimeout(cycle);});
+  W.addEventListener('pageshow',schedule);
+  if (W.ResizeObserver) new W.ResizeObserver(resize).observe(plates[CONTI]);
+  W.addEventListener('resize',resize);
+  if (D.fonts) {
+    D.fonts.ready.then(resize);
+    D.fonts.addEventListener('loadingdone',resize);
+  }
+  if (S.i!==CONTI) layout();
+  return videos={
+    enter() {
+      if (active) return;
+      active=true; layout();
+      back.classList.add('on'); if (displayed) background(current,displayed);
+      schedule();
+    },
+    leave() {
+      active=false; pointer=held=false;
+      clearTimeout(cycle); clearTimeout(hover); clearTimeout(washTimer);
+      stop(); cancelSlide();
+      back.classList.remove('on');
+    },
+    stop
+  };
 }
 
 /* ---------- the tour: one beat, POLLUTION, from the first bar to the last; the lookbook walks on its bar lines ----------
@@ -2286,7 +2703,7 @@ function tourUI() {
 function startShow() {
   /* the banners are decoded now, well before the Unreleased sequence: no decode may fall during a change of artist */
   unrWarm();
-  $$('#vsi img').forEach(im => { im.loading = 'eager'; });   /* and the picture of the Content plate is fetched */
+  idle(() => { if (S.show) contentView(); });   /* get the video plate ready well before its bar */
   if (SP.open) spClose(true);          /* the tour's beat takes over */
   const b = BEATS[SHOW_BEAT];
   S.show = { k: -1, t: 0, last: now(), aLast: -1, aT: 0, aV: 0, stall: 0, synced: false, hold: false, loops: 0 };
@@ -2588,6 +3005,14 @@ function natPill(k, btns, pill) {
 }
 function natHere(x) { const c = fromSlot(clamp(Math.round(x), 0, SLOTS() - 1)); if (c.i !== S.i) go(c.i, { scrolled: true }); if (c.i === UNRI) setBand(c.b); }
 function natPosition() {
+  // On rotation, a native scroll event can arrive before resize. Keep the
+  // selected plate instead of dividing its new offset by the old width.
+  if (NS.w && NS.w !== W.innerWidth && NS.w !== st.clientWidth) {
+    NS.w = st.clientWidth;
+    const slot = slotOf(S.i, S.band);
+    st.scrollLeft = slotLeft(slot);
+    return slot;
+  }
   // Chromium can report the new scroll offset before resize invalidates the old width.
   // A settled editor stays on the last slot until the header opens another section.
   if (S.i === SERUMI && aw.classList.contains('serum-settled')) {
@@ -2618,11 +3043,12 @@ function natSettle() {
   $('#rlp').style.transition = ''; $('#arp').style.transition = ''; railUI(true);
 }
 function setNat(on) {
+  strip.style.transition = 'none';
   NAT = !!on; aw.classList.toggle('nat', NAT); NS.w = 0;
   NS.prog = false; clearTimeout(NS.t); clearTimeout(NS.e);
   aw.classList.toggle('serum-settled', NAT && S.i === SERUMI);
   if (NAT) { plates.forEach((p, k) => { clearTimeout(p._t); p.classList.add('on', 'still'); p.toggleAttribute('inert', k === SERUMI && k !== S.i); }); strip.style.transform = ''; strip.style.transition = ''; st.scrollLeft = slotLeft(slotOf(S.i, S.band)); }
-  else { st.scrollLeft = 0; plates.forEach((p, k) => { if (k !== S.i) p.classList.remove('on', 'still'); p.toggleAttribute('inert', k !== S.i); }); openBand(S.band); }
+  else { st.scrollLeft = 0; plates.forEach((p, k) => { if (k !== S.i) p.classList.remove('on', 'still'); p.toggleAttribute('inert', k !== S.i); }); openBand(S.band); void strip.offsetWidth; strip.style.transition = ''; }
   logoBoxes(); setRest(S.i === 0 ? 0 : 1); titleUI(); railUI(true);
 }
 st.addEventListener('scrollend', () => { if (NAT) natSettle(); }, { passive: true });
@@ -2759,10 +3185,6 @@ aw.addEventListener('click', e => {
     openKit(n); if (!t.closest('.p-kits')) go(KITSI); else if (W.innerWidth < 1080) { const d = $('#kd'); plates[KITSI].scrollTop = Math.max(0, d.offsetTop - 8); }
   }
   else if (a === 'kflt') { S.kf = t.dataset.f; kitView(); }
-  else if (a === 'vch') { S.vch = t.dataset.f; S.vid = 0; S.vplay = false; renderContent(); const f = $('#vfilm'); f.scrollLeft = 0; filmUI(); }
-  else if (a === 'video') showVideo(+t.dataset.v);
-  else if (a === 'vplay') playVideo();
-  else if (a === 'vscroll') filmScroll(+t.dataset.d);
   else if (a === 'ab') openBand(+t.dataset.k);
   else if (a === 'band') { const k = +t.dataset.k; if (S.show) stopShow(); if (NAT) { natScrollTo(UNRI, k); setBand(k); } else openBand(k); }
   else if (a === 'flt') {
@@ -2782,7 +3204,6 @@ $('#vr').addEventListener('input', e => { if (!SP.open) setVol(+e.target.value /
 if (SELL) $('#bq').addEventListener('input', e => { S.bq = e.target.value; applyView(); });
 $('#kw').addEventListener('input', e => { if (e.target.id === 'kq') { S.kq = e.target.value; kitView(); } });
 if (SELL) $('#bl').addEventListener('scroll', () => listRender());
-$('#vfilm').addEventListener('scroll', filmUI);
 $('#bag').addEventListener('input', e => {
   const t = e.target; if (!t.dataset || !t.dataset.of) return;
   const v = t.value.replace(/\D/g, ''); if (v !== t.value) t.value = v;
@@ -2794,7 +3215,7 @@ D.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target, tag = t && t.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const k = e.key, bagOn = aw.classList.contains('bag');
-  if (k === 'Escape') { if (bagOn) openBag(false); else if (S.show) endShow(); else if (typing && t.id === 'bq' && t.value) { t.value = ''; S.bq = ''; applyView(); } else if (typing && t.id === 'kq' && t.value) { t.value = ''; S.kq = ''; kitView(); } return; }
+  if (k === 'Escape') { if (bagOn) openBag(false); else if (S.show) endShow(); else if (S.i === CONTI && videos) videos.stop(true); else if (typing && t.id === 'bq' && t.value) { t.value = ''; S.bq = ''; applyView(); } else if (typing && t.id === 'kq' && t.value) { t.value = ''; S.kq = ''; kitView(); } return; }
   if (typing || (S.i === SERUMI && !$('#hd').contains(t) && t !== $('#dw') && t !== $('#spb'))) return;
   const sl = t && t.getAttribute && t.getAttribute('role') === 'slider';
   if (sl && (k === 'ArrowLeft' || k === 'ArrowRight')) {
@@ -2828,9 +3249,11 @@ cue(P.b, BEATS[P.b].off);
   setTimeout(() => idle(go2), 2000);
   setTimeout(() => idle(() => { $$('#catl .row>img, .p-look .row>img, .big>img').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }), 1200);
 })();
-openBand(0); renderKits(); renderContent(); applyView(); openBeat(S.det, true);
+openBand(0); renderKits(); applyView(); openBeat(S.det, true);
 setRest(0); volUI(); bagUI(); showUI(); sync();
-if (serumEntry) go(SERUMI, { instant: true }); else go(0);
+if (serumEntry) go(SERUMI, { instant: true });
+else if (new URLSearchParams(W.location.search).get('content') === '1') go(CONTI, { instant: true });
+else go(0);
 fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => { fillUnr(); heroGlow(); });
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {

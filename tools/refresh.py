@@ -2,7 +2,8 @@
 """Keeps the site's daily figures current without rebuilding it: Spotify play counts and the members' YouTube videos.
 
 Run by GitHub Actions (.github/workflows/refresh.yml) and by hand. It patches the data inlined in the published pages
-(lookbook/index.html, lookbook-sale/index.html) and keeps what it knows in data/streams.json and data/videos.json.
+(lookbook/index.html, lookbook-sale/index.html). The listening page carries its curated catalogue in CX_VIDEOS.
+data/videos.json retains the sale page's original feed. Both pages use data/streams.json.
 
   python3 tools/refresh.py            sentinels first (two tracks); every counter only if Spotify has moved
   python3 tools/refresh.py --full     every counter
@@ -19,6 +20,7 @@ PAGES = ['lookbook/index.html', 'lookbook-sale/index.html']
 STREAMS, VIDEOS = os.path.join(ROOT, 'data', 'streams.json'), os.path.join(ROOT, 'data', 'videos.json')
 SENTINELS = ['1dJyDz9gfFZs7gmddwHz9h', '0ENO8Pu1riZdUdYEErLA8z']   # Birthday Song, scars
 N_VIDEOS = 8
+PER_KIND = 20
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 ARGS = set(sys.argv[1:])
 log = lambda *a: print(*a, flush=True)
@@ -152,6 +154,12 @@ def lockups(o, out):
             if v.get('contentId') and t:
                 out.append((v['contentId'], t))
             return
+        if 'videoRenderer' in o:
+            v = o['videoRenderer']
+            t = ''.join(run.get('text', '') for run in v.get('title', {}).get('runs', []))
+            if v.get('videoId') and t:
+                out.append((v['videoId'], t))
+            return
         for x in o.values():
             lockups(x, out)
     elif isinstance(o, list):
@@ -159,18 +167,19 @@ def lockups(o, out):
             lockups(x, out)
 
 
-def channel_videos(ch, prev):
+def channel_videos(ch, prev, curated=()):
     """The latest N videos of the channel's Videos tab (no Shorts); the RSS feed is the fallback and gives the dates."""
     feed = []
     try:
-        x = yt('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch['id'])[1]
+        x = yt('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch['id'])[1] if ch.get('id') else ''
         for e in re.findall(r'<entry>(.*?)</entry>', x, re.S):
             i, t, d = re.search(r'<yt:videoId>([^<]+)', e), re.search(r'<title>([^<]*)', e), re.search(r'<published>(\d{4}-\d\d-\d\d)', e)
             if i and t and d:
                 feed.append((i.group(1), t.group(1).replace('&amp;', '&').replace('&quot;', '"').replace('&#39;', "'").replace('&lt;', '<').replace('&gt;', '>'), d.group(1)))
     except Exception as e:
         log('  youtube: no feed for', ch['handle'], str(e)[:80])
-    dates = {i: d for i, _, d in feed}
+    dates = {v['id']: v['d'] for v in curated}
+    dates.update({i: d for i, _, d in feed})
     dates.update({v['id']: v['published'] for v in prev if v['id'] not in dates})
     tab = []
     try:
@@ -180,20 +189,23 @@ def channel_videos(ch, prev):
             lockups(json.loads(m.group(1)), tab)
     except Exception as e:
         log('  youtube: no Videos tab for', ch['handle'], str(e)[:80])
-    tab = tab[:N_VIDEOS]
+    limit = PER_KIND if curated and ch['by'] != 'NRGY' else N_VIDEOS
+    tab = list(dict(tab).items())[:limit]
     if not tab:   # the feed lists Shorts too: /shorts/<id> answers 200 for a Short and redirects for a video
         for i, t, _ in feed:
             try:
-                if yt('https://www.youtube.com/shorts/' + i, 'HEAD', follow=False)[0] != 200:
+                if yt('https://www.youtube.com/shorts/' + i, 'HEAD', follow=False)[0] in (301, 302, 303, 307, 308):
                     tab.append((i, t))
             except Exception:
                 pass
-            if len(tab) == N_VIDEOS:
+            if len(tab) == limit:
                 break
         if tab:
             log('  youtube:', ch['handle'], 'read from its feed')
     out = []
     for i, t in tab:
+        if not re.fullmatch(r'[A-Za-z0-9_-]{11}', i):
+            continue
         d = dates.get(i)
         if not d:
             try:
@@ -211,7 +223,53 @@ def channel_videos(ch, prev):
     return out
 
 
-def apply_videos(html, vd):
+def content_title(title):
+    """Classify a new upload and shorten its title following the curated catalogue."""
+    t = re.sub(r'\[[^]]*\]|‡|!+(?=[\s(]|$)', '', title).strip()
+    beat = re.search(r'\btype beats?\b', t, re.I)
+    if beat and not re.match(r'\W*how\b', t, re.I):
+        name = re.search(r"""["“‘']{1,2}(.+?)["”’']{1,2}(?=\s|$|\))""", t[beat.end():])
+        return 'beat', name[1].strip() if name else t
+    if not re.search(r'\bhow\b|tutorial|\bmaking\b|remake|cook ?up', t, re.I):
+        return None, None
+    t = re.split(r'[|(]', t)[0].strip()
+    song = re.match(r'^how\s+(.+?)\s+by\s.+was made', t, re.I)
+    if song:
+        return 'tuto', song[1].strip(' "“”‘’')
+    artist = re.search(r'\bfor (.+)$', t, re.I) or re.match(r'how to make (?:hard |crazy |insane )*(.+)$', t, re.I)
+    if artist:
+        return 'tuto', 'How to ' + re.sub(r'\s+(?:like|from scratch)\b.*$|\s+type beats?$', '', artist[1], flags=re.I)
+    making = re.match(r'^making .+? beats?\b', t, re.I)
+    return 'tuto', making[0] if making else t or title
+
+
+def merge_content(catalogue, uploads):
+    """Roll the catalogue forward without losing older tutorials, local crops or manual titles."""
+    videos = {v['id']: v for v in catalogue['videos']}
+    for v in uploads:
+        if v['id'] in videos:
+            continue
+        kind, name = content_title(v['title'])
+        if kind:
+            videos[v['id']] = dict(id=v['id'], by=v['by'], t=v['title'], d=v['published'],
+                                   k=kind, n=name, w=480, h=270, sq=False, remote=True)
+    out = []
+    for ch in catalogue['channels']:
+        by = ch['by']
+        recent = sorted((v for v in videos.values() if v['by'] == by), key=lambda v: v['d'], reverse=True)
+        if by == 'NRGY':
+            out.extend(recent[:2])
+        else:
+            for kind in ('beat', 'tuto'):
+                out.extend([v for v in recent if v['k'] == kind][:PER_KIND])
+    return dict(catalogue, videos=out)
+
+
+def apply_videos(html, vd, uploads=()):
+    if re.search(r'^const CX_VIDEOS = ', html, re.M):
+        _, catalogue = inline(html, 'CX_VIDEOS')
+        updated = merge_content(catalogue, uploads)
+        return put(html, 'CX_VIDEOS', updated) if updated != catalogue else html
     return put(html, 'CT', {'channels': [{k: c[k] for k in ('by', 'name', 'url')} for c in vd['channels']], 'videos': vd['videos']})
 
 
@@ -264,23 +322,33 @@ def main():
     vd = load(VIDEOS, None)
     if vd is None:
         sys.exit('data/videos.json is missing (channels and their videos)')
+    uploads = []
     if not offline and '--no-videos' not in ARGS:
         new = []
-        for ch in vd['channels']:
-            new += channel_videos(ch, [v for v in vd['videos'] if v['by'] == ch['by']])
-        fresh = [v['id'] for v in new if v['id'] not in {x['id'] for x in vd['videos']}]
+        channels = {c['by']: c for c in vd['channels']}
+        curated = []
+        if re.search(r'^const CX_VIDEOS = ', first, re.M):
+            curated = inline(first, 'CX_VIDEOS')[1]['videos']
+            channels.setdefault('REN', {'by': 'REN', 'handle': '@spaceboyren'})
+        for by, ch in channels.items():
+            recent = channel_videos(ch, [v for v in vd['videos'] if v['by'] == by], [v for v in curated if v['by'] == by])
+            uploads.extend(recent)
+            if ch in vd['channels']:
+                new.extend(recent[:N_VIDEOS])
+        seen = {v['id'] for v in vd['videos'] + curated}
+        fresh = [v['id'] for v in uploads if v['id'] not in seen]
         log('youtube: %d new videos %s' % (len(fresh), ' '.join(fresh)))
         vd = {'channels': vd['channels'], 'videos': new}
     if vd != load(VIDEOS, None):
         save(VIDEOS, vd)
 
     for p in PAGES:
-        pages[p] = apply_videos(apply_counts(pages[p], counts), vd)
+        pages[p] = apply_videos(apply_counts(pages[p], counts), vd, uploads)
         # the page must still be what it was, with other figures: same tracks, a script that compiles
         a, b = inline(before[p], 'PL')[1]['tracks'], inline(pages[p], 'PL')[1]['tracks']
         assert sorted(t['id'] for t in a) == sorted(t['id'] for t in b) and [t['rank'] for t in b] == list(range(1, len(b) + 1)), 'tracks changed in ' + p
         assert all(len(m['placements']) <= 10 for m in inline(pages[p], 'MB')[1]['members'].values())
-        js = re.search(r'<script>([\s\S]*)</script>', pages[p]).group(1)
+        js = re.search(r'<script>([\s\S]*?)</script>', pages[p]).group(1)
         chk = subprocess.run(['node', '-e', 'new Function(require("fs").readFileSync(0,"utf8"))'], input=js, capture_output=True, text=True)
         if chk.returncode != 0:
             sys.exit('the patched script of %s does not compile: %s' % (p, chk.stderr[-300:]))
