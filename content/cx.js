@@ -165,7 +165,7 @@ V[1] = root => {
     o.sc = Screen($('.ac-s', d), { change: () => tell(o) });
     o.kind = k => { if (o.k === k) return; o.k = k; o.sc.stop(true); o.g.className = 'ac-g ' + k;
       o.g.innerHTML = p[k].map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${small(v)}" alt="" decoding="async" loading="lazy">${k === 'beat' ? `<h3>${esc(v.n)}</h3>` : ''}</button>`).join('');
-      $$('.ac-c', d).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); o.g.classList.toggle('few', p[k].length < 9); o.sc.show(p[k][0]); tell(o); o.rl.reset(); o.d.classList.remove('sw'); void o.d.offsetWidth; o.d.classList.add('sw'); };
+      $$('.ac-c', d).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); o.g.classList.toggle('few', p[k].length < 9); o.g.classList.toggle('trio', p[k].length < 4); o.g.style.setProperty('--n', Math.max(2, p[k].length)); o.sc.show(p[k][0]); tell(o); o.rl.reset(); o.d.classList.remove('sw'); void o.d.offsetWidth; o.d.classList.add('sw'); };
     o.rl = rail(o.g, () => PH || (o.k === 'beat' && WD > 1180)); o.kind(K[0]);
     const open = () => { if (at === i) return false; RS[at].sc.stop(); at = i; born = now(); place(); return true; };
     $('.ac-o', d).onclick = () => { if (!open()) o.sc.stop(); }; $$('.ac-c', d).forEach(b => { b.onclick = () => { open(); o.kind(b.dataset.k); }; });
@@ -224,15 +224,15 @@ V[2] = root => {
 };
 
 /* ---------- 3: two floors. Tutorials above, type beats below, each with six of its videos held like a hand of cards. The floor
-   the pointer is on takes the height and the hand is dealt in a row, producer by producer: the name stands once, over his
+   the pointer is on takes the height and the hand is dealt in a row, producer by producer, two videos each: the name stands once, over his
    videos, with a button that says what it does (All 13 tutorials) and a line as long as they are. The row is a list: the wheel
    moves along it; at its end it holds back, and going on with a new, firm scroll leads to the other floor. When one plays,
    the cards go back into a hand beside the video ---------- */
 V[3] = root => {
-  const st = el('div', 'fl'), FS = [], SIX = 6, MAX = 12, ROW = 20, NEED = 300; root.append(st); let op = -1, born = 0, away = 0, WD = 0, HT = 0, PH = false, CW = 230, CH = 380, GAP = 16;
+  const st = el('div', 'fl'), FS = [], SIX = 6, EACH = 2, ROW = 20, NEED = 300; root.append(st); let op = -1, born = 0, away = 0, WD = 0, HT = 0, PH = false, CW = 230, CH = 380, GAP = 16;
   const LOOK = { Mb4RijgAQH0: 88, sdmuUM9RPvg: 84 };   /* faces that stand on the right of their picture */
-  /* twelve in all, shared between those who make them; what one cannot fill goes to the last who can */
-  const share = k => { const P = PR.filter(p => p[k].length), n = P.map(p => Math.min(p[k].length, Math.floor(MAX / P.length))); for (let left = MAX - n.reduce((a, b) => a + b, 0), i = P.length - 1, idle = 0; left > 0 && idle < P.length; i = (i || P.length) - 1) { if (n[i] < P[i][k].length) { n[i]++; left--; idle = 0; } else idle++; } let at = 0; return P.map((p, i) => { const g = { by: p.by, at, n: n[i], all: p[k].length }; at += n[i]; return g; }); };
+  /* two of each producer, so that all of them are in sight; three for who has made three in all: the seventh card, half seen, says that the row goes on */
+  const share = k => { let at = 0; return PR.filter(p => p[k].length).map(p => { const all = p[k].length, n = all === EACH + 1 ? all : Math.min(EACH, all), g = { by: p.by, at, n, all }; at += n; return g; }); };
   const GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const of = (o, who) => PR.find(p => p.by === who)[o.k].slice(0, ROW);
   [['tuto', TUTOS], ['beat', BEATS]].forEach(([k, L], i) => {

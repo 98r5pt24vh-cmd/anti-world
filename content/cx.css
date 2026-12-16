@@ -98,6 +98,8 @@
 .ac-g{flex:1;min-height:0;display:grid;gap:8px;overflow:hidden;overscroll-behavior:contain;scrollbar-width:none;border-radius:15px;padding:2px;margin:-2px}.ac-g::-webkit-scrollbar{display:none}
 .ac-g.beat{overflow-x:auto;grid-auto-flow:column;grid-template-rows:minmax(0,1fr);grid-auto-columns:calc((100% - 64px)/8.45)}.ac-g.beat.few{grid-auto-columns:calc((100% - 56px)/8)}
 .ac-g.tuto{overflow-y:auto;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((var(--fh) - var(--ch) - 98px)/2.3)}.ac-g.tuto.few{grid-auto-rows:calc((var(--fh) - var(--ch) - 88px)/2)}
+/* two or three videos in all: large, side by side */
+.ac-g.trio{grid-template-columns:repeat(var(--n),1fr)!important;grid-auto-rows:calc(var(--fh) - var(--ch) - 82px)!important}
 .ac-r.sw .ac-g,.ac-r.sw .ac-n{animation:blin .35s var(--out)}
 .ac-g button{position:relative;min-height:0;border-radius:15px;overflow:hidden;opacity:.66;transition:opacity .15s}
 .ac-g button:hover,.ac-g button.on{opacity:1}.ac-g button.on{box-shadow:0 0 0 2px var(--fg)}
@@ -109,6 +111,7 @@
 .ph .ac-b{padding:0 8px;height:calc(var(--fh) - var(--ch) - 10px);margin-top:0;flex-direction:column;gap:8px}.ph .ac-sw{flex:1;min-height:0;height:auto;width:100%;aspect-ratio:auto}.ph .ac-s{border-radius:13px!important}
 .ac-n h3{transition:translate .2s}.live .ac-n h3{translate:20px 0}.ph .live .ac-n h3{translate:none}
 .ph .ac-w{flex:none;gap:7px}.ph .ac-n{padding:0 3px}.ph .ac-n h3{font-size:18px}.ph .ac-n p{display:none}.ph .ac-g,.ph .ac-g.tuto,.ph .ac-g.few{flex:none;height:46px;gap:4px;overflow-x:auto;overflow-y:hidden;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;grid-auto-columns:42px}.ph .ac-g button{border-radius:8px}.ph .ac-g h3,.ph .ac-g.beat button::after{display:none}
+.ph .ac-g.trio{grid-template-columns:none!important;grid-auto-rows:auto!important}
 @media (min-width:701px) and (max-width:1180px){.ac-c.beat img:nth-child(n+3),.ac-c.tuto img:nth-child(n+2){display:none}.ac-g.beat,.ac-g.beat.few{overflow-x:hidden;overflow-y:auto;grid-auto-flow:row;grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:calc((var(--fh) - var(--ch) - 98px)/2.3)}.ac-n h3{font-size:25px}.ac-n p{display:none}}
 
 /* 2 */
