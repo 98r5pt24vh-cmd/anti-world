@@ -66,6 +66,12 @@ function soft(cv, im) {
   cv.width = 160; cv.height = 92; cv.getContext('2d').drawImage(STEP[6], 0, 0);
 }
 
+/* the light a cover throws around it: its colours, washed, stronger, and all brought to the same brightness so that white
+   letters read on a pale cover and a dark one still glows */
+function glow(cv, im) {
+  soft(cv, im); const x = cv.getContext('2d'), I = x.getImageData(0, 0, cv.width, cv.height), d = I.data, n = d.length; let t = 0; for (let i = 0; i < n; i += 4) t += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+  const g = clamp(82 / Math.max(4, t / (n / 4)), .5, 2.6); for (let i = 0; i < n; i += 4) { const l = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) * g, k = l > 118 ? 118 / l : 1; for (let j = 0; j < 3; j++) d[i + j] = clamp((l + (d[i + j] * g - l) * 1.7) * k, 0, 255); } x.putImageData(I, 0, 0);
+}
 /* how light a picture is at its top and at its foot (0 to 1): what is written over it needs a deeper shade on a light one */
 const LUM = {};
 function light(u, im) {
@@ -139,14 +145,15 @@ const V = {};
 
 /* ---------- 1: a line for each producer, and in two columns what he makes: a card for his tutorials, a card for his
    type beats, with their pictures, seen before anything is opened. A card opens his line on that kind; the other card stays
-   beside it ---------- */
+   beside it. Each line is lit by its cover, all of it, and the light follows the video one looks at ---------- */
 V[1] = root => {
   const ac = el('div', 'ac'), RS = []; root.append(ac); let at = 0, WD = 0, HT = 0, PH = false;
   PR.forEach((p, i) => {
     const K = has(p), card = k => (p[k].length ? `<button type="button" class="ac-c ${k}" data-k="${k}"><b>${KIND[k]}</b><span>${p[k].slice(0, k === 'beat' ? 4 : 3).map(v => `<img src="${pict(v)}" alt="" decoding="async">`).join('')}</span></button>` : '<s></s>');
-    const d = el('section', 'ac-r', `<div class="ac-h"><button type="button" class="ac-o" aria-label="${dn(p.by)}"></button><h2 class="nmr">${mark(p.by)}${nm(p.by)}</h2>${card('tuto')}${card('beat')}</div>
+    const d = el('section', 'ac-r', `<div class="ac-l"><canvas></canvas><canvas></canvas></div><div class="ac-h"><button type="button" class="ac-o" aria-label="${dn(p.by)}"></button><h2 class="nmr">${mark(p.by)}${nm(p.by)}</h2>${card('tuto')}${card('beat')}</div>
       <div class="ac-b"><div class="ac-s"></div><div class="ac-w"><div class="ac-n"><h3></h3><p class="mt"></p><button type="button" class="btn sm pri">Close</button></div><div class="ac-g"></div></div></div>`);
-    ac.append(d); const o = { d, p, k: null, h: $('.ac-n h3', d), q: $('.ac-n p', d), g: $('.ac-g', d) }; RS.push(o);
+    ac.append(d); const o = { d, p, k: null, h: $('.ac-n h3', d), q: $('.ac-n p', d), g: $('.ac-g', d), cv: $$('.ac-l canvas', d), ck: 0, lv: null, lt: 0 }; RS.push(o);
+    o.lit = v => { if (o.lv === v) return; const first = !o.lv; o.lv = v; clearTimeout(o.lt); o.lt = setTimeout(() => ready(pict(v), im => { if (o.lv !== v) return; o.ck = 1 - o.ck; glow(o.cv[o.ck], im); o.cv[o.ck].classList.add('on'); o.cv[1 - o.ck].classList.remove('on'); }), first ? 0 : 130); };
     o.sc = Screen($('.ac-s', d), { change: () => tell(o) });
     o.kind = k => { if (o.k === k) return; o.k = k; o.sc.stop(true); o.g.className = 'ac-g ' + k;
       o.g.innerHTML = p[k].map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${pict(v)}" alt="" decoding="async">${k === 'beat' ? `<h3>${esc(v.n)}</h3>` : ''}</button>`).join('');
@@ -158,9 +165,9 @@ V[1] = root => {
     const of = e => { const b = e.target.closest('button'); return b && BY[b.dataset.id]; };
     o.g.addEventListener('pointerover', e => { const v = of(e); if (v && e.pointerType !== 'touch' && !o.sc.live) o.sc.show(v); }); o.g.addEventListener('click', e => { const v = of(e); if (v) o.sc.play(v); });
   });
-  function tell(o) { const v = o.sc.live || o.sc.cur; if (!v) return; o.d.classList.toggle('live', !!o.sc.live); o.h.textContent = full(v); o.q.textContent = `${v.k === 'tuto' ? 'Tutorial' : sub(v)} · ${day(v.d)}`; $$('button', o.g).forEach(b => b.classList.toggle('on', b.dataset.id === v.id)); }
+  function tell(o) { const v = o.sc.live || o.sc.cur; if (!v) return; o.lit(v); o.d.classList.toggle('live', !!o.sc.live); o.h.textContent = full(v); o.q.textContent = `${v.k === 'tuto' ? 'Tutorial' : sub(v)} · ${day(v.d)}`; $$('button', o.g).forEach(b => b.classList.toggle('on', b.dataset.id === v.id)); }
   function place() {
-    const n = RS.length, G = PH ? 7 : 9, ch = PH ? 54 : Math.round(clamp(HT * .118, 58, 96)), fh = HT - (n - 1) * (ch + G); let y = 0; ac.style.setProperty('--ch', ch + 'px'); ac.style.setProperty('--fh', fh + 'px');
+    const n = RS.length, G = PH ? 7 : 9, ch = PH ? 54 : Math.round(clamp(HT * .118, 58, 96)), fh = HT - (n - 1) * (ch + G); let y = 0; ac.style.setProperty('--ch', ch + 'px'); ac.style.setProperty('--fh', fh + 'px'); ac.style.setProperty('--sq', (ch / fh).toFixed(4));
     RS.forEach((o, i) => { const s = i === at ? fh : ch; o.d.style.transform = `translate3d(0,${y}px,0)`; o.d.style.clipPath = `inset(0px 0px ${fh - s}px 0px round ${PH ? 17 : 24}px)`; o.d.classList.toggle('open', i === at); y += s + G; });
   }
   const stop = () => RS.forEach(o => o.sc.stop());
@@ -187,49 +194,46 @@ V[2] = root => {
 };
 
 /* ---------- 3: the choice of the player. Five producers along the bottom, as on the selection screen of a fighting game; over
-   them, the two sides of the one picked: his tutorials on the left, his type beats on the right. While one looks at a side, the
-   other goes through its videos by itself, a new one every three seconds; with nobody on either, they take turns ---------- */
+   them, the one picked: one large screen and his videos beside it. Who makes both kinds has their two names above his videos,
+   the tutorials first: one goes from one to the other there. While the pointer is elsewhere the screen goes through his
+   videos by itself, a new one every three seconds ---------- */
 V[3] = root => {
-  const st = el('div', 'se'), up = el('div', 'se-t'), lo = el('div', 'se-p'), SS = {}, B = Back(); st.append(up, lo); root.append(st); let who = -1, hold = 0, side = null, tm = 0, turn = 0; const EVERY = 3000;
-  for (const k of ['tuto', 'beat']) {
-    const d = el('section', 'se-s ' + k, `<header><h2 class="nmr">${marks(k === 'beat' ? BEATS : TUTOS)}<span>${KIND[k]}</span></h2><button type="button" class="btn sm pri">Close</button></header><div class="se-v"></div><div class="se-n"><h3></h3><p></p></div><div class="se-g"></div>`); up.append(d);
-    const o = SS[k] = { d, h: $('h3', d), q: $('.se-n p', d), g: $('.se-g', d), L: [] };
-    o.sc = Screen($('.se-v', d), { change: () => { const v = o.sc.live || o.sc.cur; if (!v) return; o.h.textContent = full(v); o.q.innerHTML = (v.k === 'beat' ? `<span class="se-k">${esc(sub(v))}</span>` : '') + `<em>${day(v.d)}</em>`; d.classList.toggle('live', !!o.sc.live); if (who >= 0 && !o.quiet) B.full(v); $$('button', o.g).forEach(b => b.classList.toggle('on', b.dataset.id === v.id)); } });
-    d.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { side = k; run(1400); } }); d.addEventListener('pointerleave', () => { if (side === k) { side = null; run(EVERY); } });
-    const of = e => { const b = e.target.closest('button'); return b && BY[b.dataset.id]; };
-    o.g.addEventListener('pointerover', e => { const v = of(e); if (v && e.pointerType !== 'touch' && !o.sc.live) { o.quiet = false; o.sc.show(v); } }); o.g.addEventListener('click', e => { const v = of(e); if (v) { SS[k === 'beat' ? 'tuto' : 'beat'].sc.stop(); o.quiet = false; o.sc.play(v); } }); $('.btn', d).onclick = () => o.sc.stop();
-  }
+  const st = el('div', 'se'), up = el('div', 'se-t'), lo = el('div', 'se-p'), B = Back(), EVERY = 3000; st.append(up, lo); root.append(st); let who = -1, kind = '', hold = 0, wait = 0, over = false, tm = 0;
+  const d = el('section', 'se-s', `<header>${['tuto', 'beat'].map(k => `<button type="button" class="nmr" data-k="${k}">${marks(k === 'beat' ? BEATS : TUTOS)}<span>${KIND[k]}</span></button>`).join('')}</header><div class="se-v"></div><div class="se-n"><h3></h3><button type="button" class="btn sm pri">Close</button><p></p></div><div class="se-g"></div>`); up.append(d);
+  const tabs = $$('header button', d), h = $('h3', d), q = $('.se-n p', d), g = $('.se-g', d), mk = () => $$('button', g).forEach(b => b.classList.toggle('on', b.dataset.id === (sc.live || sc.cur || {}).id));
+  const sc = Screen($('.se-v', d), { change: () => { const v = sc.live || sc.cur; if (!v) return; h.textContent = full(v); q.innerHTML = (v.k === 'beat' ? `<span class="se-k">${esc(sub(v))}</span>` : '') + `<em>${day(v.d)}</em>`; d.classList.toggle('live', !!sc.live); B.full(v); mk(); } });
   lo.innerHTML = PR.map((p, i) => `<button type="button" data-i="${i}" aria-label="${dn(p.by)}"><img src="${sqr(p.v[0])}" alt="" decoding="async"><h3 class="nmr">${mark(p.by)}${nm(p.by)}</h3><span>${has(p).map(k => `<u class="tg ${k}">${KIND[k]}</u>`).join('')}</span></button>`).join('');
-  function pick(i) {
-    if (i === who) return; who = i; const p = PR[i], K = has(p); B.full(p.v[0]); SS.beat.quiet = SS.tuto.quiet = true; $$('button', lo).forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); up.classList.toggle('solo', K.length < 2);
-    for (const k of ['tuto', 'beat']) { const o = SS[k]; o.sc.stop(true); o.d.classList.remove('live'); o.d.hidden = !p[k].length; if (!p[k].length) continue; o.g.innerHTML = p[k].map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${pict(v)}" alt="" decoding="async"></button>`).join(''); o.sc.show(p[k][0]); $$('button', o.g)[0].classList.add('on'); }
-    SS.beat.quiet = SS.tuto.quiet = false; up.classList.remove('in'); void up.offsetWidth; up.classList.add('in');
+  function fill(k) {
+    const L = PR[who][k]; kind = k; sc.stop(true); d.className = 'se-s ' + k; tabs.forEach(b => { b.hidden = !PR[who][b.dataset.k].length; b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
+    g.innerHTML = L.map(v => `<button type="button" data-id="${v.id}" aria-label="${esc(v.t)}"><img src="${pict(v)}" alt="" decoding="async"></button>`).join(''); sc.show(L[0]); mk(); up.classList.remove('in'); void up.offsetWidth; up.classList.add('in'); run(EVERY);
   }
-  function run(ms) { clearTimeout(tm); if (!CALM) tm = setTimeout(next, ms); }
-  function next() {
-    run(EVERY); if (who < 0 || D.hidden || live()) return; const p = PR[who], K = has(p).filter(k => k !== side); if (!K.length) return;
-    const k = K[turn++ % K.length], o = SS[k], L = p[k]; if (L.length < 2) return; const w = who; o.quiet = true; o.sc.slide(L[(L.indexOf(o.sc.cur) + 1) % L.length], () => who === w && side !== k);
-  }
-  const live = () => SS.beat.sc.live || SS.tuto.sc.live;
-  lo.addEventListener('pointerover', e => { const b = e.target.closest('button'); clearTimeout(hold); if (b && e.pointerType !== 'touch' && !live()) hold = setTimeout(() => pick(+b.dataset.i), 70); }); lo.addEventListener('pointerleave', () => clearTimeout(hold));
+  function pick(i) { if (i === who) return; who = i; $$('button', lo).forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); d.classList.toggle('two', has(PR[i]).length > 1); fill(has(PR[i])[0]); d.classList.toggle('two', has(PR[i]).length > 1); }
+  const choose = k => { clearTimeout(wait); if (k !== kind) { fill(k); d.classList.add('two'); } };
+  tabs.forEach(b => { const k = b.dataset.k; b.addEventListener('pointerenter', e => { clearTimeout(wait); if (e.pointerType !== 'touch' && !sc.live) wait = setTimeout(() => choose(k), 130); }); b.addEventListener('pointerleave', () => clearTimeout(wait)); b.onclick = () => choose(k); });
+  const of = e => { const b = e.target.closest('button'); return b && BY[b.dataset.id]; };
+  g.addEventListener('pointerover', e => { const v = of(e); if (v && e.pointerType !== 'touch' && !sc.live) sc.show(v); }); g.addEventListener('click', e => { const v = of(e); if (v) sc.play(v); }); $('.btn', d).onclick = () => sc.stop();
+  up.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') over = true; }); up.addEventListener('pointerleave', () => { over = false; run(EVERY); });
+  function run(ms) { clearTimeout(tm); if (!CALM) tm = setTimeout(() => { run(EVERY); if (over || sc.live || D.hidden) return; const L = PR[who][kind], w = who, k = kind; if (L.length > 1) sc.slide(L[(L.indexOf(sc.cur) + 1) % L.length], () => who === w && kind === k && !over); }, ms); }
+  lo.addEventListener('pointerover', e => { const b = e.target.closest('button'); clearTimeout(hold); if (b && e.pointerType !== 'touch' && !sc.live) hold = setTimeout(() => pick(+b.dataset.i), 70); }); lo.addEventListener('pointerleave', () => clearTimeout(hold));
   lo.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clearTimeout(hold); pick(+b.dataset.i); } });
-  const stop = () => { SS.beat.sc.stop(); SS.tuto.sc.stop(); };
-  return { layout() { if (!root.clientWidth) return; phone(root); st.style.setProperty('--u', Math.min(1, root.clientHeight / 790, Math.max(.6, root.clientWidth / 1480)) + 'px'); if (who < 0) pick(0); }, on() { B.on(); B.full(PR[who].v[0]); run(EVERY); }, off() { clearTimeout(tm); stop(); B.off(); }, stop, pick };
+  const stop = () => sc.stop();
+  return { layout() { if (!root.clientWidth) return; phone(root); st.style.setProperty('--u', Math.min(1, root.clientHeight / 790, Math.max(.6, root.clientWidth / 1480)) + 'px'); if (who < 0) { pick(0); clearTimeout(tm); } }, on() { B.on(); B.full(sc.cur); run(EVERY); }, off() { clearTimeout(tm); stop(); B.off(); }, stop, pick };
 };
 
 /* ---------- 4: two floors. Tutorials above, type beats below, each with six of its last videos held like a hand of cards,
    every producer among them. The floor the pointer is on takes the height and the hand is dealt: the same six cards, large, in
-   a row, with the producer's name on the cover. One scroll goes to the other floor. When one plays, the cards go back into a hand beside the video ---------- */
+   a row, with the producer's name on the cover. One scroll goes to the other floor. A click on a name
+   keeps only his cards, the same click again brings everyone back. When one plays, the cards go back into a hand beside the video ---------- */
 V[4] = root => {
   const st = el('div', 'fl'), FS = [], SIX = 6; root.append(st); let op = -1, away = 0, WD = 0, HT = 0, PH = false, CW = 230, CH = 380;
   const LOOK = { Mb4RijgAQH0: 88, sdmuUM9RPvg: 84 };   /* faces that stand on the right of their picture */
   /* the newest of each producer, then the newest of all, the latest first */
   const mix = L => { const a = PR.map(p => L.find(v => v.by === p.by)).filter(Boolean); return [...a, ...L.filter(v => !a.includes(v)).slice(0, SIX - a.length)].sort(NEW); };
   [['tuto', TUTOS], ['beat', BEATS]].forEach(([k, L], i) => {
-    const W2 = PR.filter(p => p[k].length), M = mix(L), who = v => `${k === 'tuto' ? mark(v.by) : ''}${nm(v.by)}`, d = el('section', 'fl-s ' + k, `<canvas></canvas><canvas></canvas><button type="button" class="fl-o" aria-label="${KIND[k]}"></button><h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2>
-      <div class="fl-w">${W2.map(p => `<span class="nmr">${nm(p.by)}</span>`).join('')}</div>
-      <div class="fl-h">${M.map((v, n) => `<button type="button" class="fl-c" style="--n:${n}" aria-label="${esc(v.t)}"><span><img src="${sqr(v)}" alt="" decoding="async"${LOOK[v.id] ? ` style="object-position:${LOOK[v.id]}% 24%"` : ''}><strong class="nmr">${who(v)}</strong><i>${PLAYI}</i></span><div><h3>${esc(v.n)}</h3><p>${esc(sub(v))}</p></div></button>`).join('')}</div><div class="fl-v"><div></div><footer><h3></h3><p></p><button type="button" class="btn sm pri">Close</button></footer></div>`);
-    st.append(d); const o = { d, k, L, h: $('h2', d), w: $('.fl-w', d), hd: $('.fl-h', d), c: $$('.fl-c', d), V: M, cv: $$('canvas', d), ck: 0, cb: null, vb: $('.fl-v', d), v: $('.fl-v>div', d), t: $('.fl-v h3', d), q: $('.fl-v p', d), f: null, on: null }; FS.push(o); M.forEach((v, n) => ready(sqr(v), im => o.c[n].style.setProperty('--a', (.72 + light(v.id, im)[0] * .24).toFixed(2))));
+    const W2 = PR.filter(p => p[k].length), M = mix(L), by = v => `${k === 'tuto' ? mark(v.by) : ''}${nm(v.by)}`, d = el('section', 'fl-s ' + k, `<canvas></canvas><canvas></canvas><button type="button" class="fl-o" aria-label="${KIND[k]}"></button><h2 class="nmr">${marks(L)}<span>${KIND[k]}</span></h2>
+      <div class="fl-w">${W2.map(p => `<button type="button" class="nmr" data-by="${p.by}" aria-pressed="false">${nm(p.by)}</button>`).join('')}</div>
+      <div class="fl-h">${M.map((v, n) => `<button type="button" class="fl-c" style="--n:${n}" aria-label="${esc(v.t)}"><span><img src="${sqr(v)}" alt="" decoding="async"${LOOK[v.id] ? ` style="object-position:${LOOK[v.id]}% 24%"` : ''}><strong class="nmr">${by(v)}</strong><i>${PLAYI}</i></span><div><h3>${esc(v.n)}</h3><p>${esc(sub(v))}</p></div></button>`).join('')}</div><div class="fl-v"><div></div><footer><h3></h3><p></p><button type="button" class="btn sm pri">Close</button></footer></div>`);
+    st.append(d); const o = { d, k, L, h: $('h2', d), w: $('.fl-w', d), hd: $('.fl-h', d), c: $$('.fl-c', d), V: M.slice(), M, by, sel: null, tk: 0, cnt: M.length, wb: $$('.fl-w button', d), cv: $$('canvas', d), ck: 0, cb: null, vb: $('.fl-v', d), v: $('.fl-v>div', d), t: $('.fl-v h3', d), q: $('.fl-v p', d), f: null, on: null }; FS.push(o); L.forEach(v => pic(sqr(v))); o.wb.forEach(b => { b.onclick = () => { if (op === i) deal(o, o.sel === b.dataset.by ? null : b.dataset.by); }; }); M.forEach((v, n) => ready(sqr(v), im => o.c[n].style.setProperty('--a', (.72 + light(v.id, im)[0] * .24).toFixed(2))));
     /* nothing to click: where the pointer goes, the floor opens. While a video plays, the other floor waits for a click */
     d.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; clearTimeout(away); if (!FS.some(x => x.f)) open(i); });
     $('.fl-o', d).onclick = () => { if (op !== i) { FS.forEach(quiet); open(i); } else if (PT === 'touch' && !o.f) open(-1); };
@@ -237,6 +241,15 @@ V[4] = root => {
     $('.fl-v .btn', d).onclick = () => quiet(o); wash(o, M[0], true);
   });
   st.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; clearTimeout(away); away = setTimeout(() => { if (!FS.some(x => x.f)) open(-1); }, 320); });
+  function card(o, n, v) {
+    const b = o.c[n], im = $('img', b); o.V[n] = v; b.classList.toggle('no', !v); b.classList.toggle('on', !!v && o.on === v); if (!v) return; im.src = sqr(v); im.style.objectPosition = LOOK[v.id] ? LOOK[v.id] + '% 24%' : '';
+    $('strong', b).innerHTML = o.by(v); $('h3', b).textContent = v.n; $('p', b).textContent = sub(v); b.setAttribute('aria-label', v.t); ready(sqr(v), m => b.style.setProperty('--a', (.72 + light(v.id, m)[0] * .24).toFixed(2)));
+  }
+  /* the cards turn over one after the other */
+  function deal(o, who) {
+    if (o.sel === who) return; o.sel = who; o.w.classList.toggle('one', !!who); o.wb.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.by === who))); const L = who ? PR.find(p => p.by === who)[o.k].slice(0, SIX) : o.M, tk = ++o.tk; o.cnt = L.length; o.hd.scrollLeft = 0; if (op >= 0) { place(); wash(o, L[0]); }
+    o.c.forEach((b, n) => { const s = b.firstChild; if (CALM || !o.d.classList.contains('open')) { card(o, n, L[n]); return; } setTimeout(() => { if (o.tk !== tk) return; const a = s.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { if (o.tk === tk) card(o, n, L[n]); a.cancel(); s.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }); }; }, n * 34); });
+  }
   /* the floor takes the colours of the card one looks at */
   function wash(o, v, now2) { if (!v || o.wv === v) return; o.wv = v; clearTimeout(o.cb); o.cb = setTimeout(() => ready(sqr(v), im => { if (o.wv !== v) return; o.ck = 1 - o.ck; soft(o.cv[o.ck], im); o.cv[o.ck].classList.add('on'); o.cv[1 - o.ck].classList.remove('on'); }), now2 ? 0 : 110); }
   /* one gesture, one floor: what a trackpad goes on sending after the fingers have left does not count. A video that plays stays */
@@ -249,7 +262,7 @@ V[4] = root => {
   st.addEventListener('pointerdown', e => { sw = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, i: FS.findIndex(o => o.d.contains(e.target)) } : null; });
   st.addEventListener('pointermove', e => { if (!sw) return; const a = e.clientY - sw.y, b = e.clientX - sw.x; if (Math.abs(a) > 44 && Math.abs(a) > Math.abs(b) * 1.4) { if (other(Math.max(0, sw.i))) slid = now(); sw = null; } });
   for (const k of ['pointerup', 'pointercancel']) st.addEventListener(k, () => { sw = null; }); st.addEventListener('click', e => { if (now() - slid < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-  const open = i => { if (i === op) return; op = i; FS.forEach((o, j) => { if (j !== i) { o.hd.scrollLeft = 0; wash(o, o.V[0]); } }); place(); };
+  const open = i => { if (i === op) return; op = i; FS.forEach((o, j) => { if (j !== i) { o.hd.scrollLeft = 0; deal(o, null); wash(o, o.M[0]); } });  place(); };
   function play(o, v) { const first = !o.f; if (o.f) o.f.remove(); hush(); o.on = v; o.f = el('div', 'sn-v'); o.v.append(o.f); const f = o.f; setTimeout(() => { if (o.f === f) f.innerHTML = frame(v); }, first && !CALM ? 380 : 0); o.t.textContent = full(v); o.q.innerHTML = line(v); o.c.forEach((b, n) => b.classList.toggle('on', o.V[n] === v)); o.hd.scrollLeft = 0; place(); }
   function quiet(o) { if (!o.f) return; o.f.remove(); o.f = null; o.on = null; o.c.forEach(b => b.classList.remove('on')); place(); }
   function place() {
@@ -259,11 +272,11 @@ V[4] = root => {
       const isOpen = op === i, live = isOpen && !!o.f, s = op < 0 ? H2 * .5 : isOpen ? fh : band, k = op < 0 ? 1 : sm / big, cp = big * .72 * k, hm = PH ? 16 : 34;
       o.d.style.transform = `translate3d(0,${y}px,0)`; o.d.style.clipPath = `inset(0px 0px ${Math.max(0, fh - s)}px 0px round ${PH ? 20 : 28}px)`;
       o.h.style.transform = `translate3d(${hm}px,${isOpen ? (PH ? 18 : 30) : op < 0 && PH ? 22 : (s - cp) / 2 - (op < 0 ? 26 : 0)}px,0) scale(${k})`;
-      o.w.style.transform = `translate3d(${hm}px,${(PH ? 22 + cp + 16 : (op < 0 ? (s + cp) / 2 : s * .6) + 8).toFixed(1)}px,0)`;
+      o.w.style.transform = op < 0 ? `translate3d(${hm}px,${(PH ? 22 + cp + 16 : (s + cp) / 2 + 8).toFixed(1)}px,0) translateX(0%)` : `translate3d(${WD - hm}px,${isOpen ? (PH ? 20 : 36) : s / 2 - 16}px,0) translateX(-100%)`;
       o.d.classList.toggle('open', isOpen); o.d.classList.toggle('band', op >= 0 && !isOpen); o.d.classList.toggle('live', live);
       /* the video and what is left beside it */
       let vw = 0, vh = 0; if (live) { if (PH) { vw = WD - 2 * m; vh = vw * 9 / 16; } else { vh = av - 62; vw = Math.min(vh * 16 / 9, WD * .58); vh = vw * 9 / 16; } Object.assign(o.vb.style, { left: m + 'px', top: (PH ? 12 : top) + 'px', width: vw + 'px' }); o.v.style.height = vh + 'px'; }
-      const rest = H2 * .5, cnt = o.V.length;
+      const rest = H2 * .5, cnt = isOpen ? Math.max(1, o.cnt) : SIX;
       o.c.forEach((b, n) => {
         let cx, cy, r = 0, q = 1; const fan = (X, Y, hgt, step, far) => { q = hgt / CH; const a = (n - (cnt - 1) / 2) * step, t = a * Math.PI / 180, rr = hgt * far; cx = X + rr * Math.sin(t); cy = Y + rr - rr * Math.cos(t); r = a; };
         if (live && PH) { q = Math.min((fh - vh - 12 - 44 - 14) / CH, (WD - 2 * m - 5 * 6) / 6 / CW); cx = m + n * (CW * q + 6) + CW * q / 2; cy = 12 + vh + 44 + CH * q / 2; }
