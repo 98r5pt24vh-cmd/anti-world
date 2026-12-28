@@ -2,8 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Archivo+Black&display=swap">
 <style>
 /* ANTIWORLD — lookbook. One horizontal strip of plates, a frieze of sections, a capsule player.
    One type family, the logo's own: Archivo. Extra-condensed black for names and titles, expanded caps for labels. */
@@ -1230,7 +1229,12 @@ const PLATES = [
 ];
 const N = PLATES.length, LOOK0 = 1, CATI = LOOK0 + MEM.length, UNRI = CATI + 1, CONTI = CATI + 2, KITSI = CATI + 3, BEATSI = SELL ? CATI + 4 : -1;
 const SERUMI = SELL ? -1 : KITSI + 1;
-const serumEntry = !SELL && new URLSearchParams(W.location.search).get('serum') === '1';
+const params = new URLSearchParams(W.location.search);
+const serumEntry = !SELL && params.get('serum') === '1';
+const contentEntry = params.get('content') === '1';
+const directEntry = serumEntry || contentEntry;
+const coverAttr = directEntry ? 'data-cover-src' : 'src';
+const saveData = !!W.navigator.connection?.saveData;
 const secPlate = s => (s === 0 ? 0 : s === 1 ? LOOK0 + S.look : CATI + (s - 2));
 const plateName = p => (p.k === 'look' ? dn(p.m.id) : SECS[p.sec]);
 
@@ -1325,7 +1329,7 @@ const kitQ = k => [k.title, k.fullTitle, creator(k), ...(k.members || []).filter
 const html = {
   cover() {
     const cs = []; TR.forEach(t => { if (cs.length < 16 && !cs.includes(t.cover)) cs.push(t.cover); });
-    const run = cs.concat(cs).map((c, k) => `<img src="${cov(c)}" alt="" decoding="async"${k < 3 ? ' fetchpriority="high"' : ''} width="240" height="240">`).join('');
+    const run = cs.concat(cs).map((c, k) => `<img ${coverAttr}="${cov(c)}" alt="" decoding="async"${k < 3 ? ' fetchpriority="high"' : ''} width="240" height="240">`).join('');
     const names = ORDER.slice().sort((a, b) => b.length - a.length).join('|');
     const bio = esc(MB.collective.bio).replace(new RegExp('\\+?\\b(' + names + ')\\b([.,;:!?]*)', 'g'), (m, n, p) => `<span class="nw">${who(n)}${p}</span>`);
     const L = MB.collective.links;
@@ -1354,7 +1358,7 @@ const html = {
     return byArtist(MB.unreleased).map((g, k) => {
       const a = art(g.a), nm = esc(a.name);
       return `<section class="ab a" data-ab="${k}" style="--d:${k};--b:${k * 2};--n:${longest(a.name)}"><div class="ab-w"><div class="ab-c"><div class="ab-f">
-      ${a.header ? `<img src="${esc(a.headerSmall || a.header)}"${a.headerWebp ? ` srcset="${esc(a.headerSmall)} 780w, ${esc(a.headerWebp)} 1400w" sizes="(max-width:767px) 50vw, 46vw"` : ''} alt="" class="bnr${a.headerIsAvatar ? ' av' : ''}" loading="lazy" decoding="async" width="1600" height="900">` : ''}
+      ${a.header ? `<img ${coverAttr}="${esc(a.headerSmall || a.header)}"${a.headerWebp ? ` ${coverAttr}set="${esc(a.headerSmall)} 780w, ${esc(a.headerWebp)} 1400w" sizes="(max-width:767px) 50vw, 46vw"` : ''} alt="" class="bnr${a.headerIsAvatar ? ' av' : ''}" loading="lazy" decoding="async" width="1600" height="900">` : ''}
       <button type="button" class="ab-t" data-act="ab" data-k="${k}" aria-expanded="false" aria-label="${nm}"><span class="ab-k">${I.lock}</span><b>${nm}</b><span>${listeners(a)}</span></button>
       <div class="ab-b"><div class="ab-in">
         <span class="ab-k ab-k0">${I.lock}</span>
@@ -1408,6 +1412,22 @@ const html = {
 const aw = $('#aw'), strip = $('#sp'), st = $('#st');
 strip.innerHTML = PLATES.map((p, k) => `<section class="pl p-${p.k}" data-k="${k}" aria-label="${esc(p.k === 'look' ? 'Producers, ' + dn(p.m.id) : SECS[p.sec])}">${html[p.k](p)}</section>`).join('');
 const plates = $$('.pl', strip);
+// Start the embedded editor as soon as its host exists. go() reuses this frame.
+if (serumEntry) serumUI(true);
+// CSS keeps the adjacent sections painted, so native lazy loading alone
+// still fetches the whole artist gallery next to a direct Content link.
+function loadCovers(plate) {
+  if (!plate || plate._covers) return;
+  plate._covers = true;
+  for (const img of $$('img[data-cover-src]', plate)) {
+    if (img.dataset.coverSrcset) {
+      img.srcset = img.dataset.coverSrcset;
+      img.removeAttribute('data-cover-srcset');
+    }
+    img.src = img.dataset.coverSrc;
+    img.removeAttribute('data-cover-src');
+  }
+}
 plates[UNRI].style.setProperty('--nb', $$('.ab', plates[UNRI]).length);
 $('#fz').innerHTML = SECS.map((n, s) => `<button type="button" class="fz" data-act="sec" data-s="${s}">${n}</button>`).join('');
 const fzs = $$('.fz');
@@ -1538,6 +1558,7 @@ function setWash(c) {
 }
 /* the glow behind the two featured covers of Placements: the cover, blurred once, as a disc a little smaller than it */
 function heroGlow() {
+  if (S.i !== CATI && !S.show) return;
   $$('.hero-c[data-g]').forEach(el => { const z = el.clientWidth; if (!z || el._z === z) return; covPic(el.dataset.g, im => { if (soften($('.hero-g', el), im, { w: z * .88, h: z * .88, x: z * .06, y: z * .06, blur: 38, round: true })) el._z = z; }); });
 }
 /* after a resize the blurred pictures are drawn again for their new boxes */
@@ -1566,7 +1587,13 @@ function nearUI() {
   /* and they are made ready: their waveforms drawn, their unreleased columns sized. Done on arrival, that work fell in the
      very frames where the plate comes in (in the tour: on the beat). The tour's next plate is readied at once, so that it is
      painted whole and final; the others when the page has a moment. */
-  const ready = k => { const p = plates[k]; if (!p || k === S.i) return; waves(p); if (PLATES[k].k === 'look') fillUnr(p); };
+  const ready = k => {
+    const p = plates[k];
+    if (!p || k === S.i) return;
+    if (S.show || (!saveData && k === 0)) loadCovers(p);
+    waves(p);
+    if (PLATES[k].k === 'look') fillUnr(p);
+  };
   if (nx != null && Math.abs(nx - S.i) === 1) ready(nx);
   clearTimeout(nearUI._t); nearUI._t = setTimeout(() => idle(() => { if (!aw.classList.contains('mv')) { ready(S.i - 1); ready(S.i + 1); } }), 250);
 }
@@ -1588,6 +1615,7 @@ function serumUI(on) {
       }
       frame.id = 'serum-editor';
       frame.title = 'Serum Editor';
+      frame.fetchPriority = 'high';
       frame.referrerPolicy = 'origin';
       frame.src = url.pathname + url.search + url.hash;
       plates[SERUMI].appendChild(frame);
@@ -1610,6 +1638,7 @@ function go(i, o = {}) {
   i = clamp(i | 0, 0, N - 1);
   if (!o.show && !o.scrolled && S.show) stopShow();
   const prev = S.i; S.i = i;
+  loadCovers(plates[i]);
   if (prev !== i && (i === SERUMI || prev === SERUMI)) serumUI(i === SERUMI);
   if (prev === CONTI && i !== CONTI && videos) {
     videos.leave();
@@ -1656,12 +1685,13 @@ function go(i, o = {}) {
   setWash(p.k === 'cat' ? catWash() : p.w || null);
   peekOff();
   if (p.k === 'cat' && prev !== i && S.flt === 'all') $('#catl').classList.remove('whole');   /* a fresh arrival on the full list may stagger again */
-  if ((p.k === 'cat' || p.k === 'look') && !S.show) idle(() => { if (!S.show) { spApi(); setTimeout(() => spWarmPlate(i), 700); } });
+  if ((p.k === 'cat' || p.k === 'look') && !S.show) idle(() => { if (!S.show && i === S.i && !saveData) { spApi(); setTimeout(() => spWarmPlate(i), 700); } });
   if (SP.open) raf(spPlace);
   if (p.k === 'beats') listRender(true);
   if (i === CONTI) contentView().enter();
-  else if (Math.abs(i - CONTI) === 1 && !videos) idle(() => { if (Math.abs(S.i - CONTI) <= 1) contentView(); });
-  if (!NAT && Math.abs(i - UNRI) <= 1) idle(unrWarm);
+  else if (Math.abs(i - CONTI) === 1 && !videos && !saveData) idle(() => { if (Math.abs(S.i - CONTI) <= 1) contentView(); });
+  if (i === CATI) idle(heroGlow);
+  if (!NAT && i === UNRI && !saveData) idle(() => { if (S.i === UNRI) unrWarm(); });
   if (p.k === 'look') fillUnr(np);
   waves(np); if (NAT) { if (plates[i - 1]) waves(plates[i - 1]); if (plates[i + 1]) waves(plates[i + 1]); }
 }
@@ -1715,7 +1745,11 @@ function ramp(to, ms, then) {
 }
 /* put beat i in the player, parked at `at` seconds. Only ever called while the player is paused. */
 function cue(i, at) {
-  if (A._b !== i) { A._b = i; A.src = BEATS[i].f; try { A.load(); } catch (e) {} }
+  if (A._b !== i || !A.getAttribute('src')) {
+    A._b = i;
+    A.src = BEATS[i].f;
+    try { A.load(); } catch (e) {}
+  }
   A._at = at; place();
 }
 /* write the position if the file is ready and the value differs; never while it plays */
@@ -1737,6 +1771,7 @@ function playRefused(err, tok) {
    The volume is at 0 when play() is called and rises in 120 ms once sound is really coming out. */
 function start() {
   if (SP.open) spClose(true);          /* never two sounds: a beat takes the dock back from the preview */
+  if (!A.getAttribute('src')) cue(P.b, A._at ?? 0);
   applyVol();
   if (videos) videos.stop();
   PLAYING = true; const tok = ++wantTok;
@@ -1784,7 +1819,7 @@ const dur = () => ((A._b === P.b && A.duration && isFinite(A.duration)) ? A.dura
 const pos = () => (A._b === P.b ? (A._at != null ? A._at : (A.currentTime || 0)) : 0);
 function seek(f) {
   f = clamp(f, 0, 1);
-  if (A._b !== P.b) cue(P.b, f * BEATS[P.b].d);
+  if (A._b !== P.b || !A.getAttribute('src') || A.readyState < 1) cue(P.b, f * BEATS[P.b].d);
   else { const t = f * dur(); try { A.currentTime = t; } catch (e) { A._at = t; } }
   frame();
 }
@@ -2719,7 +2754,12 @@ function tourUI() {
 }
 function startShow() {
   /* the banners are decoded now, well before the Unreleased sequence: no decode may fall during a change of artist */
+  loadCovers(plates[UNRI]);
   unrWarm();
+  for (const plate of plates) {
+    loadCovers(plate);
+    for (const img of $$('.row>img,.big>img', plate)) img.loading = 'eager';
+  }
   idle(() => { if (S.show) contentView(); });   /* get the video plate ready well before its bar */
   if (SP.open) spClose(true);          /* the tour's beat takes over */
   const b = BEATS[SHOW_BEAT];
@@ -3041,6 +3081,10 @@ function natPosition() {
 }
 function natScroll() {
   const x = natPosition();
+  if (!NS.prog) {
+    loadCovers(plates[fromSlot(Math.floor(x)).i]);
+    loadCovers(plates[fromSlot(Math.ceil(x)).i]);
+  }
   flyDrag(x);                                                    /* the lockup is where the scroll is between the cover and the next screen */
   natPill(x - LOOK0, rls, $('#rlp')); natPill(x - UNRI, ars, $('#arp'));
   if (NS.prog) { if (Math.abs(st.scrollLeft - NS.target) < 2) return natSettle(); }
@@ -3253,25 +3297,30 @@ D.addEventListener('keydown', e => {
   else if (k === '/' && S.i === BEATSI) { e.preventDefault(); $('#bq').focus(); }
   else if (k === '/' && S.i === KITSI && $('#kq')) { e.preventDefault(); $('#kq').focus(); }
 });
-W.addEventListener('resize', () => { NS.w = 0; curEls = null; softFit(); logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); idle(() => fillUnr()); });
-if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); idle(() => fillUnr(null, true)); });
+W.addEventListener('resize', () => { NS.w = 0; curEls = null; softFit(); logoFix(); logoBoxes(); logoPlace(); if (NAT) { st.scrollLeft = slotLeft(slotOf(S.i, S.band)); natSettle(); } fit(); listRender(true); waves(); railUI(true); fillUnr(plates[S.i]); });
+if (D.fonts && D.fonts.ready && D.fonts.ready.then) D.fonts.ready.then(() => { logoFix(); logoBoxes(); logoPlace(); fit(); railUI(true); idle(() => { for (const p of plates) if (p._covers) fillUnr(p, true); }); });
 
 /* ---------- start ---------- */
 $('#dk').classList.add('cur');
 if (!SELL) { aw.classList.add('listen'); const sb = $('#bge [data-act="beats"]'); if (sb) sb.textContent = 'See the kits'; const lic = $('#bag .lic'); if (lic) lic.remove(); }   /* no beat is sold here: the bag shows no licence */
-cue(P.b, BEATS[P.b].off);
+A._b = P.b; A._at = BEATS[P.b].off;
 (() => {
-  let warm = false; const go2 = () => { if (warm) return; warm = true; A.preload = 'auto'; };
-  ['pointerenter', 'touchstart', 'focus'].forEach(ev => $('#tour').addEventListener(ev, go2, { passive: true }));
-  setTimeout(() => idle(go2), 2000);
-  setTimeout(() => idle(() => { $$('#catl .row>img, .p-look .row>img, .big>img').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }), 1200);
+  // A parked player needs no audio until the user intends to listen.
+  const warm = () => {
+    if (saveData || !A.paused) return;
+    if (A.preload !== 'auto') A.preload = 'auto';
+    if (!A.getAttribute('src')) cue(P.b, A._at ?? 0);
+  };
+  for (const button of [$('#tour'), $('#pl')]) {
+    for (const ev of ['pointerenter', 'touchstart', 'focus']) button.addEventListener(ev, warm, { passive: true });
+  }
 })();
 openBand(0); renderKits(); applyView(); openBeat(S.det, true);
 setRest(0); volUI(); bagUI(); showUI(); sync();
 if (serumEntry) go(SERUMI, { instant: true });
-else if (new URLSearchParams(W.location.search).get('content') === '1') go(CONTI, { instant: true });
+else if (contentEntry) go(CONTI, { instant: true });
 else go(0);
-fit(); frame(); waves(plates[0]); waves($('#dk')); idle(() => { fillUnr(); heroGlow(); });
+fit(); frame(); waves($('#dk'));
 $('#bag').setAttribute('aria-hidden', 'true'); $('#bag').toggleAttribute('inert', true);
 W.__aw = {
   S, P, SEQ, SEQ_BARS, SHOW_TD, TOUR_MS, tourSlides, tourLead, showBar, showGrid, showClock, PLATES, BEATS, SECS, LOOK0, CATI, UNRI, BEATSI, KITSI, CONTI, go, goLook, startShow, stopShow, endShow, showStep, showTick, addBag, openBag, switchTo, openBeat, openBand, AR, shareUnr, fillUnr, UW, WPATH, SWP, FL, flyBox, flyTo, FLY_MS,
